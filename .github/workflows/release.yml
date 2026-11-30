@@ -57,7 +57,6 @@ jobs:
   # Read-only and fast, so ordinary pushes never wait in, or displace a release from, the
   # publish queue.
   plan:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -84,6 +83,9 @@ jobs:
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           }
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            stop "Releases are staged only from main, not $GITHUB_REF."
+          fi
           pending=$(find .changeset -name '*.md' ! -name README.md | wc -l)
           if [ "$pending" -ne 0 ]; then
             stop "There are $pending changesets on main, so the version pull request comes first."
@@ -93,16 +95,20 @@ jobs:
           if [ "$version" = 0.0.0 ]; then
             stop "packages/parks is still 0.0.0. Merge the version pull request first."
           fi
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          # A lookup error must not read as "no release yet".
+          if found=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$(jq -rn --arg t "$tag" '$t|@uri')" --jq .tag_name 2>&1); then
             stop "$tag already has a GitHub release, so it has been staged before."
+          elif ! grep -q "(HTTP 404)" <<< "$found"; then
+            echo "::error::Could not check for a $tag release: $found"
+            exit 1
           fi
           printf 'publish=true\nversion=%s\ntag=%s\n' "$version" "$tag" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: plan
     if: needs.plan.outputs.publish == 'true'
-    # Its own group, so a push to main can't replace a queued publish. Only release
-    # pushes reach it.
+    # One stage at a time. Only release pushes reach this group, and a newer queued job
+    # replaces an older one for the same version.
     concurrency:
       group: release-publish
       cancel-in-progress: false
@@ -135,12 +141,30 @@ jobs:
           fi
       - run: bun run check
       - run: bun run check:consumer
+      # Another run may have staged this version while this one waited in the queue.
+      - name: Check the version is still unstaged
+        id: unstaged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          if found=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$(jq -rn --arg t "$TAG" '$t|@uri')" --jq .tag_name 2>&1); then
+            echo "$TAG was staged by another run."
+            echo "stage=false" >> "$GITHUB_OUTPUT"
+          elif grep -q "(HTTP 404)" <<< "$found"; then
+            echo "stage=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Could not check for a $TAG release: $found"
+            exit 1
+          fi
       # Stages the package for a maintainer to approve with 2FA; nothing is installable until then.
       # `prepack` copies the notices and builds dist.
       - name: Stage on npm
+        if: steps.unstaged.outputs.stage == 'true'
         working-directory: packages/parks
         run: npm stage publish --provenance --access public
       - name: Tag and create the GitHub release
+        if: steps.unstaged.outputs.stage == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
@@ -153,6 +177,7 @@ jobs:
           ' packages/parks/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Ask for approval
+        if: steps.unstaged.outputs.stage == 'true'
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
