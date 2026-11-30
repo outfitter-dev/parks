@@ -305,9 +305,12 @@ function BadgeComparison() {
 
 export function SpacingDemo() {
   return (
-    <ButtonInspector>
-      <ButtonComparison />
+    <>
+      {/* The inspector reads buttons only, so badges sit outside it. */}
+      <ButtonInspector>
+        <ButtonComparison />
+      </ButtonInspector>
       <BadgeComparison />
-    </ButtonInspector>
+    </>
   );
 }

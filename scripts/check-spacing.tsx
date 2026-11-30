@@ -25,19 +25,34 @@ const pkg = path.join(repo, "packages/parks");
 const work = mkdtempSync(path.join(tmpdir(), "parks-spacing-"));
 
 const buttonSizes = ["xs", "sm", "default", "lg"] as const;
+type ButtonSize = (typeof buttonSizes)[number];
 const iconSizes = {
   xs: "icon-xs",
   sm: "icon-sm",
   default: "icon",
   lg: "icon-lg",
-} as const;
+} as const satisfies Record<ButtonSize, string>;
 /** Glyph size per button size. */
-const glyphs = { xs: 16, sm: 16, default: 20, lg: 24 } as const;
+const glyphs: Record<ButtonSize, number> = {
+  xs: 16,
+  sm: 16,
+  default: 20,
+  lg: 24,
+};
 const badgeSizes = ["xs", "sm", "default", "lg"] as const;
-const badgeHeights = { xs: 16, sm: 20, default: 20, lg: 24 } as const;
-const dotGaps = { xs: 4, sm: 6, default: 6, lg: 8 } as const;
+type BadgeSize = (typeof badgeSizes)[number];
+const badgeHeights: Record<BadgeSize, number> = {
+  xs: 16,
+  sm: 20,
+  default: 20,
+  lg: 24,
+};
+const dotGaps: Record<BadgeSize, number> = { xs: 4, sm: 6, default: 6, lg: 8 };
 const shapes = ["pill", "rect"] as const;
+type Shape = (typeof shapes)[number];
 const densities = { default: 1, compact: 0.6 } as const;
+/** Corner smoothing values to measure: round, the default, and steeper. */
+const smoothings = [1, 2, 3, 4] as const;
 
 /** A stand-in glyph: the checks measure its box, not its drawing. */
 function Glyph(props: { "data-icon"?: string }) {
@@ -50,65 +65,85 @@ function Glyph(props: { "data-icon"?: string }) {
 const PenIcon = Glyph;
 const CheckCircleIcon = Glyph;
 
-function specimen(id: string, node: React.ReactNode) {
-  return `<div class="p-4" data-case="${id}">${renderToStaticMarkup(node)}</div>`;
+/** What a specimen is, so each check knows what it must find and expect. */
+type Spec =
+  | {
+      kind: "button-text";
+      shape: Shape;
+      size: ButtonSize;
+      density: keyof typeof densities;
+    }
+  | { kind: "button-lead" | "button-icon"; shape: Shape; size: ButtonSize }
+  | {
+      kind: "badge-text" | "badge-dot" | "badge-icon" | "badge-dismiss";
+      shape: Shape;
+      size: BadgeSize;
+    };
+
+const specs = new Map<string, Spec>();
+const cases: string[] = [];
+function specimen(id: string, spec: Spec, node: React.ReactNode) {
+  specs.set(id, spec);
+  cases.push(
+    `<div class="p-4" data-case="${id}">${renderToStaticMarkup(node)}</div>`
+  );
 }
 
-const cases: string[] = [];
 for (const shape of shapes) {
   for (const size of buttonSizes) {
     for (const density of ["default", "compact"] as const) {
-      cases.push(
-        specimen(
-          `button text ${shape} ${size} ${density}`,
-          <Button shape={shape} size={size} density={density}>
-            Deploy
-          </Button>
-        )
+      specimen(
+        `button text ${shape} ${size} ${density}`,
+        { kind: "button-text", shape, size, density },
+        <Button shape={shape} size={size} density={density}>
+          Deploy
+        </Button>
       );
     }
-    cases.push(
-      specimen(
-        `button lead ${shape} ${size}`,
-        <Button shape={shape} size={size} variant="outline">
-          <PenIcon data-icon="inline-start" />
-          Edit
-        </Button>
-      ),
-      specimen(
-        `button icon ${shape} ${size}`,
-        <Button shape={shape} size={iconSizes[size]} aria-label="Edit">
-          <PenIcon />
-        </Button>
-      )
+    specimen(
+      `button lead ${shape} ${size}`,
+      { kind: "button-lead", shape, size },
+      <Button shape={shape} size={size} variant="outline">
+        <PenIcon data-icon="inline-start" />
+        Edit
+      </Button>
+    );
+    specimen(
+      `button icon ${shape} ${size}`,
+      { kind: "button-icon", shape, size },
+      <Button shape={shape} size={iconSizes[size]} aria-label="Edit">
+        <PenIcon />
+      </Button>
     );
   }
   for (const size of badgeSizes) {
-    cases.push(
-      specimen(
-        `badge text ${shape} ${size}`,
-        <Badge shape={shape} size={size}>
-          Yosemite
-        </Badge>
-      ),
-      specimen(
-        `badge dot ${shape} ${size}`,
-        <Badge shape={shape} size={size} dot>
-          Passing
-        </Badge>
-      ),
-      specimen(
-        `badge icon ${shape} ${size}`,
-        <Badge shape={shape} size={size} icon={<CheckCircleIcon />}>
-          Verified
-        </Badge>
-      ),
-      specimen(
-        `badge dismiss ${shape} ${size}`,
-        <Badge shape={shape} size={size} onDismiss={() => null}>
-          Denali
-        </Badge>
-      )
+    specimen(
+      `badge text ${shape} ${size}`,
+      { kind: "badge-text", shape, size },
+      <Badge shape={shape} size={size}>
+        Yosemite
+      </Badge>
+    );
+    specimen(
+      `badge dot ${shape} ${size}`,
+      { kind: "badge-dot", shape, size },
+      <Badge shape={shape} size={size} dot>
+        Passing
+      </Badge>
+    );
+    specimen(
+      `badge icon ${shape} ${size}`,
+      { kind: "badge-icon", shape, size },
+      <Badge shape={shape} size={size} icon={<CheckCircleIcon />}>
+        Verified
+      </Badge>
+    );
+    specimen(
+      `badge dismiss ${shape} ${size}`,
+      { kind: "badge-dismiss", shape, size },
+      <Badge shape={shape} size={size} onDismiss={() => null}>
+        Denali
+      </Badge>
     );
   }
 }
@@ -136,8 +171,10 @@ type Measured = {
   id: string;
   height: number;
   outer: Box;
-  /** Corner cut at the start end, in px: k × r² / (h / 2). */
+  /** Corner cut at the start end, in px: k × R² / (h / 2), R as drawn. */
   cut: number;
+  /** The corner's superellipse exponent, or null without corner-shape. */
+  exponent: number | null;
   cap: number;
   text: Box | null;
   marks: Box[];
@@ -151,74 +188,105 @@ const browser = await chromium.launch(
 );
 const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
 await page.setContent(
-  `<!doctype html><html><head><style>${readFileSync(output, "utf8")}</style></head><body class="bg-background text-foreground">${markup}</body></html>`
+  `<!doctype html><html><head><style>${readFileSync(output, "utf8")}</style><style>*, ::before, ::after { transition: none !important; }</style></head><body class="bg-background text-foreground">${markup}</body></html>`
 );
 await page.evaluate(() => document.fonts.ready);
-const measured: Measured[] = await page.evaluate(() => {
-  const superellipse = CSS.supports("corner-shape", "superellipse(2)");
-  const box = (rect: DOMRect) => ({
-    left: rect.left,
-    right: rect.right,
-    top: rect.top,
-    bottom: rect.bottom,
-  });
-  return [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
-    (wrapper) => {
-      const element = wrapper.firstElementChild;
-      if (!(element instanceof HTMLElement)) {
-        throw new TypeError(`${wrapper.dataset.case}: nothing rendered`);
+
+/** Measures every specimen with the root's corner smoothing set to K. */
+function measureAt(smoothing: number) {
+  return page.evaluate((k) => {
+    document.documentElement.style.setProperty("--corner-smoothing", String(k));
+    const superellipse = CSS.supports("corner-shape", "superellipse(2)");
+    const box = (rect: DOMRect) => ({
+      left: rect.left,
+      right: rect.right,
+      top: rect.top,
+      bottom: rect.bottom,
+    });
+    /**
+     * The share of an R-by-R square that superellipse(K) cuts away:
+     * 1 - ∫₀¹ (1 - x^p)^(1/p) dx with p = 2^K. K = 1 is a round corner.
+     */
+    const cutOf = (exponent: number) => {
+      const p = 2 ** exponent;
+      const steps = 4000;
+      let area = 0;
+      for (let step = 0; step < steps; step += 1) {
+        const x = (step + 0.5) / steps;
+        area += (1 - x ** p) ** (1 / p);
       }
-      const style = getComputedStyle(element);
-      const outer = element.getBoundingClientRect();
-      const height = outer.height;
-      const drawn = Math.min(
-        Number.parseFloat(style.borderTopLeftRadius),
-        height / 2
-      );
-      // The area a corner of drawn radius r cuts away is k × r²: 1 - π/4
-      // for a round corner, 0.0729 for superellipse(2).
-      const shape = style.getPropertyValue("corner-top-left-shape");
-      // Chromium serialises `round` as superellipse(1).
-      const exponent = /superellipse\(([\d.]+)\)/u.exec(shape)?.[1];
-      const k = superellipse && exponent === "2" ? 0.0729 : 1 - Math.PI / 4;
-      const probe = document.createElement("span");
-      probe.style.cssText =
-        "position:absolute;display:block;height:1cap;width:0;visibility:hidden";
-      element.append(probe);
-      const cap = probe.getBoundingClientRect().height;
-      probe.remove();
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      let text: ReturnType<typeof box> | null = null;
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (node.textContent?.trim()) {
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          text = box(range.getBoundingClientRect());
-          break;
+      return 1 - area / steps;
+    };
+    return [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
+      (wrapper) => {
+        const element = wrapper.firstElementChild;
+        if (!(element instanceof HTMLElement)) {
+          throw new TypeError(`${wrapper.dataset.case}: nothing rendered`);
         }
+        const style = getComputedStyle(element);
+        const outer = element.getBoundingClientRect();
+        const height = outer.height;
+        // The browser clamps a corner to half the height.
+        const drawn = Math.min(
+          Number.parseFloat(style.borderTopLeftRadius),
+          height / 2
+        );
+        // Chromium serialises `round` as superellipse(1).
+        const shape = style.getPropertyValue("corner-top-left-shape");
+        const exponent = Number(
+          /superellipse\(([\d.]+)\)/u.exec(shape)?.[1] ?? "1"
+        );
+        const corner = cutOf(superellipse ? exponent : 1);
+        const probe = document.createElement("span");
+        probe.style.cssText =
+          "position:absolute;display:block;height:1cap;width:0;visibility:hidden";
+        element.append(probe);
+        const cap = probe.getBoundingClientRect().height;
+        probe.remove();
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let text: ReturnType<typeof box> | null = null;
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (node.textContent?.trim()) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            text = box(range.getBoundingClientRect());
+            break;
+          }
+        }
+        // Leading and trailing marks in order: a dot, an icon's box, a bare
+        // glyph, or the remove button's box.
+        const marks = [
+          ...element.querySelectorAll(
+            "[data-slot=badge-dot], [data-slot=badge-icon], [data-slot=badge-dismiss], svg"
+          ),
+        ]
+          .filter((mark) => !mark.parentElement?.closest("[data-slot^=badge-]"))
+          .map((mark) => box(mark.getBoundingClientRect()));
+        return {
+          id: wrapper.dataset.case ?? "",
+          height,
+          outer: box(outer),
+          cut: (corner * drawn * drawn) / (height / 2),
+          // The curve drawn, or null where the browser has no corner-shape.
+          exponent: superellipse ? exponent : null,
+          cap,
+          text,
+          marks,
+        };
       }
-      // Leading and trailing marks in order: a dot, an icon's box, a bare
-      // glyph, or the remove button's box.
-      const marks = [
-        ...element.querySelectorAll(
-          "[data-slot=badge-dot], [data-slot=badge-icon], [data-slot=badge-dismiss], svg"
-        ),
-      ]
-        .filter((mark) => !mark.parentElement?.closest("[data-slot^=badge-]"))
-        .map((mark) => box(mark.getBoundingClientRect()));
-      return {
-        id: wrapper.dataset.case ?? "",
-        height,
-        outer: box(outer),
-        cut: (k * drawn * drawn) / (height / 2),
-        cap,
-        text,
-        marks,
-      };
-    }
-  );
-});
+    );
+  }, smoothing);
+}
+
+const measured: (Measured & { smoothing: number })[] = [];
+for (const smoothing of smoothings) {
+  // One page, one smoothing at a time: the runs must not overlap.
+  // eslint-disable-next-line no-await-in-loop
+  for (const item of await measureAt(smoothing)) {
+    measured.push({ ...item, smoothing });
+  }
+}
 await browser.close();
 
 const failures: string[] = [];
@@ -237,105 +305,111 @@ function expectNear(
 }
 
 for (const item of measured) {
-  const [kind, content, , size, density] = item.id.split(" ");
+  const spec = specs.get(item.id);
+  const id = `${item.id} @ smoothing ${item.smoothing}`;
+  if (!spec) {
+    failures.push(`${id}: no specimen with this id`);
+    continue;
+  }
   const { outer, height, cut, cap, text, marks } = item;
   const t = (height - cap) / 2;
-  const first = marks[0];
-  const textSpace = text ? text.left - outer.left : 0;
-  if (kind === "button") {
-    const glyph = glyphs[size as keyof typeof glyphs];
-    if (content === "text" && text) {
-      const d = densities[density as keyof typeof densities];
-      // Text ink starts a little inside its box; a button allows 1px for that.
-      expectNear(
-        item.id,
-        "optical end space (pad - cut)",
-        textSpace - cut,
-        d * t,
-        1
-      );
-      expectNear(
-        item.id,
-        "end balance",
-        textSpace,
-        outer.right - text.right,
-        0.5
-      );
-    } else if (first) {
-      const inset = (height - glyph) / 2;
-      expectNear(item.id, "glyph size", first.right - first.left, glyph, 0.5);
-      expectNear(
-        item.id,
-        "glyph start inset",
-        first.left - outer.left,
-        inset,
-        0.75
-      );
-      expectNear(
-        item.id,
-        "glyph top inset",
-        first.top - outer.top,
-        inset,
-        0.75
-      );
-      if (content === "lead" && text) {
-        expectNear(item.id, "glyph gap", text.left - first.right, inset, 1);
-      }
-    }
-  } else {
-    expectNear(
-      item.id,
-      "height",
-      height,
-      badgeHeights[size as keyof typeof badgeHeights],
-      0.01
+  const [first] = marks;
+  // Pills keep a true round end; rects take the theme's smoothing.
+  const wantExponent = spec.shape === "pill" ? 1 : item.smoothing;
+  if (item.exponent !== null && item.exponent !== wantExponent) {
+    failures.push(
+      `${id}: corner is superellipse(${item.exponent}), want superellipse(${wantExponent})`
     );
-    if (content === "text" && text) {
-      expectNear(
-        item.id,
-        "optical end space (pad - cut)",
-        textSpace - cut,
-        t,
-        1
-      );
+  }
+  const needsText = spec.kind !== "button-icon";
+  const needsMark = spec.kind !== "button-text" && spec.kind !== "badge-text";
+  if (needsText && !text) {
+    failures.push(`${id}: label text is missing`);
+  }
+  if (needsMark && !first) {
+    failures.push(`${id}: its mark (glyph, dot or remove button) is missing`);
+  }
+  const textSpace = text ? text.left - outer.left : 0;
+  switch (spec.kind) {
+    case "button-text": {
+      if (text) {
+        // Text ink starts a little inside its box; a button allows 1px for that.
+        expectNear(
+          id,
+          "optical end space (pad - cut)",
+          textSpace - cut,
+          densities[spec.density] * t,
+          1
+        );
+        expectNear(id, "end balance", textSpace, outer.right - text.right, 0.5);
+      }
+      break;
     }
-    if (content === "dot" && first && text) {
-      expectNear(
-        item.id,
-        "dot gap",
-        text.left - first.right,
-        dotGaps[size as keyof typeof dotGaps],
-        0.5
-      );
+    case "button-lead":
+    case "button-icon": {
+      if (first) {
+        const glyph = glyphs[spec.size];
+        const inset = (height - glyph) / 2;
+        expectNear(id, "glyph size", first.right - first.left, glyph, 0.5);
+        expectNear(
+          id,
+          "glyph start inset",
+          first.left - outer.left,
+          inset,
+          0.75
+        );
+        expectNear(id, "glyph top inset", first.top - outer.top, inset, 0.75);
+        if (spec.kind === "button-lead" && text) {
+          expectNear(id, "glyph gap", text.left - first.right, inset, 1);
+        }
+      }
+      break;
     }
-    if (content === "icon" && first && text) {
-      const inset = (height - (first.right - first.left)) / 2;
-      expectNear(
-        item.id,
-        "icon start inset",
-        first.left - outer.left,
-        inset,
-        0.75
-      );
-      expectNear(item.id, "icon gap", text.left - first.right, inset, 1);
+    case "badge-text":
+    case "badge-dot":
+    case "badge-icon":
+    case "badge-dismiss": {
+      expectNear(id, "height", height, badgeHeights[spec.size], 0.01);
+      if (spec.kind === "badge-text" && text) {
+        expectNear(id, "optical end space (pad - cut)", textSpace - cut, t, 1);
+      }
+      if (spec.kind === "badge-dot" && first && text) {
+        expectNear(
+          id,
+          "dot gap",
+          text.left - first.right,
+          dotGaps[spec.size],
+          0.5
+        );
+      }
+      if (spec.kind === "badge-icon" && first && text) {
+        const inset = (height - (first.right - first.left)) / 2;
+        expectNear(
+          id,
+          "icon start inset",
+          first.left - outer.left,
+          inset,
+          0.75
+        );
+        expectNear(id, "icon gap", text.left - first.right, inset, 1);
+      }
+      if (spec.kind === "badge-dismiss" && first && text) {
+        const inset = (height - (first.right - first.left)) / 2;
+        expectNear(
+          id,
+          "remove end inset",
+          outer.right - first.right,
+          inset,
+          0.75
+        );
+        expectNear(id, "remove top inset", first.top - outer.top, inset, 0.75);
+        expectNear(id, "remove gap", first.left - text.right, inset, 1);
+      }
+      break;
     }
-    if (content === "dismiss" && first && text) {
-      const inset = (height - (first.right - first.left)) / 2;
-      expectNear(
-        item.id,
-        "remove end inset",
-        outer.right - first.right,
-        inset,
-        0.75
-      );
-      expectNear(
-        item.id,
-        "remove top inset",
-        first.top - outer.top,
-        inset,
-        0.75
-      );
-      expectNear(item.id, "remove gap", first.left - text.right, inset, 1);
+    default: {
+      const unhandled: never = spec;
+      failures.push(`${id}: unhandled specimen ${JSON.stringify(unhandled)}`);
     }
   }
 }
@@ -345,4 +419,6 @@ if (failures.length > 0) {
   console.error(`\n${failures.length} spacing check(s) failed.`);
   process.exit(1);
 }
-console.log(`Spacing: ${measured.length} specimens match the optical model.`);
+console.log(
+  `Spacing: ${specs.size} specimens at ${smoothings.length} corner smoothings (${measured.length} measurements) match the optical model.`
+);

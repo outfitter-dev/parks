@@ -27,11 +27,16 @@ import { cnState } from "#lib/utils";
  * - Surface labels share the fill of inset panels.
  * - Shape is a rounded rectangle, except inside a card's action slot, where
  *   it becomes a pill that shares the card corner's centre. `shape="pill"`
- *   forces the pill anywhere.
+ *   forces the pill anywhere. The card-action pill sets its radius and
+ *   corner-shape directly: the theme draws anything whose class list
+ *   contains "rounded-full" with round corners, so that string here would
+ *   make every rectangle round.
  * - Spacing follows the optical model in docs/ui.md ("Optical spacing").
  *   The label's end space matches the air above and below its capitals,
  *   t = (h - 1cap) / 2, plus what the rounded end takes away (the corner
- *   cut, k × r² over the half height), so pills and rectangles read alike.
+ *   cut, k × R² over the half height, R the drawn radius), so pills and
+ *   rectangles read alike. Without typed CSS arithmetic the cut is
+ *   k × R × --badge-reach, an estimate of R / (h / 2).
  * - A leading mark (`dot`, `live` or `icon`) sits as far in from the start
  *   edge as from the top and bottom, so on a pill it is concentric with the
  *   end cap and on a rectangle it is evenly inset. An icon's gap to the
@@ -45,7 +50,7 @@ import { cnState } from "#lib/utils";
  * - Counts default to a pill and show "99+" above `max`.
  */
 const badgeVariants = cva(
-  "group/badge text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent px-[calc((var(--badge-h)-1cap)/2+var(--badge-r)*var(--badge-r)*var(--badge-k)/(var(--badge-h)/2)-1px)] text-xs font-medium whitespace-nowrap transition-all [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] focus-visible:ring-3 in-data-[slot=card-action]:-me-(--corner-nudge) in-data-[slot=card-action]:-mt-(--corner-nudge) in-data-[slot=card-action]:rounded-full in-data-[slot=card-action]:[--badge-k:calc(1-pi/4)] in-data-[slot=card-action]:[--badge-r:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--corner-nudge:calc(var(--frame-space)-var(--frame-radius)+var(--badge-h)/2)] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent px-[calc((var(--badge-h)-1cap)/2+var(--badge-cut)-1px)] text-xs font-medium whitespace-nowrap transition-all [--badge-cut:calc(var(--badge-k)*var(--badge-corner)*var(--badge-reach))] [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] focus-visible:ring-3 in-data-[slot=card-action]:-me-(--corner-nudge) in-data-[slot=card-action]:-mt-(--corner-nudge) in-data-[slot=card-action]:rounded-[calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--badge-corner:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--badge-k:calc(1-pi/4)] in-data-[slot=card-action]:[--badge-reach:1] in-data-[slot=card-action]:[--corner-nudge:calc(var(--frame-space)-var(--frame-radius)+var(--badge-h)/2)] in-data-[slot=card-action]:[corner-shape:round] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] supports-[width:calc(1px*1px/1px)]:[--badge-cut:calc(var(--badge-k)*var(--badge-corner)*var(--badge-corner)/(var(--badge-h)/2))] [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
@@ -59,9 +64,11 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       shape: {
-        // --badge-r and --badge-k feed the corner cut in the text padding.
-        rect: "rounded-xs [--badge-k:var(--corner-cut)] [--badge-r:calc(var(--radius-step)*2)]",
-        pill: "rounded-full [--badge-k:calc(1-pi/4)] [--badge-r:calc(var(--badge-h)/2)]",
+        // The drawn corner, its curve and an estimate of its share of the
+        // half height feed the corner cut in the text padding. The browser
+        // clamps a drawn corner to half the height.
+        rect: "rounded-xs [--badge-corner:min(calc(var(--radius-step)*2*var(--corner-scale)),calc(var(--badge-h)/2))] [--badge-k:var(--corner-cut)] [--badge-reach:min(1,calc(var(--corner-scale)/2))]",
+        pill: "rounded-full [--badge-corner:calc(var(--badge-h)/2)] [--badge-k:calc(1-pi/4)] [--badge-reach:1]",
       },
       ring: {
         true: "ring-tone-border ring-1",

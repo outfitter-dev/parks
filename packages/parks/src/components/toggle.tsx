@@ -32,14 +32,16 @@ function toggleVariants({
   variant,
   size,
   shape,
+  density,
 }: {
   variant?: ToggleVariant | null;
   size?: VariantProps<typeof buttonVariants>["size"];
   shape?: VariantProps<typeof buttonVariants>["shape"];
+  density?: VariantProps<typeof buttonVariants>["density"];
 } = {}) {
   const emphasis = resolveToggle(variant);
   return cnState(
-    buttonVariants({ variant: emphasis, size, shape }),
+    buttonVariants({ variant: emphasis, size, shape, density }),
     pressed,
     undefined
   );
@@ -65,6 +67,7 @@ function Toggle({
   variant,
   size = "default",
   shape = "pill",
+  density = "default",
   ...props
 }: ToggleProps) {
   return (
@@ -72,7 +75,10 @@ function Toggle({
       data-slot="toggle"
       data-tone="neutral"
       data-variant={resolveToggle(variant)}
-      className={cnState(toggleVariants({ variant, size, shape }), className)}
+      className={cnState(
+        toggleVariants({ variant, size, shape, density }),
+        className
+      )}
       {...props}
     />
   );

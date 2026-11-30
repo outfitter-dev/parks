@@ -121,7 +121,7 @@ import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon as RefreshBoldIcon } from "@solar-icons/react/linear/refresh";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { agents } from "#lib/fixtures";
 
@@ -134,25 +134,51 @@ const parkTags = ["Yosemite", "Denali", "Acadia", "Zion"];
 /** Filter chips with a remove button: each one leaves the row when removed. */
 function RemovableBadges() {
   const [tags, setTags] = useState(parkTags);
+  const group = useRef<HTMLDivElement>(null);
+  const reset = useRef<HTMLButtonElement>(null);
+  const [focusAfterRemove, setFocusAfterRemove] = useState<number | null>(null);
+  // Removing a badge removes the focused button with it, so focus moves to
+  // the next remove button, else the previous one, else Reset.
+  useEffect(() => {
+    if (focusAfterRemove === null) {
+      return;
+    }
+    const buttons =
+      group.current?.querySelectorAll<HTMLButtonElement>(
+        "[data-slot=badge-dismiss]"
+      ) ?? [];
+    const target =
+      buttons[Math.min(focusAfterRemove, buttons.length - 1)] ?? reset.current;
+    target?.focus();
+    setFocusAfterRemove(null);
+  }, [focusAfterRemove]);
   return (
     <Specimen
       title="Removable"
-      note="`onDismiss` adds a trailing remove button, inset like a leading mark. Its accessible name is Remove and the label, unless `dismissLabel` says otherwise."
+      note="`onDismiss` adds a trailing remove button, inset like a leading mark. Its accessible name is Remove and the label, unless `dismissLabel` says otherwise. After a removal, focus moves to the next remove button."
     >
-      {tags.map((tag) => (
-        <Badge
-          key={tag}
-          variant="outline"
-          shape="pill"
-          onDismiss={() =>
-            setTags((current) => current.filter((t) => t !== tag))
-          }
-        >
-          {tag}
-        </Badge>
-      ))}
+      <div ref={group} className="contents">
+        {tags.map((tag, index) => (
+          <Badge
+            key={tag}
+            variant="outline"
+            shape="pill"
+            onDismiss={() => {
+              setTags((current) => current.filter((t) => t !== tag));
+              setFocusAfterRemove(index);
+            }}
+          >
+            {tag}
+          </Badge>
+        ))}
+      </div>
       {tags.length < parkTags.length ? (
-        <Button size="xs" variant="ghost" onClick={() => setTags(parkTags)}>
+        <Button
+          ref={reset}
+          size="xs"
+          variant="ghost"
+          onClick={() => setTags(parkTags)}
+        >
           Reset
         </Button>
       ) : null}
