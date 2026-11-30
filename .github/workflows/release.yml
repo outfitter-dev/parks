@@ -1,9 +1,10 @@
 name: Release
 on:
-  # Every push to main refreshes the "Version Packages" pull request.
+  # Every push to main refreshes the version pull request. When the push is that pull
+  # request's merge, the new version is staged on npm for a maintainer to approve.
   push:
     branches: [main]
-  # Publishing to npm only ever starts by hand, from main.
+  # Re-stages main's version by hand when an automatic run failed.
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -54,7 +55,7 @@ jobs:
           pr-title: "chore: version packages"
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     # Its own group, so a push to main can't replace a queued publish.
     concurrency:
       group: release-publish
@@ -79,44 +80,53 @@ jobs:
           node-version: "24.22.3"
           package-manager-cache: false
       - run: ./scripts/bootstrap.sh
-      - name: Refuse unreleased changesets
+      # Most pushes are not releases: they carry changesets, or the version already has a
+      # release. A push stops here quietly; a hand-started run fails and says why.
+      - name: Decide whether main holds a new version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
+          stop() {
+            if [ "$MANUAL" = true ]; then echo "::error::$1"; exit 1; fi
+            echo "$1"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
           pending=$(find .changeset -name '*.md' ! -name README.md | wc -l)
           if [ "$pending" -ne 0 ]; then
-            echo "There are $pending changesets on main. Merge the version pull request first."
-            exit 1
+            stop "There are $pending changesets on main, so the version pull request comes first."
           fi
+          version=$(jq -er .version packages/parks/package.json)
+          tag="@outfitter/parks@$version"
+          if [ "$version" = 0.0.0 ]; then
+            stop "packages/parks is still 0.0.0. Merge the version pull request first."
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            stop "$tag already has a GitHub release, so it has been staged before."
+          fi
+          printf 'publish=true\nversion=%s\ntag=%s\n' "$version" "$tag" >> "$GITHUB_OUTPUT"
       - name: Check npm supports staged publishing
+        if: steps.release.outputs.publish == 'true'
         run: |
           version=$(npm --version)
           if [ "$(printf '%s\n' 11.15.0 "$version" | sort -V | head -1)" != 11.15.0 ]; then
             echo "npm $version can't stage a publish; it needs 11.15.0 or later."
             exit 1
           fi
-      - name: Read the release version
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(jq -er .version packages/parks/package.json)
-          tag="@outfitter/parks@$version"
-          if [ "$version" = 0.0.0 ]; then
-            echo "packages/parks is still 0.0.0. Merge the version pull request first."
-            exit 1
-          fi
-          if gh release view "$tag" > /dev/null 2>&1; then
-            echo "$tag already has a GitHub release, so it has been staged before."
-            exit 1
-          fi
-          printf 'version=%s\ntag=%s\n' "$version" "$tag" >> "$GITHUB_OUTPUT"
-      - run: bun run check
-      - run: bun run check:consumer
+      - if: steps.release.outputs.publish == 'true'
+        run: bun run check
+      - if: steps.release.outputs.publish == 'true'
+        run: bun run check:consumer
       # Stages the package for a maintainer to approve with 2FA; nothing is installable until then.
       # `prepack` copies the notices and builds dist.
       - name: Stage on npm
+        if: steps.release.outputs.publish == 'true'
         working-directory: packages/parks
         run: npm stage publish --provenance --access public
       - name: Tag and create the GitHub release
+        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
@@ -129,6 +139,7 @@ jobs:
           ' packages/parks/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Ask for approval
+        if: steps.release.outputs.publish == 'true'
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
