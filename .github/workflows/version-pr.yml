@@ -6,14 +6,17 @@ on:
     workflows: [CI]
     types: [completed]
 permissions: {}
-concurrency:
-  group: version-pr-merge
-  cancel-in-progress: false
 jobs:
   merge:
     # Only a green CI run on the Changesets branch in this repository.
     if: >-
       github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'changeset-release/main' && github.event.workflow_run.head_repository.full_name == github.repository
+    # Job-level, so only runs that pass the filter above share the group. Every CI run
+    # triggers this workflow, and a workflow-level group would let an unrelated run
+    # displace a pending version merge.
+    concurrency:
+      group: version-pr-merge
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The Outfitter app's token does the writing.
@@ -90,6 +93,16 @@ jobs:
                 fail "#$number changes $name ($status), which a version PR should not touch." ;;
             esac
           done < <(jq -r '.[] | [.status, .filename] | @tsv' <<< "$files")
+
+          # A changeset that lands on main after CI ran would survive the squash, and the
+          # Release plan skips a main that still holds changesets, so this version would
+          # never be staged. The Release workflow rebuilds the version PR from the new main,
+          # and CI on that head brings this workflow back.
+          behind=$(gh api "repos/$repo/compare/main...$SHA" --jq .behind_by)
+          if [ "$behind" -ne 0 ]; then
+            echo "#$number is $behind commits behind main; its refreshed head will be checked instead."
+            exit 0
+          fi
 
           echo "#$number is a clean version bump at $SHA. Merging."
           if [ "$(jq -r '.[0].draft' <<< "$prs")" = true ]; then
