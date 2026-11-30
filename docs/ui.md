@@ -61,6 +61,17 @@ A section or detail header on the page, outside a frame, is a `SectionHeader` (`
 
 Controls share one size scale, `xs`, `sm`, `default` and `lg` (`packages/parks/src/lib/size.ts`): 24, 28, `--control-h` and 36px. Button, Toggle, Input, Select and the segmented control draw at those heights, so same-size controls line up in a row. Badge, Avatar and Item use the same names for their own steps. Icon-only is a size where a component takes one: `icon`, `icon-xs`, `icon-sm`, `icon-lg`.
 
+### Optical spacing
+
+Buttons and badges space their contents by one model, so every size, both shapes and any theme stay in proportion. The guide with the derivation is the Linear document "Guide: Optical spacing for pills, buttons and badges"; `bun run check:spacing` measures rendered specimens against it in CI.
+
+- **Text end space.** A label's end space matches the air above and below its capitals, `t = (h − 1cap) / 2`. A rounded end takes area away, so the padding adds the corner cut back: `pad = t + k·r² / (h/2)`, with `k = 1 − π/4` for a round corner and `--corner-cut` (0.0729 × corner scale² for the superellipse) for a rect. A pill and a rect of the same size read the same; only the corners differ.
+- **Glyphs.** A leading or trailing glyph sits as far in from the end as from the top and bottom, `(h − g) / 2`, and its gap to the label is that same inset. Button glyphs are 16, 16, 20 and 24px at the 24, 28, 32 and 36px heights, and the `lg` label is 16px.
+- **Compact density.** `density="compact"`, or `--button-density` on a container, scales the label's end space to 0.6 of `t` for dense rows. Glyph insets do not change.
+- **Badges.** Heights are 16, 20, 20 and 24px (`sm` keeps its name to match the control scale but draws at 20). A dot's gap is 4, 6 or 8px; an icon's gap is its inset; a dot on a rectangle sits as far from the edge as from its label. `onDismiss` adds a remove button whose glyph box is inset like a mark.
+
+The showcase page "Spacing: before and after" renders the old values beside these.
+
 `Toggle` is a Button that stays pressed. It takes Button's sizes, `shape` and the `ghost` (default), `outline` and `secondary` emphasis, and adds one pressed look: the `fill` background and full-strength text.
 
 There is one segmented control (`packages/parks/src/lib/segment.ts`): a muted track whose selected segment is raised. `ToggleGroup` draws it by default, and Tabs' default `TabsList` draws the same thing. Use Tabs when each choice shows its own panel; use `ToggleGroup` to switch a filter or a view with no panel. `ToggleGroup variant="ghost" | "outline" | "secondary"` is a row of separate, spaced Toggles for a toolbar.

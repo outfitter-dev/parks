@@ -129,6 +129,37 @@ import { AgentModeBadge, HaloSignal, Specimen } from "./kit";
 
 const badgeEmphases = ["tint", "solid", "outline", "plain"] as const;
 
+const parkTags = ["Yosemite", "Denali", "Acadia", "Zion"];
+
+/** Filter chips with a remove button: each one leaves the row when removed. */
+function RemovableBadges() {
+  const [tags, setTags] = useState(parkTags);
+  return (
+    <Specimen
+      title="Removable"
+      note="`onDismiss` adds a trailing remove button, inset like a leading mark. Its accessible name is Remove and the label, unless `dismissLabel` says otherwise."
+    >
+      {tags.map((tag) => (
+        <Badge
+          key={tag}
+          variant="outline"
+          shape="pill"
+          onDismiss={() =>
+            setTags((current) => current.filter((t) => t !== tag))
+          }
+        >
+          {tag}
+        </Badge>
+      ))}
+      {tags.length < parkTags.length ? (
+        <Button size="xs" variant="ghost" onClick={() => setTags(parkTags)}>
+          Reset
+        </Button>
+      ) : null}
+    </Specimen>
+  );
+}
+
 export function BadgeDemo() {
   return (
     <>
@@ -304,6 +335,7 @@ export function BadgeDemo() {
           <Badge tone="destructive">Failed</Badge>
         </div>
       </Specimen>
+      <RemovableBadges />
     </>
   );
 }

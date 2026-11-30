@@ -8,18 +8,26 @@ import type { Tone } from "#lib/tone";
 import { cnState } from "#lib/utils";
 
 /*
- * Shape and spacing come from two values, so every size and the theme's
- * control height stay in proportion:
+ * Shape and spacing follow one model (docs/ui.md, "Optical spacing"), so
+ * every size, both shapes and the theme's control height stay in proportion:
  *
  * - --button-r is the end radius: half the height for a pill, and for a
  *   rect the theme radius grown with the button (a 28px button gets the
  *   theme radius less one step, taller ones add half the difference). It is
  *   the round-corner radius: --corner-scale applies once, where the corner
- *   is drawn, so the padding below never grows with the corner smoothing.
- * - Text sits 2px inside the end radius (never under --spacing(2)).
+ *   is drawn.
+ * - The label's end space matches the air above and below its capitals,
+ *   t = (h - 1cap) / 2. A rounded end takes some of that space away (the
+ *   corner cut, k × r² spread over the half height), so the padding adds it
+ *   back: pad = t + cut. A pill and a rect of the same size read the same.
  * - A leading or trailing glyph sits as far in from the end as from the top
- *   and bottom: on a pill that is the centre of the end cap, on a rect it is
- *   an even inset. The 1px is the transparent border.
+ *   and bottom: on a pill that is the centre of the end cap, on a rect an
+ *   even inset. Its gap to the label is that same inset, which is what
+ *   max(inset, t - (glyph - cap) / 2) works out to.
+ * - Glyphs are 16, 16, 20 and 24px at 24, 28, 32 and 36px heights.
+ * - `density="compact"` (or --button-density on any container) scales the
+ *   label's end space to 0.6 of t for dense rows. Glyphs keep their inset.
+ * - The 1px in each calc is the transparent border.
  *
  * Colour and emphasis are separate: `tone` picks the colour role (see
  * #lib/tone) and `variant` the emphasis. `solid` fills with the tone (the
@@ -32,10 +40,10 @@ import { cnState } from "#lib/utils";
  * `rounded-inset-action` for one that sits concentric inside its row.
  */
 const textPadding =
-  "px-[max(--spacing(2),calc(var(--button-r)-2px))] has-data-[icon=inline-start]:ps-(--icon-inset) has-data-[icon=inline-end]:pe-(--icon-inset)";
+  "gap-(--glyph-inset) px-[calc(var(--button-density,1)*(var(--button-h)-1cap)/2+var(--button-r)*var(--button-r)*var(--button-k)/(var(--button-h)/2)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--glyph-inset)-1px)] has-data-[icon=inline-end]:pe-[calc(var(--glyph-inset)-1px)]";
 
 const buttonVariants = cva(
-  "group/button text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring inline-flex h-(--button-h) shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [--glyph:var(--icon-size,--spacing(4))] [--icon-inset:calc((var(--button-h)-var(--glyph))/2-1px)] focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--glyph)",
+  "group/button text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring inline-flex h-(--button-h) shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [--glyph-inset:calc((var(--button-h)-var(--glyph))/2)] [--glyph:var(--icon-size,--spacing(5))] focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--glyph)",
   {
     variants: {
       variant: {
@@ -50,20 +58,27 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       shape: {
-        pill: "rounded-full [--button-r:calc(var(--button-h)/2)]",
-        rect: "rounded-[calc(var(--button-r)*var(--corner-scale))] [--button-r:max(var(--radius-floor),calc(var(--radius)-var(--radius-step)+(var(--button-h)-(--spacing(7)))/2))]",
+        pill: "rounded-full [--button-k:calc(1-pi/4)] [--button-r:calc(var(--button-h)/2)]",
+        rect: "rounded-[calc(var(--button-r)*var(--corner-scale))] [--button-k:var(--corner-cut)] [--button-r:max(var(--radius-floor),calc(var(--radius)-var(--radius-step)+(var(--button-h)-(--spacing(7)))/2))]",
       },
       size: {
-        default: `gap-1.5 [--button-h:var(--control-h)] ${textPadding}`,
-        xs: `gap-1 text-xs [--button-h:--spacing(6)] [--icon-size:--spacing(3)] ${textPadding}`,
-        sm: `gap-1 text-(length:--text-control-small) [--button-h:--spacing(7)] [--icon-size:--spacing(3.5)] ${textPadding}`,
-        lg: `gap-1.5 [--button-h:--spacing(9)] ${textPadding}`,
-        icon: "w-(--button-h) [--button-h:var(--control-h)]",
+        default: `[--button-h:var(--control-h)] [--icon-size:--spacing(5)] ${textPadding}`,
+        xs: `text-xs [--button-h:--spacing(6)] [--icon-size:--spacing(4)] ${textPadding}`,
+        sm: `text-(length:--text-control-small) [--button-h:--spacing(7)] [--icon-size:--spacing(4)] ${textPadding}`,
+        lg: `text-base [--button-h:--spacing(9)] [--icon-size:--spacing(6)] ${textPadding}`,
+        icon: "w-(--button-h) [--button-h:var(--control-h)] [--icon-size:--spacing(5)]",
         "icon-xs":
-          "w-(--button-h) [--button-h:--spacing(6)] [--icon-size:--spacing(3)]",
+          "w-(--button-h) [--button-h:--spacing(6)] [--icon-size:--spacing(4)]",
         "icon-sm":
-          "w-(--button-h) [--button-h:--spacing(7)] [--icon-size:--spacing(3.5)]",
-        "icon-lg": "w-(--button-h) [--button-h:--spacing(9)]",
+          "w-(--button-h) [--button-h:--spacing(7)] [--icon-size:--spacing(4)]",
+        "icon-lg":
+          "w-(--button-h) [--button-h:--spacing(9)] [--icon-size:--spacing(6)]",
+      },
+      // Compact scales the label's end space to 0.6 of the air around its
+      // capitals. A container can set --button-density for all its buttons.
+      density: {
+        default: "",
+        compact: "[--button-density:0.6]",
       },
     },
     compoundVariants: [
@@ -83,6 +98,7 @@ const buttonVariants = cva(
       variant: "solid",
       shape: "pill",
       size: "default",
+      density: "default",
     },
   }
 );
@@ -126,6 +142,7 @@ function Button({
   tone: toneProp,
   size = "default",
   shape = "pill",
+  density = "default",
   children,
   ...props
 }: ButtonProps) {
@@ -141,7 +158,7 @@ function Button({
       className={cnState(
         variant === "backdrop"
           ? "bg-overlay animate-in fade-in-0 cursor-default duration-300 outline-none focus-visible:ring-3 focus-visible:ring-focus-ring"
-          : buttonVariants({ variant, size, shape }),
+          : buttonVariants({ variant, size, shape, density }),
         "data-[tone=destructive]:focus-visible:border-destructive-border data-[tone=destructive]:focus-visible:ring-invalid-ring",
         className
       )}

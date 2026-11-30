@@ -35,12 +35,14 @@ jobs:
         env:
           CF_SEND_TELEMETRY: "false"
         run: bun run deploy:check
+      - name: Install Chromium for rendered checks
+        run: bunx playwright-core install --with-deps chromium-headless-shell
+      # Measures rendered buttons and badges against the optical spacing model.
+      - run: bun run check:spacing
       # Report-only: contrast findings warn but do not block a merge.
       - name: Contrast (report only)
         continue-on-error: true
-        run: |
-          bunx playwright-core install --with-deps chromium-headless-shell
-          bun run check:contrast
+        run: bun run check:contrast
 
   # Publishes parks.outfitter.dev once main passes its checks. The account comes
   # from cloudflare.config.ts; the token is limited to this Worker's account and zone.

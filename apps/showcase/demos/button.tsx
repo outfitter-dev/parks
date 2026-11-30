@@ -269,14 +269,14 @@ function EmbeddedActions() {
             {
               size: "icon-sm",
               label: "Small",
-              glyph: 14,
+              glyph: 16,
               iconClass: undefined,
             },
             {
               size: "icon",
               label: "Default",
               glyph: 20,
-              iconClass: "[--icon-size:--spacing(5)]",
+              iconClass: undefined,
             },
           ] as const
         ).map(({ size, label, glyph, iconClass }) => (
