@@ -1,0 +1,104 @@
+name: Merge version PR
+on:
+  # Runs from main's copy of this file after CI finishes. It never checks out or runs the
+  # pull request's code; it reads the diff through the API.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: version-pr-merge
+  cancel-in-progress: false
+jobs:
+  merge:
+    # Only a green CI run on the Changesets branch in this repository.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'changeset-release/main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The Outfitter app's token does the writing.
+    permissions:
+      contents: read
+    steps:
+      - name: Require the Outfitter app secrets
+        env:
+          APP_ID: ${{ secrets.OUTFITTER_APP_ID }}
+          APP_KEY: ${{ secrets.OUTFITTER_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "::error::Set the OUTFITTER_APP_ID and OUTFITTER_APP_PRIVATE_KEY repository secrets."
+            exit 1
+          fi
+      # A merge made with GITHUB_TOKEN doesn't trigger the Release workflow; one made with
+      # the app's token does, and that push is what stages the version on npm.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          app-id: ${{ secrets.OUTFITTER_APP_ID }}
+          private-key: ${{ secrets.OUTFITTER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      # Merges only the app's own version PR, only at the commit CI tested, and only when
+      # the diff is a version bump: removed changesets, the changelog, and the version
+      # lines in package.json and bun.lock. Anything else stops the run for a person.
+      - name: Check and merge the version PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BOT: outfitter-dev[bot]
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          fail() { echo "::error::$1"; exit 1; }
+
+          prs=$(gh api "repos/$repo/pulls?state=open&base=main&head=${repo%%/*}:changeset-release/main")
+          if [ "$(jq length <<< "$prs")" -ne 1 ]; then
+            echo "No single open version PR, so there is nothing to merge."
+            exit 0
+          fi
+          number=$(jq -r '.[0].number' <<< "$prs")
+          head=$(jq -r '.[0].head.sha' <<< "$prs")
+          if [ "$head" != "$SHA" ]; then
+            echo "#$number has moved past the commit CI tested ($SHA); its own CI run decides."
+            exit 0
+          fi
+          [ "$(jq -r '.[0].user.login' <<< "$prs")" = "$BOT" ] || fail "#$number was not opened by $BOT."
+
+          # Every commit on the branch must be the app's own signed commit. The Changesets
+          # action writes through the API, so GitHub (web-flow) is the committer.
+          others=$(gh api "repos/$repo/pulls/$number/commits?per_page=100" \
+            --jq "[.[] | select(.author.login != \"$BOT\" or (.commit.verification.verified | not))] | length")
+          [ "$others" -eq 0 ] || fail "#$number has commits from someone other than $BOT."
+
+          files=$(gh api "repos/$repo/pulls/$number/files?per_page=100")
+          [ "$(jq length <<< "$files")" -lt 100 ] || fail "#$number changes too many files to check."
+          version_line='^[-+][[:space:]]*"version": "[^"]+",?$'
+          while IFS=$'\t' read -r status name; do
+            case "$status:$name" in
+              removed:.changeset/README.md | removed:.changeset/config.json)
+                fail "#$number removes $name." ;;
+              removed:.changeset/*.md)
+                [[ "$name" != */*/* ]] || fail "#$number removes $name." ;;
+              modified:packages/parks/CHANGELOG.md) ;;
+              modified:packages/parks/package.json | modified:bun.lock)
+                patch=$(jq -r --arg n "$name" '.[] | select(.filename == $n) | .patch // ""' <<< "$files")
+                changed=$(grep -E '^[-+]' <<< "$patch" || true)
+                if [ "$(wc -l <<< "$changed")" -ne 2 ] || grep -vqE "$version_line" <<< "$changed"; then
+                  fail "#$number changes more than the version in $name."
+                fi ;;
+              *)
+                fail "#$number changes $name ($status), which a version PR should not touch." ;;
+            esac
+          done < <(jq -r '.[] | [.status, .filename] | @tsv' <<< "$files")
+
+          echo "#$number is a clean version bump at $SHA. Merging."
+          if [ "$(jq -r '.[0].draft' <<< "$prs")" = true ]; then
+            node_id=$(jq -r '.[0].node_id' <<< "$prs")
+            gh api graphql -f id="$node_id" \
+              -f query='mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { clientMutationId } }' >/dev/null
+          fi
+          # `sha` makes GitHub refuse the merge if the branch moved after these checks.
+          gh api -X PUT "repos/$repo/pulls/$number/merge" \
+            -f sha="$SHA" -f merge_method=squash \
+            -f commit_title="chore: version packages (#$number)" >/dev/null
+          echo "Merged #$number. The Release workflow now stages it on npm for 2FA approval." >> "$GITHUB_STEP_SUMMARY"
