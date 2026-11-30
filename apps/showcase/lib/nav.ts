@@ -117,6 +117,13 @@ export const entries: Entry[] = [
   },
   {
     section: "components",
+    slug: "spacing",
+    title: "Spacing: before and after",
+    summary:
+      "Buttons and badges with the old spacing beside the optical model.",
+  },
+  {
+    section: "components",
     slug: "breadcrumb",
     title: "Breadcrumb",
     summary: "Paths, separators, and overflow for deep navigation.",

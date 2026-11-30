@@ -31,6 +31,7 @@ import { FormsDemo } from "./forms";
 import { IconsDemo } from "./icons";
 import { OverlaysDemo } from "./overlays";
 import { ColorDemo, ShapeDemo, TypeDemo } from "./primitives";
+import { SpacingDemo } from "./spacing";
 import { InstallDemo, RegistryDemo } from "./start";
 import { AssistantSurface } from "./surfaces/assistant";
 import { BlogSurface } from "./surfaces/blog";
@@ -55,6 +56,7 @@ export const demos: Record<string, ComponentType> = {
   "surfaces/blog": BlogSurface,
   "components/button": ButtonDemo,
   "components/badge": BadgeDemo,
+  "components/spacing": SpacingDemo,
   "components/breadcrumb": BreadcrumbDemo,
   "components/card": CardDemo,
   "components/inputs": InputsDemo,

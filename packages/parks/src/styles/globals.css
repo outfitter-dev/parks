@@ -63,6 +63,10 @@
   /* Radii are authored as round-corner radii. --corner-scale (below) grows
      the drawn radius so a smoothed corner cuts as deep as the round one. */
   --corner-scale: 1;
+  /* How much of an R-by-R square a corner of drawn radius R cuts away, as a
+     fraction of R²: 1 - π/4 for a round corner. Spacing that has to look
+     even beside a curve (button and badge ends) adds that area back. */
+  --corner-cut: calc(1 - pi / 4);
   --pad: 1rem;
   --panel-pad-base: 0.5rem;
   --inset-ratio: 0.4;
@@ -836,6 +840,14 @@
     --corner-scale: calc(
       (sqrt(2) - 1) /
         (sqrt(2) * (1 - pow(2, -1 / pow(2, var(--corner-smoothing)))))
+    );
+    /* superellipse(K) cuts 1 - Γ(1 + 1/p)² / Γ(1 + 2/p) of its drawn
+       radius squared, p = 2^K: 0.2146 at 1, 0.0730 at 2, 0.0059 at 4. CSS
+       has no gamma function, so this is a fit of ln(cut) over K in [1, 4],
+       within 1.5% of the exact value across that range. */
+    --corner-cut: exp(
+      -0.5342 - 0.9357 * clamp(1, var(--corner-smoothing), 4) - 0.0545 *
+        pow(clamp(1, var(--corner-smoothing), 4), 2)
     );
   }
 }
