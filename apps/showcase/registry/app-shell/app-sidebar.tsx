@@ -134,7 +134,7 @@ export function SidebarPanel({
       </div>
       {search ? (
         <Button variant="secondary" shape="rect" className="mt-3 mb-2 w-full">
-          <MagnifierIcon className="size-4 shrink-0" />
+          <MagnifierIcon data-icon="inline-start" />
           Search
           <Kbd className="ml-auto">⌘K</Kbd>
         </Button>
