@@ -123,7 +123,8 @@ for (const item of registry.items) {
     cpSync(path.join(repo, file.path), path.join(app, file.target));
   }
   for (const dependency of item.dependencies ?? []) {
-    if (dependency !== "@outfitter/parks") {
+    // The package under test is the packed tarball, whatever release a block names.
+    if (!/^@outfitter\/parks(?:@|$)/u.test(dependency)) {
       blockDeps.add(dependency);
     }
   }
