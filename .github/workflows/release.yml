@@ -54,32 +54,22 @@ jobs:
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
 
-  publish:
+  # Read-only and fast, so ordinary pushes never wait in, or displace a release from, the
+  # publish queue.
+  plan:
     if: github.ref == 'refs/heads/main'
-    # Its own group, so a push to main can't replace a queued publish.
-    concurrency:
-      group: release-publish
-      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
-      contents: write
-      id-token: write
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
+      contents: read
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version-file: .bun-version
-      # Staged publishing through trusted publishing (OIDC) needs npm 11.15.0 or later.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24.22.3"
-          package-manager-cache: false
-      - run: ./scripts/bootstrap.sh
       # Most pushes are not releases: they carry changesets, or the version already has a
       # release. A push stops here quietly; a hand-started run fails and says why.
       - name: Decide whether main holds a new version
@@ -107,30 +97,54 @@ jobs:
             stop "$tag already has a GitHub release, so it has been staged before."
           fi
           printf 'publish=true\nversion=%s\ntag=%s\n' "$version" "$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
+    # Its own group, so a push to main can't replace a queued publish. Only release
+    # pushes reach it.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+      # Staged publishing through trusted publishing (OIDC) needs npm 11.15.0 or later.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - run: ./scripts/bootstrap.sh
       - name: Check npm supports staged publishing
-        if: steps.release.outputs.publish == 'true'
         run: |
           version=$(npm --version)
           if [ "$(printf '%s\n' 11.15.0 "$version" | sort -V | head -1)" != 11.15.0 ]; then
             echo "npm $version can't stage a publish; it needs 11.15.0 or later."
             exit 1
           fi
-      - if: steps.release.outputs.publish == 'true'
-        run: bun run check
-      - if: steps.release.outputs.publish == 'true'
-        run: bun run check:consumer
+      - run: bun run check
+      - run: bun run check:consumer
       # Stages the package for a maintainer to approve with 2FA; nothing is installable until then.
       # `prepack` copies the notices and builds dist.
       - name: Stage on npm
-        if: steps.release.outputs.publish == 'true'
         working-directory: packages/parks
         run: npm stage publish --provenance --access public
       - name: Tag and create the GitHub release
-        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag }}
-          VERSION: ${{ steps.release.outputs.version }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           awk -v heading="## $VERSION" '
             $0 == heading { found = 1; next }
@@ -139,9 +153,8 @@ jobs:
           ' packages/parks/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Ask for approval
-        if: steps.release.outputs.publish == 'true'
         env:
-          VERSION: ${{ steps.release.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           {
             echo "## Approve @outfitter/parks@$VERSION on npm"
