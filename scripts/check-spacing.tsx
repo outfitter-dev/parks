@@ -30,6 +30,9 @@ const repo = path.join(import.meta.dirname, "..");
 const pkg = path.join(repo, "packages/parks");
 const work = mkdtempSync(path.join(tmpdir(), "parks-spacing-"));
 
+/** --label-end-floor in the theme. */
+const labelEndFloor = 1.1;
+
 const buttonSizes = ["xs", "sm", "default", "lg", "xl"] as const;
 type ButtonSize = (typeof buttonSizes)[number];
 const iconSizes = {
@@ -240,8 +243,6 @@ type Measured = {
   id: string;
   height: number;
   outer: Box;
-  /** Corner cut at the start end, in px: k × R² / (h / 2), R as drawn. */
-  cut: number;
   /** The corner's superellipse exponent, or null without corner-shape. */
   exponent: number | null;
   cap: number;
@@ -273,20 +274,6 @@ function measureAt(smoothing: number) {
       top: rect.top,
       bottom: rect.bottom,
     });
-    /**
-     * The share of an R-by-R square that superellipse(K) cuts away:
-     * 1 - ∫₀¹ (1 - x^p)^(1/p) dx with p = 2^K. K = 1 is a round corner.
-     */
-    const cutOf = (exponent: number) => {
-      const p = 2 ** exponent;
-      const steps = 4000;
-      let area = 0;
-      for (let step = 0; step < steps; step += 1) {
-        const x = (step + 0.5) / steps;
-        area += (1 - x ** p) ** (1 / p);
-      }
-      return 1 - area / steps;
-    };
     return [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
       (wrapper) => {
         const element =
@@ -297,17 +284,11 @@ function measureAt(smoothing: number) {
         const style = getComputedStyle(element);
         const outer = element.getBoundingClientRect();
         const height = outer.height;
-        // The browser clamps a corner to half the height.
-        const drawn = Math.min(
-          Number.parseFloat(style.borderTopLeftRadius),
-          height / 2
-        );
         // Chromium serialises `round` as superellipse(1).
         const shape = style.getPropertyValue("corner-top-left-shape");
         const exponent = Number(
           /superellipse\(([\d.]+)\)/u.exec(shape)?.[1] ?? "1"
         );
-        const corner = cutOf(superellipse ? exponent : 1);
         const probe = document.createElement("span");
         probe.style.cssText =
           "position:absolute;display:block;height:1cap;width:0;visibility:hidden";
@@ -338,7 +319,6 @@ function measureAt(smoothing: number) {
           id: wrapper.dataset.case ?? "",
           height,
           outer: box(outer),
-          cut: (corner * drawn * drawn) / (height / 2),
           // The curve drawn, or null where the browser has no corner-shape.
           exponent: superellipse ? exponent : null,
           cap,
@@ -383,8 +363,10 @@ for (const item of measured) {
     failures.push(`${id}: no specimen with this id`);
     continue;
   }
-  const { outer, height, cut, cap, text, marks } = item;
-  const t = (height - cap) / 2;
+  const { outer, height, cap, text, marks } = item;
+  // Where a label ends (lib/size.ts, labelEnds): the air above and below its
+  // capitals, but never less than the floor times its cap height.
+  const t = Math.max((height - cap) / 2, labelEndFloor * cap);
   const [first] = marks;
   const last = marks.at(-1);
   // Pills keep a true round end; rects take the theme's smoothing. Fields
@@ -518,7 +500,7 @@ for (const item of measured) {
     case "badge-dismiss": {
       expectNear(id, "height", height, badgeHeights[spec.size], 0.01);
       if (spec.kind === "badge-text" && text) {
-        expectNear(id, "optical end space (pad - cut)", textSpace - cut, t, 1);
+        expectNear(id, "optical end space", textSpace, t, 1);
       }
       if (spec.kind === "badge-dot" && first && text) {
         expectNear(
