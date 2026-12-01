@@ -9,7 +9,7 @@ export default defineConfig({
     name: "parks",
     compatibilityDate: "2026-11-01",
     workersDev: false,
-    previewUrls: false,
+    previewUrls: true,
     domains: ["parks.outfitter.dev"],
     assets: { notFoundHandling: "404-page" },
   },

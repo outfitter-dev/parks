@@ -52,6 +52,61 @@ jobs:
 
   # Publishes parks.outfitter.dev once main passes its checks. The account comes
   # from cloudflare.config.ts; the token is limited to this Worker's account and zone.
+  preview:
+    needs: check
+    # Fork PRs get no secrets, so only same-repo branches get a preview.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: preview-parks-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - run: ./scripts/bootstrap.sh
+      # One Worker Preview per PR (pr-<n>); its URL always serves the latest push.
+      - name: Deploy preview
+        id: preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+        run: |
+          bun run build
+          bunx cf previews deploy apps/showcase/out --preview-name "$PREVIEW_NAME" | tee preview.log
+          url=$(grep -oE "https://${PREVIEW_NAME}-[^ ]+\.workers\.dev" preview.log | head -1)
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+      - name: Comment the preview link
+        if: steps.preview.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.preview.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- parks-preview -->'
+          body="${marker}"$'\n'"Showcase preview: ${URL} (latest push, ${SHA:0:7})"
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments?per_page=100" --jq "[.[] | select(.body | startswith(\"${marker}\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" > /dev/null
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -f body="$body" > /dev/null
+          fi
+
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
