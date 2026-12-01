@@ -113,6 +113,16 @@ function* literalColours(text: string) {
   }
 }
 
+/**
+ * A text inset on a corner slot. Frames pad evenly so a box in a corner
+ * (a lead mark or avatar, an action button) shares the corner's centre;
+ * only text adds --inset. Matches a lead or action slot, by data-slot, by
+ * the shared header classes or by component name, that carries ps-, pe- or
+ * px-inset.
+ */
+const insetOnCornerSlot =
+  /(?:data-slot=["'`][\w-]+-(?:lead|action)["'`]|\bheader(?:Lead|Action)\b|<\w+(?:Lead|Action)\b)[^>]*?\b(?:ps|pe|px)-inset\b/gu;
+
 const rules: readonly Rule[] = [
   {
     id: "colour-opacity",
@@ -152,6 +162,12 @@ const rules: readonly Rule[] = [
     message:
       'Pair an outline Button with a solid one, or use variant="secondary" on its own.',
     find: loneOutlineButtons,
+  },
+  {
+    id: "inset-on-corner-slot",
+    message:
+      "A lead or action sits at the frame's even padding to share its corner; only text takes ps-/px-/pe-inset.",
+    find: matches(insetOnCornerSlot),
   },
 ];
 

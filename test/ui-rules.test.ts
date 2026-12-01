@@ -73,6 +73,22 @@ describe("parks source rules", () => {
     ).toEqual(["lone-outline-button"]);
   });
 
+  it("keeps text insets off lead and action slots", () => {
+    expect(
+      rulesIn(
+        `<div data-slot="card-lead" className={cnState(headerLead, "ps-inset", className)} />`
+      )
+    ).toEqual(["inset-on-corner-slot"]);
+    expect(rulesIn(`<CardAction className="pe-inset">x</CardAction>`)).toEqual([
+      "inset-on-corner-slot",
+    ]);
+    expect(
+      rulesIn(
+        `<div data-slot="card-title" className={cnState(headerTitle, "px-inset")} />`
+      )
+    ).toEqual([]);
+  });
+
   it("ignores fragment links and comments", () => {
     expect(
       rulesIn(`<a href="#add" className="text-foreground">Add</a>`)
