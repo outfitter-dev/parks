@@ -88,7 +88,12 @@ jobs:
         run: |
           bun run build
           bunx cf previews deploy apps/showcase/out --preview-name "$PREVIEW_NAME" | tee preview.log
-          url=$(grep -oE "https://${PREVIEW_NAME}-[^ ]+\.workers\.dev" preview.log | head -1)
+          # cf prints the preview as JSON; preview_urls stays empty until the
+          # production Worker has preview URLs turned on (cloudflare.config.ts).
+          url=$(grep -oE 'https://[^"]+\.workers\.dev[^"]*' preview.log | head -1 || true)
+          if [ -z "$url" ]; then
+            echo "::warning::Preview deployed but has no URL yet. Preview URLs turn on with the next main deploy."
+          fi
           echo "url=${url}" >> "$GITHUB_OUTPUT"
       - name: Comment the preview link
         if: steps.preview.outputs.url != ''
