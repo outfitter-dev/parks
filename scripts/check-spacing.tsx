@@ -336,8 +336,8 @@ for (const item of measured) {
         // Text ink starts a little inside its box; a button allows 1px for that.
         expectNear(
           id,
-          "optical end space (pad - cut)",
-          textSpace - cut,
+          "optical end space",
+          textSpace,
           densities[spec.density] * t,
           1
         );
@@ -360,7 +360,7 @@ for (const item of measured) {
         );
         expectNear(id, "glyph top inset", first.top - outer.top, inset, 0.75);
         if (spec.kind === "button-lead" && text) {
-          expectNear(id, "glyph gap", text.left - first.right, inset, 1);
+          expectNear(id, "glyph gap", text.left - first.right, 0.6 * inset, 1);
         }
       }
       break;

@@ -170,7 +170,7 @@ function ButtonComparison() {
   return (
     <Specimen
       title="Buttons"
-      note="Before: padding 2px inside the end radius, 12/14/16/16px glyphs, 4/4/6/6px gaps, a 14px lg label. After: the label's end space is the air around its capitals plus the corner cut, glyphs are 16/16/20/24px, the gap equals the glyph's inset, and lg labels are 16px. Turn on Inspect to read the numbers."
+      note="Before: padding 2px inside the end radius, 12/14/16/16px glyphs, 4/4/6/6px gaps, a 14px lg label. After: the label's end space is the air around its capitals, glyphs are 16/16/20/24px, the gap is 0.6 of the glyph's inset, and lg labels are 16px. Turn on Inspect to read the numbers."
     >
       <div className="flex w-full flex-col gap-6">
         <label className="flex items-center gap-2 text-xs">

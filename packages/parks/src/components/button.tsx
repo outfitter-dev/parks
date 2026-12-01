@@ -17,15 +17,13 @@ import { cnState } from "#lib/utils";
  *   the round-corner radius: --corner-scale applies once, where the corner
  *   is drawn.
  * - The label's end space matches the air above and below its capitals,
- *   t = (h - 1cap) / 2. A rounded end takes some of that space away (the
- *   corner cut, k × R² spread over the half height, R the drawn radius), so
- *   the padding adds it back: pad = t + cut. A pill and a rect of the same
- *   size read the same. R² needs typed CSS arithmetic; without it the cut
- *   is k × R × --button-reach, an estimate of R / (h / 2).
+ *   t = (h - 1cap) / 2, on both shapes. Checked by eye against shadcn's
+ *   sizes: adding back the corner cut on a round end read too loose, so
+ *   the padding is t alone.
  * - A leading or trailing glyph sits as far in from the end as from the top
  *   and bottom: on a pill that is the centre of the end cap, on a rect an
- *   even inset. Its gap to the label is that same inset, which is what
- *   max(inset, t - (glyph - cap) / 2) works out to.
+ *   even inset. Its gap to the label is tighter, 0.6 of that inset, so the
+ *   glyph and label read as one unit.
  * - Glyphs are 16, 16, 20 and 24px at 24, 28, 32 and 36px heights.
  * - `density="compact"` (or --button-density on any container) scales the
  *   label's end space to 0.6 of t for dense rows. Glyphs keep their inset.
@@ -42,14 +40,10 @@ import { cnState } from "#lib/utils";
  * `rounded-inset-action` for one that sits concentric inside its row.
  */
 const textPadding =
-  "gap-(--glyph-inset) px-[calc(var(--button-density,1)*(var(--button-h)-1cap)/2+var(--button-cut)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--glyph-inset)-1px)] has-data-[icon=inline-end]:pe-[calc(var(--glyph-inset)-1px)]";
-
-/** The corner cut: exact where CSS can multiply lengths, else estimated. */
-const cornerCut =
-  "[--button-cut:calc(var(--button-k)*var(--button-corner)*var(--button-reach))] supports-[width:calc(1px*1px/1px)]:[--button-cut:calc(var(--button-k)*var(--button-corner)*var(--button-corner)/(var(--button-h)/2))]";
+  "gap-[calc(0.6*var(--glyph-inset))] px-[calc(var(--button-density,1)*(var(--button-h)-1cap)/2-1px)] has-data-[icon=inline-start]:ps-[calc(var(--glyph-inset)-1px)] has-data-[icon=inline-end]:pe-[calc(var(--glyph-inset)-1px)]";
 
 const buttonVariants = cva(
-  `${cornerCut} group/button text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring inline-flex h-(--button-h) shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [--glyph-inset:calc((var(--button-h)-var(--glyph))/2)] [--glyph:var(--icon-size,--spacing(5))] focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--glyph)`,
+  `group/button text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring inline-flex h-(--button-h) shrink-0 items-center justify-center border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [--glyph-inset:calc((var(--button-h)-var(--glyph))/2)] [--glyph:var(--icon-size,--spacing(5))] focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--glyph)`,
   {
     variants: {
       variant: {
@@ -64,9 +58,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       shape: {
-        pill: "rounded-full [--button-corner:calc(var(--button-h)/2)] [--button-k:calc(1-pi/4)] [--button-r:calc(var(--button-h)/2)] [--button-reach:1]",
+        pill: "rounded-full [--button-r:calc(var(--button-h)/2)]",
         // A drawn corner never exceeds half the height: the browser clamps it.
-        rect: "rounded-[calc(var(--button-r)*var(--corner-scale))] [--button-corner:min(calc(var(--button-r)*var(--corner-scale)),calc(var(--button-h)/2))] [--button-k:var(--corner-cut)] [--button-r:max(var(--radius-floor),calc(var(--radius)-var(--radius-step)+(var(--button-h)-(--spacing(7)))/2))] [--button-reach:min(1,calc(var(--corner-scale)/2))]",
+        rect: "rounded-[calc(var(--button-r)*var(--corner-scale))] [--button-r:max(var(--radius-floor),calc(var(--radius)-var(--radius-step)+(var(--button-h)-(--spacing(7)))/2))]",
       },
       size: {
         default: `[--button-h:var(--control-h)] [--icon-size:--spacing(5)] ${textPadding}`,
