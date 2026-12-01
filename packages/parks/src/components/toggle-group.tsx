@@ -22,7 +22,7 @@ import { cnState } from "#lib/utils";
  * - `ghost`, `outline` and `secondary` are a row of separate Toggles,
  *   `spacing` apart, for a toolbar.
  *
- * `size` is the control scale (xs, sm, default, lg); a row of separate
+ * `size` is the control scale (xs, sm, default, lg, xl); a row of separate
  * toggles also takes the icon sizes.
  */
 type ToggleGroupVariant = "segmented" | ToggleVariant;
@@ -30,7 +30,7 @@ type ToggleGroupVariant = "segmented" | ToggleVariant;
 type ToggleGroupStyle = {
   variant: ToggleGroupVariant;
   /** The control scale; separate toggles also take the icon sizes. */
-  size: ControlSize | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
+  size: ControlSize | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | "icon-xl";
   shape?: VariantProps<typeof buttonVariants>["shape"];
 };
 

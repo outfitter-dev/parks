@@ -51,7 +51,7 @@ export const presets: Record<
         pad: 12,
         panelPad: 8,
         textInset: 0.4,
-        control: 34,
+        control: 32,
         field: 8,
         smooth: 2,
       },

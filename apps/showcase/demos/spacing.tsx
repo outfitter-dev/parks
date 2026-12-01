@@ -30,18 +30,18 @@ const buttonHeights: Record<Exclude<ButtonSize, "default">, number> = {
 
 /** The old button spacing: padding 2px inside the end radius, 12/14/16/16 glyphs, 4/4/6/6 gaps, a 14px lg label. */
 const oldButton: Record<ButtonSize, string> = {
-  xs: "gap-1! [--icon-size:--spacing(3)]!",
-  sm: "gap-1! [--icon-size:--spacing(3.5)]!",
-  default: "gap-1.5! [--icon-size:--spacing(4)]!",
-  lg: "gap-1.5! text-sm! [--icon-size:--spacing(4)]!",
+  xs: "gap-1! [--size-glyph:--spacing(3)]!",
+  sm: "gap-1! [--size-glyph:--spacing(3.5)]!",
+  default: "gap-1.5! [--size-glyph:--spacing(4)]!",
+  lg: "gap-1.5! text-sm! [--size-glyph:--spacing(4)]!",
 };
 const oldButtonPadding =
   "px-[max(--spacing(2),calc(var(--button-r)-2px))]! has-data-[icon=inline-start]:ps-[calc(var(--glyph-inset)-1px)]! has-data-[icon=inline-end]:pe-[calc(var(--glyph-inset)-1px)]!";
 const oldIconButton: Record<ButtonSize, string> = {
-  xs: "[--icon-size:--spacing(3)]!",
-  sm: "[--icon-size:--spacing(3.5)]!",
-  default: "[--icon-size:--spacing(4)]!",
-  lg: "[--icon-size:--spacing(4)]!",
+  xs: "[--size-glyph:--spacing(3)]!",
+  sm: "[--size-glyph:--spacing(3.5)]!",
+  default: "[--size-glyph:--spacing(4)]!",
+  lg: "[--size-glyph:--spacing(4)]!",
 };
 const iconSize = {
   xs: "icon-xs",
@@ -170,7 +170,7 @@ function ButtonComparison() {
   return (
     <Specimen
       title="Buttons"
-      note="Before: padding 2px inside the end radius, 12/14/16/16px glyphs, 4/4/6/6px gaps, a 14px lg label. After: the label's end space is the air around its capitals plus the corner cut, glyphs are 16/16/20/24px, the gap equals the glyph's inset, and lg labels are 16px. Turn on Inspect to read the numbers."
+      note="Before: padding 2px inside the end radius, 12/14/16/16px glyphs, 4/4/6/6px gaps, a 14px lg label. After: the label's end space is the air around its capitals, glyphs are 16/16/20/24px, the gap is 0.6 of the glyph's inset, and lg labels are 16px. Turn on Inspect to read the numbers."
     >
       <div className="flex w-full flex-col gap-6">
         <label className="flex items-center gap-2 text-xs">
