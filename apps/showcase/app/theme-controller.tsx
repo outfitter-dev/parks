@@ -13,6 +13,20 @@ import { defaultShell, isShellStyle, setShell } from "#lib/shell";
 
 const start = presets.outfitter.values;
 
+/**
+ * Saved panel tweaks are keyed by the defaults they were made against, so
+ * changing a default (say the control height) drops stale tweaks instead of
+ * quietly overriding the new value.
+ */
+function defaultsKey(): string {
+  const text = JSON.stringify({ start, defaultShell });
+  let hash = 0;
+  for (const char of text) {
+    hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 2_147_483_647;
+  }
+  return `parks-showcase-theme-${hash.toString(36)}`;
+}
+
 const config = {
   loadDefault: { type: "action", label: `Load ${presets.outfitter.label}` },
   loadLinear: { type: "action", label: `Load ${presets.linear.label}` },
@@ -95,7 +109,7 @@ export function ThemeController() {
   // Presets load only from an explicit click. Watching a select value would
   // also fire when DialKit restores saved values on reload and wipe edits.
   const dial = useDialKitController("Theme", config, {
-    persist: { key: "parks-showcase-theme" },
+    persist: { key: defaultsKey() },
     onAction: (action) => {
       if (action === "copy") {
         void navigator.clipboard.writeText(cssRef.current);
