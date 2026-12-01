@@ -44,6 +44,14 @@ const overlayTriggers = [
   "[data-slot=alert-dialog-trigger]",
   "[data-slot=sheet-trigger]",
   "[data-slot=popover-trigger]",
+  // A showcase opener that sets state rather than rendering a trigger slot.
+  "[data-corner-audit=open]",
+].join(", ");
+const overlays = [
+  "[data-slot=popover-content]",
+  "[data-slot=dialog-content]",
+  "[data-slot=alert-dialog-content]",
+  "[data-slot=sheet-content]",
 ].join(", ");
 
 const mime: Record<string, string> = {
@@ -194,10 +202,13 @@ function audit(selectors: { containers: string; tolerance: number }) {
         problems.push("uneven: side and edge distances differ");
       }
       const expected = containerRadius - radius;
-      const distance = Math.min(nearest.side, nearest.edge);
+      const drift = Math.max(
+        Math.abs(nearest.side - expected),
+        Math.abs(nearest.edge - expected)
+      );
       if (expected < 0) {
         problems.push("rounder than the corner it sits in");
-      } else if (Math.abs(distance - expected) > selectors.tolerance) {
+      } else if (drift > selectors.tolerance) {
         problems.push(
           `not concentric: expected ${expected.toFixed(1)} from the edges`
         );
@@ -265,6 +276,8 @@ const browser = await chromium.launch(
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const options = { containers, tolerance };
 const findings: Finding[] = [];
+/** Overlay triggers that opened nothing, so their overlays went unchecked. */
+const unopened: string[] = [];
 const list = pages(out);
 
 for (const name of list) {
@@ -276,15 +289,27 @@ for (const name of list) {
   for (const finding of await page.evaluate(audit, options)) {
     findings.push({ page: name, ...finding });
   }
+  // A collapsed sidebar rail carries a popover; the rail is inert until then.
+  const hide = page.locator('[aria-label="Hide sidebar"]').first();
+  if (await hide.isVisible()) {
+    await hide.click();
+    await page.waitForTimeout(150);
+  }
   const triggers = page.locator(overlayTriggers);
   const count = await triggers.count();
   for (let index = 0; index < count; index += 1) {
-    try {
-      await triggers.nth(index).click({ timeout: 1500 });
-    } catch {
+    const trigger = triggers.nth(index);
+    // Hover opens hover popovers; a click opens the rest.
+    await trigger.hover({ timeout: 1500 }).catch(() => null);
+    await page.waitForTimeout(150);
+    if ((await page.locator(overlays).locator("visible=true").count()) === 0) {
+      await trigger.click({ timeout: 1500 }).catch(() => null);
+      await page.waitForTimeout(150);
+    }
+    if ((await page.locator(overlays).locator("visible=true").count()) === 0) {
+      unopened.push(`${name} trigger ${index + 1}`);
       continue;
     }
-    await page.waitForTimeout(150);
     for (const finding of await page.evaluate(audit, options)) {
       // The page behind the overlay was checked already.
       if (finding.container.includes("-content")) {
@@ -292,7 +317,8 @@ for (const name of list) {
       }
     }
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(100);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(150);
   }
 }
 
@@ -325,6 +351,9 @@ for (const finding of unique.values()) {
 console.log(
   `Corners: ${list.length} pages, ${unique.size} finding(s)${strict ? "" : " (report only)"}.`
 );
-if (strict && unique.size > 0) {
+for (const trigger of unopened) {
+  console.log(`Not checked: ${trigger} opened no overlay.`);
+}
+if (strict && (unique.size > 0 || unopened.length > 0)) {
   process.exit(1);
 }
