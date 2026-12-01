@@ -24,20 +24,22 @@ const repo = path.join(import.meta.dirname, "..");
 const pkg = path.join(repo, "packages/parks");
 const work = mkdtempSync(path.join(tmpdir(), "parks-spacing-"));
 
-const buttonSizes = ["xs", "sm", "default", "lg"] as const;
+const buttonSizes = ["xs", "sm", "default", "lg", "xl"] as const;
 type ButtonSize = (typeof buttonSizes)[number];
 const iconSizes = {
   xs: "icon-xs",
   sm: "icon-sm",
   default: "icon",
   lg: "icon-lg",
+  xl: "icon-xl",
 } as const satisfies Record<ButtonSize, string>;
 /** Glyph size per button size. */
 const glyphs: Record<ButtonSize, number> = {
-  xs: 16,
+  xs: 14,
   sm: 16,
-  default: 20,
-  lg: 24,
+  default: 16,
+  lg: 16,
+  xl: 20,
 };
 const badgeSizes = ["xs", "sm", "default", "lg"] as const;
 type BadgeSize = (typeof badgeSizes)[number];
@@ -73,7 +75,11 @@ type Spec =
       size: ButtonSize;
       density: keyof typeof densities;
     }
-  | { kind: "button-lead" | "button-icon"; shape: Shape; size: ButtonSize }
+  | {
+      kind: "button-lead" | "button-trail" | "button-icon";
+      shape: Shape;
+      size: ButtonSize;
+    }
   | {
       kind: "badge-text" | "badge-dot" | "badge-icon" | "badge-dismiss";
       shape: Shape;
@@ -106,6 +112,14 @@ for (const shape of shapes) {
       <Button shape={shape} size={size} variant="outline">
         <PenIcon data-icon="inline-start" />
         Edit
+      </Button>
+    );
+    specimen(
+      `button trail ${shape} ${size}`,
+      { kind: "button-trail", shape, size },
+      <Button shape={shape} size={size} variant="outline">
+        Next
+        <PenIcon data-icon="inline-end" />
       </Button>
     );
     specimen(
@@ -314,6 +328,7 @@ for (const item of measured) {
   const { outer, height, cut, cap, text, marks } = item;
   const t = (height - cap) / 2;
   const [first] = marks;
+  const last = marks.at(-1);
   // Pills keep a true round end; rects take the theme's smoothing.
   const wantExponent = spec.shape === "pill" ? 1 : item.smoothing;
   if (item.exponent !== null && item.exponent !== wantExponent) {
@@ -361,6 +376,26 @@ for (const item of measured) {
         expectNear(id, "glyph top inset", first.top - outer.top, inset, 0.75);
         if (spec.kind === "button-lead" && text) {
           expectNear(id, "glyph gap", text.left - first.right, 0.6 * inset, 1);
+        }
+      }
+      break;
+    }
+    case "button-trail": {
+      if (last) {
+        const glyph = glyphs[spec.size];
+        const inset = (height - glyph) / 2;
+        expectNear(id, "glyph size", last.right - last.left, glyph, 0.5);
+        expectNear(
+          id,
+          "glyph end inset",
+          outer.right - last.right,
+          inset,
+          0.75
+        );
+        expectNear(id, "glyph top inset", last.top - outer.top, inset, 0.75);
+        if (text) {
+          expectNear(id, "glyph gap", last.left - text.right, 0.6 * inset, 1);
+          expectNear(id, "optical end space", textSpace, t, 1);
         }
       }
       break;

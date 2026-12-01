@@ -59,14 +59,14 @@ A section or detail header on the page, outside a frame, is a `SectionHeader` (`
 
 ## Sizes, toggles and segmented controls
 
-Controls share one size scale, `xs`, `sm`, `default` and `lg` (`packages/parks/src/lib/size.ts`): 24, 28, `--control-h` and 36px. Button, Toggle, Input, Select and the segmented control draw at those heights, so same-size controls line up in a row. Badge, Avatar and Item use the same names for their own steps. Icon-only is a size where a component takes one: `icon`, `icon-xs`, `icon-sm`, `icon-lg`.
+Controls share one size scale, `xs`, `sm`, `default`, `lg` and `xl` (`packages/parks/src/lib/size.ts`): 24, 28, `--control-h` (32px in the Outfitter theme), 36 and 40px. Button, Toggle, Input, Select and the segmented control draw at those heights, so same-size controls line up in a row. Badge, Avatar and Item use the same names for their own steps. Icon-only is a size where a component takes one: `icon`, `icon-xs`, `icon-sm`, `icon-lg`, `icon-xl`.
 
 ### Optical spacing
 
 Buttons and badges space their contents by one model, so every size, both shapes and any theme stay in proportion. The guide with the derivation is the Linear document "Guide: Optical spacing for pills, buttons and badges"; `bun run check:spacing` measures rendered specimens against it in CI.
 
 - **Text end space.** A label's end space matches the air above and below its capitals, `t = (h − 1cap) / 2`. On buttons the padding is `t` on both shapes: adding back the corner cut on a round end was checked by eye against shadcn's sizes and read too loose. Badges still add the cut back: `pad = t + k·R² / (h/2)`, where R is the drawn end radius (never more than h/2), `k = 1 − π/4` for a round corner, and `--corner-cut` follows `--corner-smoothing` for a rect (0.073 at the default superellipse(2)). Browsers without typed CSS arithmetic (a length times a length) use `k·R·e` instead, with `e` an estimate of R/(h/2) (1 for a pill); the difference is a fraction of a pixel.
-- **Glyphs.** A leading or trailing glyph sits as far in from the end as from the top and bottom, `(h − g) / 2`. On a button its gap to the label is 0.6 of that inset, so glyph and label read as one unit. Button glyphs are 16, 16, 20 and 24px at the 24, 28, 32 and 36px heights, and the `lg` label is 16px.
+- **Glyphs.** A leading or trailing glyph sits as far in from the end as from the top and bottom, `(h − g) / 2`. On a button its gap to the label is 0.6 of that inset, so glyph and label read as one unit. Button glyph boxes are 14, 16, 16, 16 and 20px from `xs` to `xl`, and labels are 12px at `xs`, 13px at `sm` and 14px above, as in shadcn.
 - **Compact density.** `density="compact"`, or `--button-density` on a container, scales the label's end space to 0.6 of `t` for dense rows. Glyph insets do not change.
 - **Badges.** Heights are 16, 20, 20 and 24px (`sm` keeps its name to match the control scale but draws at 20). A dot's gap is 4, 6 or 8px; an icon's gap is its inset; a dot on a rectangle sits as far from the edge as from its label. `onDismiss` adds a remove button whose glyph box is inset like a mark.
 

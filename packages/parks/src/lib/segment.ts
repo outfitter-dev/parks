@@ -4,14 +4,14 @@
  * variant) both draw with it, so a filter and a tab strip look the same.
  * It starts from shadcn's TabsList and TabsTrigger class lists.
  *
- * The track takes `data-size` (xs, sm, default, lg) and is that control
+ * The track takes `data-size` (xs, sm, default, lg, xl) and is that control
  * height (the steps in #lib/size). A segment is selected when it carries
  * `data-active` (Tabs) or `data-pressed` (Toggle).
  */
 
 /** The track. */
 export const segmentTrack =
-  "group/segment inline-flex h-(--size-h) w-fit items-center rounded-lg bg-muted p-0.75 text-muted-foreground [--size-h:var(--control-h)] data-[size=xs]:[--size-h:--spacing(6)] data-[size=xs]:rounded-md data-[size=sm]:[--size-h:--spacing(7)] data-[size=sm]:rounded-md data-[size=lg]:[--size-h:--spacing(9)]";
+  "group/segment inline-flex h-(--size-h) w-fit items-center rounded-lg bg-muted p-0.75 text-muted-foreground [--size-h:var(--control-h)] data-[size=xs]:[--size-h:--spacing(6)] data-[size=xs]:rounded-md data-[size=sm]:[--size-h:--spacing(7)] data-[size=sm]:rounded-md data-[size=lg]:[--size-h:--spacing(9)] data-[size=xl]:[--size-h:--spacing(10)]";
 
 /** A segment inside the track. */
 export const segmentItem =

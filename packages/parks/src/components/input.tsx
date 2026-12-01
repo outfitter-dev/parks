@@ -6,7 +6,7 @@ import type { ControlSize } from "#lib/size";
 import { cnState } from "#lib/utils";
 
 type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
-  /** The control scale: xs, sm, default or lg (see #lib/size). */
+  /** The control scale: xs, sm, default, lg or xl (see #lib/size). */
   size?: ControlSize;
 };
 
