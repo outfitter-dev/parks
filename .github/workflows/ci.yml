@@ -39,6 +39,8 @@ jobs:
         run: bunx playwright-core install --with-deps chromium-headless-shell
       # Measures rendered buttons and badges against the optical spacing model.
       - run: bun run check:spacing
+      # Fails when the generated glyph offsets no longer match the Solar glyphs.
+      - run: bun run check:glyphs
       # Report-only: contrast findings warn but do not block a merge.
       - name: Contrast (report only)
         continue-on-error: true
