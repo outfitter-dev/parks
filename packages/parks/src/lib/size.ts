@@ -33,15 +33,17 @@ export const controlSizeByData =
  * here and Badge. Set --end-h to the height the ends sit in, and optionally
  * --end-density (1, or 0.6 compact). The label ends at
  *
- *   max((h - 1cap) / 2, --label-end-floor × 1cap)
+ *   max((h - 1cap) / 2 + curve, --label-end-floor × 1cap)
  *
  * from the outer edge: the air above and below its capitals, but never less
- * than about its own cap height (docs/ui.md, "Optical spacing"). The rule is
- * the same on every shape; a pill's round end needs no extra term. The 1px
- * is the transparent border.
+ * than about its own cap height (docs/ui.md, "Optical spacing"). A label
+ * alone on a pill (no glyph, dot or remove button) adds part of the round
+ * end's cut to the first term, c·(1 − π/4)·h/2 with c = --label-end-curve
+ * (0.5). Pills set --end-round: 1, and a mark sets --end-alone: 0; both are
+ * registered without inheritance. The 1px is the transparent border.
  */
 export const labelEnds =
-  "px-[calc(var(--end-density,1)*max((var(--end-h)-1cap)/2,var(--label-end-floor,1.1)*1cap)-1px)]";
+  "px-[calc(var(--end-density,1)*max((var(--end-h)-1cap)/2+var(--end-round)*var(--end-alone)*var(--label-end-curve,0.5)*(1-pi/4)*var(--end-h)/2,var(--label-end-floor,1.1)*1cap)-1px)]";
 
 /*
  * The shared spacing rule for a control's ends, on a control of height

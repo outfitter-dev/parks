@@ -32,6 +32,8 @@ const work = mkdtempSync(path.join(tmpdir(), "parks-spacing-"));
 
 /** --label-end-floor in the theme. */
 const labelEndFloor = 1.1;
+/** --label-end-curve in the theme. */
+const labelEndCurve = 0.5;
 
 const buttonSizes = ["xs", "sm", "default", "lg", "xl"] as const;
 type ButtonSize = (typeof buttonSizes)[number];
@@ -366,7 +368,12 @@ for (const item of measured) {
   const { outer, height, cap, text, marks } = item;
   // Where a label ends (lib/size.ts, labelEnds): the air above and below its
   // capitals, but never less than the floor times its cap height.
-  const t = Math.max((height - cap) / 2, labelEndFloor * cap);
+  // A label alone on a pill adds part of the round end's cut.
+  const alone = spec.kind === "button-text" || spec.kind === "badge-text";
+  const round = "shape" in spec && spec.shape === "pill";
+  const curve =
+    alone && round ? labelEndCurve * (1 - Math.PI / 4) * (height / 2) : 0;
+  const t = Math.max((height - cap) / 2 + curve, labelEndFloor * cap);
   const [first] = marks;
   const last = marks.at(-1);
   // Pills keep a true round end; rects take the theme's smoothing. Fields

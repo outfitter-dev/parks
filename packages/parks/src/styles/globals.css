@@ -51,6 +51,20 @@
   syntax: "*";
   inherits: false;
 }
+/* A label's end meets a round end (1) or not (0), and the label has the
+   end to itself (1) or shares it with a glyph, dot or remove button (0).
+   Set on the element itself, never inherited, so a badge inside a pill
+   button keeps its own ends. See labelEnds in #lib/size. */
+@property --end-round {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --end-alone {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 
 /*
  * Seeds: the values a theme tunes, beside the palette seeds in palette.css. Everything below and every component
@@ -76,6 +90,9 @@
      that fills most of a short control (a 20px badge) needs the floor; on
      taller controls the air wins. */
   --label-end-floor: 1.1;
+  /* How much of a round end's curve a label alone on a pill takes back,
+     as a share of the cut k·(h/2) with k = 1 − π/4. 0 turns it off. */
+  --label-end-curve: 0.5;
   --pad: 1rem;
   --panel-pad-base: 0.5rem;
   --inset-ratio: 0.4;
