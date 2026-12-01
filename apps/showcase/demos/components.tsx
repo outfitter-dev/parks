@@ -208,7 +208,12 @@ export function BadgeDemo() {
         title="Tone and emphasis"
         note="`variant` is emphasis only, so every tone takes every variant: tint, solid, outline and plain."
       >
-        <div className="text-muted-foreground grid grid-cols-[auto_repeat(4,auto)] items-center justify-start gap-x-3 gap-y-2 text-xs">
+        <div
+          role="region"
+          aria-label="Badge tone and emphasis comparison"
+          tabIndex={0}
+          className="text-muted-foreground grid max-w-full grid-cols-[auto_repeat(4,auto)] items-center justify-start gap-x-3 gap-y-2 overflow-x-auto text-xs"
+        >
           <span />
           {badgeEmphases.map((variant) => (
             <span key={variant}>{variant}</span>

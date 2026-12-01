@@ -32,10 +32,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cnState(
-        "[&>tr:last-child>td]:border-b-transparent",
-        className
-      )}
+      className={cnState("[&>tr:last-child>*]:border-b-transparent", className)}
       {...props}
     />
   );
@@ -46,7 +43,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cnState(
-        "bg-fill-subtle font-medium [&>tr:first-child>td]:border-t [&>tr>td]:border-b-0",
+        "bg-fill-subtle font-medium [&>tr:first-child>*]:border-t [&>tr>*]:border-b-0",
         className
       )}
       {...props}
@@ -54,12 +51,19 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   );
 }
 
+/**
+ * How a cell in a body row follows its row: hover and selection fill it
+ * and hide its border. Shared by data cells and row headers.
+ */
+const bodyRow =
+  "in-data-[slot=table-body]:group-hover/row:border-b-transparent in-data-[slot=table-body]:group-hover/row:bg-fill-subtle in-data-[slot=table-body]:group-hover/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-hover/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-has-aria-expanded/row:bg-fill-subtle in-data-[slot=table-body]:group-data-[state=selected]/row:border-b-transparent in-data-[slot=table-body]:group-data-[state=selected]/row:bg-muted";
+
 function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
       className={cnState(
-        "group/row [&:has(+tr:hover)>td]:border-b-transparent [&:has(+tr[data-state=selected])>td]:border-b-transparent",
+        "group/row in-data-[slot=table-body]:[&:has(+tr:hover)>*]:border-b-transparent in-data-[slot=table-body]:[&:has(+tr[data-state=selected])>*]:border-b-transparent",
         className
       )}
       {...props}
@@ -72,7 +76,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cnState(
-        "h-10 border-b px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        `h-10 border-b px-2 text-left align-middle font-medium whitespace-nowrap text-foreground transition-colors [&:has([role=checkbox])]:pr-0 ${bodyRow}`,
         className
       )}
       {...props}
@@ -85,7 +89,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cnState(
-        "border-b p-2 align-middle whitespace-nowrap transition-colors [&:has([role=checkbox])]:pr-0 in-data-[slot=table-body]:group-hover/row:border-b-transparent in-data-[slot=table-body]:group-hover/row:bg-fill-subtle in-data-[slot=table-body]:group-hover/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-hover/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-has-aria-expanded/row:bg-fill-subtle in-data-[slot=table-body]:group-data-[state=selected]/row:border-b-transparent in-data-[slot=table-body]:group-data-[state=selected]/row:bg-muted",
+        `border-b p-2 align-middle whitespace-nowrap transition-colors [&:has([role=checkbox])]:pr-0 ${bodyRow}`,
         className
       )}
       {...props}
