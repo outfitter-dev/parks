@@ -66,6 +66,7 @@ function ComboboxInput({
   showTrigger = true,
   showClear = false,
   triggerLabel = "Show options",
+  clearLabel = "Clear",
   ...props
 }: Omit<ComboboxPrimitive.Input.Props, "className"> & {
   /** Classes for the input group that wraps the field. */
@@ -74,6 +75,8 @@ function ComboboxInput({
   showClear?: boolean;
   /** Accessible name for the button that opens the list. */
   triggerLabel?: string;
+  /** Accessible name for the button that clears the field. */
+  clearLabel?: string;
 }) {
   return (
     <InputGroup className={cnState("w-auto", className)}>
@@ -93,7 +96,9 @@ function ComboboxInput({
             disabled={disabled}
           />
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {showClear && (
+          <ComboboxClear aria-label={clearLabel} disabled={disabled} />
+        )}
       </InputGroupAddon>
       {children}
     </InputGroup>

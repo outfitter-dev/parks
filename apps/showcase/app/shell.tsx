@@ -15,12 +15,14 @@ import { entries, sections } from "#lib/nav";
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // On narrow screens the nav folds behind a menu button, so a page's
-  // content shows on the first screen. It closes again on navigation.
-  const [menu, setMenu] = useState<{ open: boolean; path: string }>({
-    open: false,
-    path: pathname,
-  });
-  const open = menu.open && menu.path === pathname;
+  // content shows on the first screen. Any navigation closes it, Back
+  // included.
+  const [open, setOpen] = useState(false);
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setOpen(false);
+  }
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[--spacing(60)_minmax(0,1fr)]">
       <aside className="bg-fill-subtle border-b md:sticky md:top-0 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0">
@@ -39,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
             aria-label="Menu"
             aria-expanded={open}
             aria-controls="showcase-nav"
-            onClick={() => setMenu({ open: !open, path: pathname })}
+            onClick={() => setOpen(!open)}
           >
             <HamburgerMenuIcon />
           </Button>

@@ -63,7 +63,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cnState(
-        "group/row [&:has(+tr:hover)>*]:border-b-transparent [&:has(+tr[data-state=selected])>*]:border-b-transparent",
+        "group/row in-data-[slot=table-body]:[&:has(+tr:hover)>*]:border-b-transparent in-data-[slot=table-body]:[&:has(+tr[data-state=selected])>*]:border-b-transparent",
         className
       )}
       {...props}
