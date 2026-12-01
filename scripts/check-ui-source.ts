@@ -60,7 +60,12 @@ function check() {
   }
 
   const count =
-    report(paths) + report(showcase, ["colour-opacity", "dark-variant"]);
+    report(paths) +
+    report(showcase, [
+      "colour-opacity",
+      "dark-variant",
+      "inset-on-corner-slot",
+    ]);
   console.log(
     `UI source rules: ${paths.size} package/registry files, ${showcase.length} showcase files, ${count} problems`
   );

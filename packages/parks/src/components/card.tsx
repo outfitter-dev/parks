@@ -132,7 +132,7 @@ function CardLead({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-lead"
-      className={cnState(headerLead, "ps-inset", className)}
+      className={cnState(headerLead, className)}
       {...props}
     />
   );
