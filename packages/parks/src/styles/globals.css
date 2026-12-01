@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./palette.css";
 @import "./shadcn-utilities.css";
+@import "./glyphs.css";
 
 /* Scan the shared components wherever this stylesheet is imported from. */
 @source "../";
@@ -75,6 +76,16 @@
   /* Stroke of a linear icon, on its 24-unit grid. The stroke scales with the
      glyph: 1px at 12, about 1.33px at 16, 2px at 24. */
   --icon-stroke: 2;
+  /* Optical glyph centering (glyphs.css): how far each family of Solar
+     glyphs moves toward its optical centre, as a multiple of the measured
+     shift. 0 turns a family off. Linear chevrons are thin, so they need a
+     bigger nudge to read as centred. --optical on any element scales every
+     glyph inside it. */
+  --optical-media: 1;
+  --optical-caret: 1;
+  --optical-chevron: 3;
+  --optical-arrow: 1;
+  --optical-other: 1;
 
   /* Type */
   --text-control-xs: 0.75rem;

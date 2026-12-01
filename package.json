@@ -31,6 +31,8 @@
     "ui:theme": "bun scripts/ui-theme.ts",
     "check:contrast": "bun scripts/check-contrast.ts",
     "check:spacing": "bun scripts/check-spacing.tsx",
+    "check:glyphs": "bun scripts/glyph-offsets.tsx --check",
+    "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
     "deploy": "bun run build && cf deploy apps/showcase/out",
     "lint:ui-source": "bun scripts/check-ui-source.ts",
