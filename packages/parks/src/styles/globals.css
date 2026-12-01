@@ -907,16 +907,27 @@
     stroke-width: var(--solar-stroke-width, var(--icon-stroke));
   }
   /* Smooth corners everywhere a radius is set. Full pills and dots stay
-     true capsules and circles. */
+     true capsules and circles: an element whose own rounded-full utility
+     applies to it (bare or behind a state variant such as md: or
+     data-open:), and a ::before or ::after given one. A class that only
+     rounds children (*:, **:, [&...]:) leaves its element smooth. An
+     element that rounds itself behind a variant and also targets children
+     stays smooth too; give it a bare rounded-full if it needs both. */
   @supports (corner-shape: superellipse(2)) {
     *,
     ::before,
     ::after {
       corner-shape: superellipse(var(--corner-smoothing));
     }
-    [class*="rounded-full"],
-    [class*="rounded-full"]::before,
-    [class*="rounded-full"]::after {
+    [class~="rounded-full"],
+    [class*=":rounded-full"]:not(
+      [class*="*:"],
+      [class*="[&"],
+      [class*="before:rounded-full"],
+      [class*="after:rounded-full"]
+    ),
+    [class*="before:rounded-full"]::before,
+    [class*="after:rounded-full"]::after {
       corner-shape: round;
     }
   }
