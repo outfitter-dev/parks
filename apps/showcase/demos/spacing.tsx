@@ -30,18 +30,18 @@ const buttonHeights: Record<Exclude<ButtonSize, "default">, number> = {
 
 /** The old button spacing: padding 2px inside the end radius, 12/14/16/16 glyphs, 4/4/6/6 gaps, a 14px lg label. */
 const oldButton: Record<ButtonSize, string> = {
-  xs: "gap-1! [--icon-size:--spacing(3)]!",
-  sm: "gap-1! [--icon-size:--spacing(3.5)]!",
-  default: "gap-1.5! [--icon-size:--spacing(4)]!",
-  lg: "gap-1.5! text-sm! [--icon-size:--spacing(4)]!",
+  xs: "gap-1! [--size-glyph:--spacing(3)]!",
+  sm: "gap-1! [--size-glyph:--spacing(3.5)]!",
+  default: "gap-1.5! [--size-glyph:--spacing(4)]!",
+  lg: "gap-1.5! text-sm! [--size-glyph:--spacing(4)]!",
 };
 const oldButtonPadding =
   "px-[max(--spacing(2),calc(var(--button-r)-2px))]! has-data-[icon=inline-start]:ps-[calc(var(--glyph-inset)-1px)]! has-data-[icon=inline-end]:pe-[calc(var(--glyph-inset)-1px)]!";
 const oldIconButton: Record<ButtonSize, string> = {
-  xs: "[--icon-size:--spacing(3)]!",
-  sm: "[--icon-size:--spacing(3.5)]!",
-  default: "[--icon-size:--spacing(4)]!",
-  lg: "[--icon-size:--spacing(4)]!",
+  xs: "[--size-glyph:--spacing(3)]!",
+  sm: "[--size-glyph:--spacing(3.5)]!",
+  default: "[--size-glyph:--spacing(4)]!",
+  lg: "[--size-glyph:--spacing(4)]!",
 };
 const iconSize = {
   xs: "icon-xs",

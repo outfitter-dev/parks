@@ -19,6 +19,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { Badge } from "../packages/parks/src/components/badge";
 import { Button } from "../packages/parks/src/components/button";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+} from "../packages/parks/src/components/select";
+import { segmentItem, segmentTrack } from "../packages/parks/src/lib/segment";
 
 const repo = path.join(import.meta.dirname, "..");
 const pkg = path.join(repo, "packages/parks");
@@ -41,6 +47,24 @@ const glyphs: Record<ButtonSize, number> = {
   lg: 16,
   xl: 20,
 };
+/** Label size per control size. */
+const labels: Record<ButtonSize, number> = {
+  xs: 12,
+  sm: 13,
+  default: 14,
+  lg: 14,
+  xl: 14,
+};
+/** Control height per size; the Outfitter theme's --control-h is 32. */
+const heights: Record<ButtonSize, number> = {
+  xs: 24,
+  sm: 28,
+  default: 32,
+  lg: 36,
+  xl: 40,
+};
+/** A segment's inset inside its track, each side. */
+const segmentInset = 3;
 const badgeSizes = ["xs", "sm", "default", "lg"] as const;
 type BadgeSize = (typeof badgeSizes)[number];
 const badgeHeights: Record<BadgeSize, number> = {
@@ -80,6 +104,7 @@ type Spec =
       shape: Shape;
       size: ButtonSize;
     }
+  | { kind: "select" | "segment"; size: ButtonSize }
   | {
       kind: "badge-text" | "badge-dot" | "badge-icon" | "badge-dismiss";
       shape: Shape;
@@ -162,6 +187,36 @@ for (const shape of shapes) {
   }
 }
 
+for (const size of buttonSizes) {
+  specimen(
+    `select ${size}`,
+    { kind: "select", size },
+    <Select>
+      <SelectTrigger size={size} data-measure="">
+        <SelectValue placeholder="Glacier" />
+      </SelectTrigger>
+    </Select>
+  );
+  specimen(
+    `segment ${size}`,
+    { kind: "segment", size },
+    <div data-size={size} className={segmentTrack}>
+      <button
+        type="button"
+        className={segmentItem}
+        data-active=""
+        data-measure=""
+      >
+        <PenIcon data-icon="inline-start" />
+        Trails
+      </button>
+      <button type="button" className={segmentItem}>
+        Camps
+      </button>
+    </div>
+  );
+}
+
 const markup = cases.join("\n");
 const fixture = path.join(work, "fixture.html");
 writeFileSync(fixture, markup);
@@ -190,6 +245,7 @@ type Measured = {
   /** The corner's superellipse exponent, or null without corner-shape. */
   exponent: number | null;
   cap: number;
+  fontSize: number;
   text: Box | null;
   marks: Box[];
 };
@@ -233,7 +289,8 @@ function measureAt(smoothing: number) {
     };
     return [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
       (wrapper) => {
-        const element = wrapper.firstElementChild;
+        const element =
+          wrapper.querySelector("[data-measure]") ?? wrapper.firstElementChild;
         if (!(element instanceof HTMLElement)) {
           throw new TypeError(`${wrapper.dataset.case}: nothing rendered`);
         }
@@ -285,6 +342,7 @@ function measureAt(smoothing: number) {
           // The curve drawn, or null where the browser has no corner-shape.
           exponent: superellipse ? exponent : null,
           cap,
+          fontSize: Number.parseFloat(style.fontSize),
           text,
           marks,
         };
@@ -329,14 +387,20 @@ for (const item of measured) {
   const t = (height - cap) / 2;
   const [first] = marks;
   const last = marks.at(-1);
-  // Pills keep a true round end; rects take the theme's smoothing.
-  const wantExponent = spec.shape === "pill" ? 1 : item.smoothing;
-  if (item.exponent !== null && item.exponent !== wantExponent) {
+  // Pills keep a true round end; rects take the theme's smoothing. Fields
+  // and segments are measured for spacing only.
+  const wantExponent =
+    "shape" in spec ? (spec.shape === "pill" ? 1 : item.smoothing) : null;
+  if (
+    wantExponent !== null &&
+    item.exponent !== null &&
+    item.exponent !== wantExponent
+  ) {
     failures.push(
       `${id}: corner is superellipse(${item.exponent}), want superellipse(${wantExponent})`
     );
   }
-  const needsText = spec.kind !== "button-icon";
+  const needsText = spec.kind !== "button-icon" && spec.kind !== "select";
   const needsMark = spec.kind !== "button-text" && spec.kind !== "badge-text";
   if (needsText && !text) {
     failures.push(`${id}: label text is missing`);
@@ -347,6 +411,8 @@ for (const item of measured) {
   const textSpace = text ? text.left - outer.left : 0;
   switch (spec.kind) {
     case "button-text": {
+      expectNear(id, "height", height, heights[spec.size], 0.01);
+      expectNear(id, "label size", item.fontSize, labels[spec.size], 0.01);
       if (text) {
         // Text ink starts a little inside its box; a button allows 1px for that.
         expectNear(
@@ -397,6 +463,52 @@ for (const item of measured) {
           expectNear(id, "glyph gap", last.left - text.right, 0.6 * inset, 1);
           expectNear(id, "optical end space", textSpace, t, 1);
         }
+      }
+      break;
+    }
+    case "select": {
+      expectNear(id, "height", height, heights[spec.size], 0.01);
+      expectNear(id, "label size", item.fontSize, labels[spec.size], 0.01);
+      if (last) {
+        const glyph = glyphs[spec.size];
+        const inset = (height - glyph) / 2;
+        expectNear(id, "chevron size", last.right - last.left, glyph, 0.5);
+        expectNear(
+          id,
+          "chevron end inset",
+          outer.right - last.right,
+          inset,
+          0.75
+        );
+      } else {
+        failures.push(`${id}: its chevron is missing`);
+      }
+      break;
+    }
+    case "segment": {
+      // The segment sits inside the track, so its height is the track's
+      // less the inset on each side.
+      expectNear(
+        id,
+        "segment height",
+        height,
+        heights[spec.size] - 2 * segmentInset,
+        0.01
+      );
+      expectNear(id, "label size", item.fontSize, labels[spec.size], 0.01);
+      if (first && text) {
+        const glyph = glyphs[spec.size];
+        const inset = (height - glyph) / 2;
+        expectNear(id, "glyph size", first.right - first.left, glyph, 0.5);
+        expectNear(
+          id,
+          "glyph start inset",
+          first.left - outer.left,
+          inset,
+          0.75
+        );
+        expectNear(id, "glyph gap", text.left - first.right, 0.6 * inset, 1);
+        expectNear(id, "optical end space", outer.right - text.right, t, 1);
       }
       break;
     }

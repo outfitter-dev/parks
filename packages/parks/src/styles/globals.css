@@ -77,7 +77,9 @@
   --icon-stroke: 2;
 
   /* Type */
-  --text-control-small: 0.8rem;
+  --text-control-xs: 0.75rem;
+  --text-control-small: 0.8125rem;
+  --text-control: 0.875rem;
   --font-ui: ui-sans-serif, system-ui, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Body text size, the ROND axis for fonts that have one (Allo), and the
@@ -548,6 +550,37 @@
   --tone-fill-hover: var(--brand-fill-hover);
   --tone-border: var(--brand-border);
   --tone-mark: var(--brand);
+}
+
+/* The control size table, xs to xl: 24, 28, --control-h, 36 and 40px.
+   Each step sets the control's height (--size-h), its glyph box
+   (--size-glyph) and its label size (--size-text). Button, Toggle, Input,
+   Select and the segmented control read these and restate none of them;
+   #lib/size maps the size names onto these utilities. */
+@utility control-xs {
+  --size-h: calc(var(--spacing) * 6);
+  --size-glyph: calc(var(--spacing) * 3.5);
+  --size-text: var(--text-control-xs);
+}
+@utility control-sm {
+  --size-h: calc(var(--spacing) * 7);
+  --size-glyph: calc(var(--spacing) * 4);
+  --size-text: var(--text-control-small);
+}
+@utility control-default {
+  --size-h: var(--control-h);
+  --size-glyph: calc(var(--spacing) * 4);
+  --size-text: var(--text-control);
+}
+@utility control-lg {
+  --size-h: calc(var(--spacing) * 9);
+  --size-glyph: calc(var(--spacing) * 4);
+  --size-text: var(--text-control);
+}
+@utility control-xl {
+  --size-h: calc(var(--spacing) * 10);
+  --size-glyph: calc(var(--spacing) * 5);
+  --size-text: var(--text-control);
 }
 
 /* A frame: the outer padded surface. Its radius is --radius plus its padding. */
