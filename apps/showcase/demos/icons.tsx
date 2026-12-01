@@ -30,6 +30,7 @@ import { DoubleAltArrowLeftIcon as DoubleAltArrowLeftSolid } from "@solar-icons/
 import { DoubleAltArrowRightIcon as DoubleAltArrowRightSolid } from "@solar-icons/react/bold/double-alt-arrow-right";
 import { FolderIcon as FolderSolid } from "@solar-icons/react/bold/folder";
 import { GalleryIcon as GallerySolid } from "@solar-icons/react/bold/gallery";
+import { HamburgerMenuIcon as HamburgerMenuSolid } from "@solar-icons/react/bold/hamburger-menu";
 import { HomeIcon as HomeSolid } from "@solar-icons/react/bold/home";
 import { InboxIcon as InboxSolid } from "@solar-icons/react/bold/inbox";
 import { InfoCircleIcon as InfoCircleSolid } from "@solar-icons/react/bold/info-circle";
@@ -83,6 +84,7 @@ import { GalleryIcon as GalleryLinear } from "@solar-icons/react/linear/gallery"
 import { GitBranchIcon as GitBranchLinear } from "@solar-icons/react/linear/git-branch";
 import { GitCommitIcon as GitCommitLinear } from "@solar-icons/react/linear/git-commit";
 import { GitPullRequestIcon as GitPullRequestLinear } from "@solar-icons/react/linear/git-pull-request";
+import { HamburgerMenuIcon as HamburgerMenuLinear } from "@solar-icons/react/linear/hamburger-menu";
 import { HistoryIcon as HistoryLinear } from "@solar-icons/react/linear/history";
 import { HomeIcon as HomeLinear } from "@solar-icons/react/linear/home";
 import { InboxIcon as InboxLinear } from "@solar-icons/react/linear/inbox";
@@ -198,6 +200,11 @@ const icons = [
     name: "git-pull-request",
     linear: GitPullRequestLinear,
     solid: GitPullRequestLinear,
+  },
+  {
+    name: "hamburger-menu",
+    linear: HamburgerMenuLinear,
+    solid: HamburgerMenuSolid,
   },
   { name: "history", linear: HistoryLinear, solid: HistoryLinear },
   { name: "home", linear: HomeLinear, solid: HomeSolid },

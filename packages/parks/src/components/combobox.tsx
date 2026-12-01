@@ -49,6 +49,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
+      aria-label="Clear"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cnState(className)}
       {...props}
@@ -64,12 +65,15 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  triggerLabel = "Show options",
   ...props
 }: Omit<ComboboxPrimitive.Input.Props, "className"> & {
   /** Classes for the input group that wraps the field. */
   className?: string;
   showTrigger?: boolean;
   showClear?: boolean;
+  /** Accessible name for the button that opens the list. */
+  triggerLabel?: string;
 }) {
   return (
     <InputGroup className={cnState("w-auto", className)}>
@@ -83,6 +87,7 @@ function ComboboxInput({
             size="icon-xs"
             variant="ghost"
             render={<ComboboxTrigger />}
+            aria-label={triggerLabel}
             data-slot="input-group-button"
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
@@ -247,9 +252,12 @@ function ComboboxChip({
   className,
   children,
   showRemove = true,
+  removeLabel = typeof children === "string" ? `Remove ${children}` : "Remove",
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
+  /** Accessible name for the remove button; defaults to "Remove" and the chip's text. */
+  removeLabel?: string;
 }) {
   return (
     <ComboboxPrimitive.Chip
@@ -265,6 +273,7 @@ function ComboboxChip({
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
           className="-ml-1 opacity-50 hover:opacity-100"
+          aria-label={removeLabel}
           data-slot="combobox-chip-remove"
         >
           <CloseIcon className="pointer-events-none" />
