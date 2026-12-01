@@ -1,5 +1,15 @@
 # @outfitter/parks
 
+## 0.5.0
+
+### Minor Changes
+
+- 4ec28ee: Glyphs: optical centering for Solar icons. Linear and bold glyphs that look off centre in their box (play and skip, chevrons and carets, arrows, and others) now shift slightly toward their optical centre, so they read as centred in square buttons and beside labels. The shifts come from a generated `glyphs.css` that `globals.css` imports, scale with the glyph, and leave diagonals alone. Tune a family with `--optical-media`, `--optical-caret`, `--optical-chevron` (3 by default), `--optical-arrow` and `--optical-other`, or set `--optical: 0` on an element to place the glyphs inside it by their box.
+
+### Patch Changes
+
+- 4ec28ee: Smooth corners: a parent whose classes only round its children (such as Item's `*:data-[slot=badge]:rounded-full`) keeps its smoothed corners instead of turning round. Full pills and dots still render as true capsules and circles, including `rounded-full` behind a state variant and on `::before` or `::after`.
+
 ## 0.4.0
 
 ### Minor Changes
