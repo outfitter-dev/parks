@@ -57,6 +57,12 @@ Card, Dialog, Popover and Alert headers share one grid (`packages/parks/src/lib/
 
 A section or detail header on the page, outside a frame, is a `SectionHeader` (`packages/parks/src/components/section-header.tsx`) on the same grid: `SectionHeaderTitle` (an `h2` by default, `render` for another level), `SectionHeaderDescription`, `SectionHeaderMeta` and `SectionHeaderAction`. `size="default"` is a section heading in `font-medium`; `size="lg"` titles a detail view in `text-lg font-semibold`. Badges that qualify the title go inside `SectionHeaderTitle`, after the text.
 
+## Corners
+
+A piece in a frame's corner (a lead, an action, a badge, a footer button) is concentric with that corner: it sits as far from the side as from the top or bottom, and that distance plus its own radius equals the frame's radius. For a pill or circle the radius is half its height, so its inset is `R − h/2`. Smooth (`superellipse`) corners are compared at their authored radius, before `--corner-scale`.
+
+`bun run check:corners` checks this on the built showcase (`bun run --cwd apps/showcase build` first). It measures every Card, Popover, Dialog, Alert dialog, Sheet, Item and `.panel` corner, opens overlays through their triggers, and lists each piece that is uneven, rounder than its corner, or more than 1px off concentric. CI runs it report-only until the current findings are fixed; `--strict` makes findings fail.
+
 ## Sizes, toggles and segmented controls
 
 Controls share one size scale, `xs`, `sm`, `default`, `lg` and `xl` (`packages/parks/src/lib/size.ts`): 24, 28, `--control-h` (32px in the Outfitter theme), 36 and 40px. The table is defined once, as the `control-*` utilities in `globals.css`: each step sets the height (`--size-h`), glyph box (`--size-glyph`) and label size (`--size-text`). Button, Toggle, Input, Select and the segmented control read those variables, so same-size controls line up in a row and share glyph and label sizes. Buttons and segments space their ends with one shared rule (`controlPadding` in `lib/size.ts`, below); a segment applies it to its own height inside the track. Field controls (Input, Select, Combobox) keep a fixed 10px text start so their text lines up with field labels (`ps-field`); a Select's chevron takes the glyph inset at its end. Badge, Avatar and Item use the same names for their own steps. Icon-only is a size where a component takes one: `icon`, `icon-xs`, `icon-sm`, `icon-lg`, `icon-xl`.
