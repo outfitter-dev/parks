@@ -114,14 +114,54 @@ function* literalColours(text: string) {
 }
 
 /**
+ * A JSX opening tag. Quoted strings and brace expressions (two levels deep,
+ * enough for render={<Button />} or cnState(...) inside className={...}) are
+ * skipped whole, so a `>` inside them doesn't end the tag.
+ */
+const openingTag =
+  /<[A-Za-z][\w.]*\b(?:[^>{"'`]|"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*>/gu;
+/** A lead or action slot, by component name, data-slot or shared header class. */
+const cornerSlot =
+  /^<\w*(?:Lead|Action)\b|data-slot=(?:\{\s*)?["'`][\w-]+-(?:lead|action)["'`]|\bheader(?:Lead|Action)\b/u;
+/** The className attribute's value, quoted or braced. */
+const classAttribute =
+  /\bclassName=(?:"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/u;
+/**
+ * An inset utility that pads the element itself. Variants are allowed
+ * (md:ps-inset still pads the slot) unless one targets descendants (*:, **:
+ * or an arbitrary [&...] selector).
+ */
+const insetUtility =
+  /(?<![\w:\]*!-])((?:[\w-]+:|\[[^\]\s]*\]:)*)!?(?:ps|pe|px)-inset!?(?![\w-])/gu;
+
+/**
  * A text inset on a corner slot. Frames pad evenly so a box in a corner
  * (a lead mark or avatar, an action button) shares the corner's centre;
- * only text adds --inset. Matches a lead or action slot, by data-slot, by
- * the shared header classes or by component name, that carries ps-, pe- or
- * px-inset.
+ * only text adds --inset. Reports the inset class itself, so a parks-ignore
+ * comment goes on the line that carries it.
+ * @yields {{ index: number; match: string }} each inset class on a corner slot
  */
-const insetOnCornerSlot =
-  /(?:data-slot=["'`][\w-]+-(?:lead|action)["'`]|\bheader(?:Lead|Action)\b|<\w+(?:Lead|Action)\b)[^>]*?\b(?:ps|pe|px)-inset\b/gu;
+function* insetsOnCornerSlots(text: string) {
+  for (const tag of text.matchAll(openingTag)) {
+    if (!cornerSlot.test(tag[0])) {
+      continue;
+    }
+    const attribute = classAttribute.exec(tag[0]);
+    if (!attribute) {
+      continue;
+    }
+    for (const found of attribute[0].matchAll(insetUtility)) {
+      const variants = found[1] ?? "";
+      if (/(?:^|:)\*{1,2}:|\[&/u.test(variants)) {
+        continue;
+      }
+      yield {
+        index: tag.index + attribute.index + found.index,
+        match: found[0],
+      };
+    }
+  }
+}
 
 const rules: readonly Rule[] = [
   {
@@ -167,7 +207,7 @@ const rules: readonly Rule[] = [
     id: "inset-on-corner-slot",
     message:
       "A lead or action sits at the frame's even padding to share its corner; only text takes ps-/px-/pe-inset.",
-    find: matches(insetOnCornerSlot),
+    find: insetsOnCornerSlots,
   },
 ];
 
