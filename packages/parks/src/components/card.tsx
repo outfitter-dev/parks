@@ -182,7 +182,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-action"
       className={cnState(
         headerAction,
-        "*:corner-seat *:-mt-(--seat-nudge) *:last:-me-(--seat-nudge)",
+        "items-start *:corner-seat *:-mt-(--seat-nudge) *:last:-me-(--seat-nudge)",
         className
       )}
       {...props}
@@ -208,7 +208,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cnState(
-        "mt-auto flex items-end justify-end gap-2 rounded-b-frame *:corner-seat *:mb-(--seat) *:first:ms-(--seat) *:last:me-(--seat)",
+        "mt-auto flex items-end justify-end gap-2 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat)",
         className
       )}
       {...props}
