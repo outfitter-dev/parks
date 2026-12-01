@@ -12,8 +12,9 @@
  *   bun scripts/glyph-offsets.tsx --check   fails when glyphs.css is stale
  */
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -23,14 +24,28 @@ import type { ComponentType } from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { Button } from "../packages/parks/src/components/button";
 import type { GlyphKind, GlyphMeasure } from "../packages/parks/src/lib/glyph";
 import { glyphKind, opticalShift } from "../packages/parks/src/lib/glyph";
 
 const repo = path.join(import.meta.dirname, "..");
 const output = path.join(repo, "packages/parks/src/styles/glyphs.css");
+const globals = path.join(repo, "packages/parks/src/styles/globals.css");
 const styles = ["linear", "bold"] as const;
-/** Matches --icon-stroke in globals.css; linear glyphs are measured at it. */
-const stroke = 2;
+
+/** A numeric custom property from the theme, read from globals.css. */
+function themeNumber(name: string): number {
+  const match = new RegExp(`${name}:\\s*([\\d.]+);`, "u").exec(
+    readFileSync(globals, "utf8")
+  );
+  if (!match?.[1]) {
+    throw new Error(`${name} is missing from globals.css`);
+  }
+  return Number(match[1]);
+}
+
+/** The theme's --icon-stroke; linear glyphs are measured at it. */
+const stroke = themeNumber("--icon-stroke");
 /** Raster size for measuring, in pixels. */
 const raster = 240;
 
@@ -51,7 +66,10 @@ function isComponent(value: unknown): value is ComponentType<object> {
   );
 }
 
-async function loadGlyph(style: string, file: string): Promise<Glyph> {
+async function loadIcon(
+  style: string,
+  file: string
+): Promise<ComponentType<object>> {
   const dir = path.join(solarRoot, "dist/icons", style);
   const module: Record<string, unknown> = await import(
     pathToFileURL(path.join(dir, file)).href
@@ -60,6 +78,11 @@ async function loadGlyph(style: string, file: string): Promise<Glyph> {
   if (!icon) {
     throw new Error(`No component in ${style}/${file}`);
   }
+  return icon;
+}
+
+async function loadGlyph(style: string, file: string): Promise<Glyph> {
+  const icon = await loadIcon(style, file);
   const markup = renderToStaticMarkup(
     createElement(icon, {
       color: "#000",
@@ -263,6 +286,105 @@ if (formatted.status !== 0) {
 }
 const css = formatted.stdout;
 
+/**
+ * Renders real Solar glyphs inside Parks buttons through the compiled theme
+ * and checks the shift each one ends up with, so the stylesheet is proven
+ * in a browser and not only compared as text.
+ */
+async function checkRendered(): Promise<string[]> {
+  const size = 16;
+  const shifts = new Map(
+    measures.map((m) => [`${m.name}-${m.style}`, opticalShift(m)])
+  );
+  // The stylesheet stores shifts rounded to 0.1%, so expect the rounded value.
+  const expectX = (key: string, kind: GlyphKind) =>
+    (Number.parseFloat(percent(shifts.get(key)?.x ?? 0)) / 100) *
+    themeNumber(`--optical-${kind}`) *
+    size;
+  const cases = [
+    {
+      id: "play",
+      style: "bold",
+      name: "play",
+      expect: expectX("play-bold", "media"),
+    },
+    {
+      id: "chevron",
+      style: "linear",
+      name: "alt-arrow-right",
+      expect: expectX("alt-arrow-right-linear", "chevron"),
+    },
+    { id: "diagonal", style: "linear", name: "arrow-right-up", expect: 0 },
+    { id: "off", style: "bold", name: "play", expect: 0, off: true },
+  ];
+  const specimens = await Promise.all(
+    cases.map(async (c) => {
+      const Icon = await loadIcon(c.style, `${c.name}.mjs`);
+      const button = renderToStaticMarkup(
+        createElement(
+          Button,
+          { size: "icon", variant: "outline" },
+          createElement(Icon, { size })
+        )
+      );
+      return `<div data-case="${c.id}"${c.off ? ' style="--optical: 0"' : ""}>${button}</div>`;
+    })
+  );
+  const work = mkdtempSync(path.join(tmpdir(), "parks-glyphs-"));
+  const fixture = path.join(work, "fixture.html");
+  writeFileSync(fixture, specimens.join("\n"));
+  const input = path.join(work, "input.css");
+  const compiledCss = path.join(work, "output.css");
+  writeFileSync(input, `@import "${globals}";\n@source "${fixture}";\n`);
+  const compiled = spawnSync(
+    "bunx",
+    ["@tailwindcss/cli", "-i", input, "-o", compiledCss],
+    { cwd: repo, stdio: "inherit" }
+  );
+  if (compiled.status !== 0) {
+    return ["Tailwind could not compile the glyph fixture"];
+  }
+  const renderer = await chromium.launch(
+    process.env.PARKS_CHROMIUM
+      ? { executablePath: process.env.PARKS_CHROMIUM }
+      : {}
+  );
+  const view = await renderer.newPage();
+  await view.setContent(
+    `<!doctype html><html><head><style>${readFileSync(compiledCss, "utf8")}</style></head><body>${specimens.join("")}</body></html>`
+  );
+  const found = await view.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
+      (element) => {
+        const svg = element.querySelector("svg");
+        const matrix = svg
+          ? new DOMMatrix(getComputedStyle(svg).transform)
+          : null;
+        return {
+          id: element.dataset.case ?? "",
+          x: matrix ? matrix.e : Number.NaN,
+        };
+      }
+    )
+  );
+  await renderer.close();
+  const failures: string[] = [];
+  for (const c of cases) {
+    const x = found.find((f) => f.id === c.id)?.x ?? Number.NaN;
+    if (!(Math.abs(x - c.expect) < 0.01)) {
+      failures.push(
+        `${c.id}: ${c.style}/${c.name} shifts ${x.toFixed(3)}px, expected ${c.expect.toFixed(3)}px`
+      );
+    }
+  }
+  for (const c of cases.slice(0, 2)) {
+    if (c.expect === 0) {
+      failures.push(`${c.id}: expected a shift, so this case proves nothing`);
+    }
+  }
+  return failures;
+}
+
 if (process.argv.includes("--check")) {
   const current = readFileSync(output, "utf8");
   if (current !== css) {
@@ -271,7 +393,14 @@ if (process.argv.includes("--check")) {
     );
     process.exit(1);
   }
-  console.log(`glyphs.css is current (${rules.length} glyphs).`);
+  const failures = await checkRendered();
+  if (failures.length > 0) {
+    console.error(`Rendered glyph shifts are wrong:\n${failures.join("\n")}`);
+    process.exit(1);
+  }
+  console.log(
+    `glyphs.css is current (${rules.length} glyphs) and renders as measured.`
+  );
 } else {
   writeFileSync(output, css);
   console.log(
