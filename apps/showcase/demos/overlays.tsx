@@ -313,6 +313,7 @@ function PaletteDialog() {
       <Button
         variant="secondary"
         className="mt-3"
+        data-corner-audit="open"
         onClick={() => setOpen(true)}
       >
         Open palette <Kbd>⌘K</Kbd>

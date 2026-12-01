@@ -41,6 +41,10 @@ jobs:
       - run: bun run check:spacing
       # Fails when the generated glyph offsets no longer match the Solar glyphs.
       - run: bun run check:glyphs
+      # Report-only until the findings it lists are fixed (docs/ui.md, "Corners").
+      - name: Corners (report only)
+        continue-on-error: true
+        run: bun run check:corners
       # Report-only: contrast findings warn but do not block a merge.
       - name: Contrast (report only)
         continue-on-error: true

@@ -32,6 +32,7 @@
     "check:contrast": "bun scripts/check-contrast.ts",
     "check:spacing": "bun scripts/check-spacing.tsx",
     "check:glyphs": "bun scripts/glyph-offsets.tsx --check",
+    "check:corners": "bun scripts/check-corners.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
     "deploy": "bun run build && cf deploy apps/showcase/out",
