@@ -46,7 +46,9 @@ import { cnState } from "#lib/utils";
  * - `onDismiss` adds a trailing remove button, inset like a mark.
  * - The label is lifted a little (`label-lift`): centred on its capitals
  *   alone, a mostly lowercase label reads low. Counts stay centred.
- * - Counts default to a pill and show "99+" above `max`.
+ * - Counts default to a pill and show "99+" above `max`. A count is a
+ *   centred numeral in a box at least `--badge-h` wide, not a label, so it
+ *   keeps `px-1` instead of `labelEnds`.
  */
 const badgeVariants = cva(
   `group/badge text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent [--end-h:var(--badge-h)] ${labelEnds} text-xs font-medium whitespace-nowrap transition-all [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] focus-visible:ring-3 in-data-[slot=card-action]:rounded-[calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--corner-r:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--end-round:1] in-data-[slot=card-action]:[corner-shape:round] has-data-[icon]:[--end-alone:0] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-dismiss:[--end-alone:0] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] data-lead:[--end-alone:0] [&>svg]:pointer-events-none [&>svg]:size-3!`,
