@@ -61,6 +61,8 @@ A section or detail header on the page, outside a frame, is a `SectionHeader` (`
 
 A piece in a frame's corner (a lead, an action, a badge, a footer button) is concentric with that corner: it sits as far from the side as from the top or bottom, and that distance plus its own radius equals the frame's radius. For a pill or circle the radius is half its height, so its inset is `R − h/2`. Smooth (`superellipse`) corners are compared at their authored radius, before `--corner-scale`.
 
+The container does the placing, not the piece. Every occupant publishes its own radius as `--corner-r` (Button uses `--button-r`, a pill Badge half its height, Avatar and Mark their round or rect radius). A corner slot (`CardLead`, `CardAction`, `CardFooter`) applies the `corner-seat` utility to its children, which computes `--seat: R − --corner-r` on each child and the margin that puts it there. A 32px pill button in a footer therefore sits 4px further in than a 40px one, and nothing is hand-tuned. A new occupant only needs to set `--corner-r`; a new corner region only needs `*:corner-seat` and the margins that use `--seat`.
+
 `bun run check:corners` checks this on the built showcase (`bun run --cwd apps/showcase build` first). It measures every Card, Popover, Dialog, Alert dialog, Sheet, Item and `.panel` corner, opens overlays through their triggers, and lists each piece that is uneven, rounder than its corner, or more than 1px off concentric. CI runs it report-only until the current findings are fixed; `--strict` makes findings fail.
 
 ## Sizes, toggles and segmented controls
