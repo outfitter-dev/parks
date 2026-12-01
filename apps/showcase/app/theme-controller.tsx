@@ -14,12 +14,12 @@ import { defaultShell, isShellStyle, setShell } from "#lib/shell";
 const start = presets.outfitter.values;
 
 /**
- * Saved panel tweaks are keyed by the defaults they were made against, so
- * changing a default (say the control height) drops stale tweaks instead of
- * quietly overriding the new value.
+ * Saved panel tweaks are keyed by the panel config they were made against,
+ * every default included, so changing a default (say the control height)
+ * drops stale tweaks instead of quietly overriding the new value.
  */
 function defaultsKey(): string {
-  const text = JSON.stringify({ start, defaultShell });
+  const text = JSON.stringify(config);
   let hash = 0;
   for (const char of text) {
     hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 2_147_483_647;
