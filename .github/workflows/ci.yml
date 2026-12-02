@@ -79,9 +79,20 @@ jobs:
           node-version: "24.22.3"
           package-manager-cache: false
       - run: ./scripts/bootstrap.sh
+      # A run still waiting on check when the PR closed would deploy after
+      # preview-cleanup.yml has deleted the preview. Ask for the live state.
+      - name: Check the PR is still open
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .state)
+          echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       # One Worker Preview per PR (pr-<n>); its URL always serves the latest push.
       - name: Deploy preview
         id: preview
+        if: steps.open.outputs.open == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
