@@ -62,6 +62,39 @@ describe("parks source rules", () => {
     ).toEqual([]);
   });
 
+  it("accepts outline buttons inside a ButtonGroup, including nested groups", () => {
+    expect(
+      rulesIn(
+        `<ButtonGroup aria-label="Quantity">
+          <Button variant="outline">Minus</Button>
+          <ButtonGroup><Button variant="outline">Count</Button></ButtonGroup>
+          <Button variant="outline">Plus</Button>
+        </ButtonGroup>`
+      )
+    ).toEqual([]);
+  });
+
+  it("keeps checking outline buttons outside a ButtonGroup", () => {
+    expect(
+      rulesIn(`<ButtonGroup /><Button variant="outline">Edit</Button>`)
+    ).toEqual(["lone-outline-button"]);
+    expect(
+      rulesIn(
+        `<ButtonGroup title="Quantity > zero"><Button variant="outline">Minus</Button></ButtonGroup>
+        <Button variant="outline">Edit</Button>`
+      )
+    ).toEqual(["lone-outline-button"]);
+  });
+
+  it("keeps later groups scoped after a group in a JSX-valued prop", () => {
+    expect(
+      rulesIn(
+        `<Button render={<ButtonGroup><span>Quantity</span></ButtonGroup>} variant="outline">Edit</Button>
+        <ButtonGroup><Button variant="outline">Plus</Button></ButtonGroup>`
+      )
+    ).toEqual(["lone-outline-button"]);
+  });
+
   it("finds outline buttons with single quotes or a JSX render prop", () => {
     expect(rulesIn(`<Button variant='outline'>Edit</Button>`)).toEqual([
       "lone-outline-button",
