@@ -316,7 +316,7 @@ export function BadgeDemo() {
       </Specimen>
       <Specimen
         title="Chips"
-        note="`mono` sets code type for tags, file chips and graph nodes. Each chip changes one thing from the default badge: `.md` is only mono, and `ask.create` adds a leading icon."
+        note="`mono` sets code type for tags, file chips and graph nodes. `.md` is the plain mono chip; `ask.create` is the same chip with a leading icon."
       >
         <Badge mono>.md</Badge>
         <Badge mono icon={<InfoCircleIcon />}>
