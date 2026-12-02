@@ -68,7 +68,7 @@ function ToggleGroup({
       className={cnState(
         segmented
           ? segmentTrack
-          : "flex w-fit items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch",
+          : "flex w-fit items-center gap-[--spacing(var(--gap))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
         className
       )}
       {...props}

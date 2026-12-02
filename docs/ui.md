@@ -49,7 +49,7 @@ Menu, select and nav rows share one recipe in `packages/parks/src/lib/row.ts`, s
 
 ## Cards and headers
 
-Every card-like box is a `Card`. `variant` sets the look: `raised` (the default), `outline` (an edge, no shadow, for dense cards in a list), `filled` (a panel fill, for stat tiles) and `tray` (a muted well that holds other cards, which take its concentric radius). `size` is `sm`, `default` or `lg`, and the radius follows the padding. `selected` is the one selected look, a brand ring; rendering a card as a link or button (`render`) makes it `interactive`. A card with no header, content or footer pads evenly, so a bare card needs no padding classes.
+Every card-like box is a `Card`. `variant` sets the look: `raised` (the default), `outline` (an edge, no shadow, for dense cards in a list), `filled` (a panel fill, for stat tiles) and `tray` (a muted well that holds other cards, which take its concentric radius). `size` is `sm`, `default` or `lg`, and the radius follows the padding. `selected` is the one selected look, a brand ring; rendering a card as a link or button (`render`) makes it `interactive`. A card with no header, content or footer pads evenly, so a bare card needs no padding classes. Card content keeps the title's text column: `CardContent` insets fields, choice cards, progress bars and bare inputs, textareas, selects and input groups so their edge sits under the title, and an `Item size="xs"` row placed straight in the card lines up with it too. Bare text takes `ps-text` and other rows take `px-text`.
 
 Use `PopoverContent variant="frame"` for a floating panel that shares the surrounding shell’s typography, corners and shadow. The shell owns the anchor, dimensions and positioning.
 
