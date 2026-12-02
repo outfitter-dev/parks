@@ -658,9 +658,11 @@
 
 /* Card content sits one --corner-gap in, flush with the footer's pills. Its
    single-line pieces (inputs, rows) are not near a corner, so they take the
-   flatter --field-radius. Text keeps the title's column: bare text uses
-   ps-text, rows and panels use px-text, and inputs inset so their box edge
-   sits on that column. */
+   flatter --field-radius. Text keeps the title's column: CardContent insets
+   fields, choice cards, progress bars and bare inputs so their edge sits on
+   that column, bare text uses ps-text, and other rows and panels use
+   px-text. A Card sets --text-offset too, so an `Item size="xs"` row placed
+   straight in the card lines up with the title. */
 @utility pe-text {
   padding-inline-end: var(--text-offset, 0);
 }

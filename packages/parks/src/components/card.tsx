@@ -27,12 +27,15 @@ import { cnState } from "#lib/utils";
  * - `selected` (one brand ring) and `interactive` (hover ring, implied by
  *   rendering a link or button), read as data attributes.
  * - A card with no header, content or footer pads evenly on all sides.
+ * - Content keeps the title's column: CardContent insets fields, choice
+ *   cards, progress bars and bare inputs to it, and the card sets
+ *   --text-offset for rows that sit straight in it.
  * - Header slots `CardLead` and `CardMeta`; `CardAction` takes several
  *   children. The header layout is shared with Dialog and Popover
  *   (#lib/header).
  */
 const cardVariants = cva(
-  "group/card frame text-card-foreground focus-visible:ring-focus-ring data-selected:ring-brand data-selected:hover:ring-brand *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm outline-none not-has-[>[data-slot^=card-]]:px-(--frame-space) focus-visible:ring-2 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-disabled:pointer-events-none data-disabled:opacity-50 data-interactive:cursor-pointer data-interactive:text-start data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)]",
+  "group/card frame text-card-foreground focus-visible:ring-focus-ring data-selected:ring-brand data-selected:hover:ring-brand *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm outline-none [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) focus-visible:ring-2 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-disabled:pointer-events-none data-disabled:opacity-50 data-interactive:cursor-pointer data-interactive:text-start data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)]",
   {
     variants: {
       variant: {
@@ -195,7 +198,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-content"
       className={cnState(
-        "px-(--corner-gap) [--radius:var(--field-radius)] [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio))-var(--corner-gap))] [&_[data-slot=input]]:mx-(--text-offset) [&_[data-slot=input]]:w-[calc(100%-2*var(--text-offset))]",
+        "px-(--corner-gap) [--radius:var(--field-radius)] [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio))-var(--corner-gap))] [&_:is([data-slot=field],[data-slot=field-label],[data-slot=progress],[data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=input-group]):not([data-slot=field]_*,[data-slot=field-label]_*,[data-slot=input-group]_*)]:mx-(--text-offset) [&_:is([data-slot=field],[data-slot=field-label],[data-slot=progress],[data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=input-group]):not([data-slot=field]_*,[data-slot=field-label]_*,[data-slot=input-group]_*)]:w-[calc(100%-2*var(--text-offset))]",
         className
       )}
       {...props}

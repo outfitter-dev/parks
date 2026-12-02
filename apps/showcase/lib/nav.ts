@@ -1,5 +1,6 @@
 export type Section =
   | "start"
+  | "examples"
   | "primitives"
   | "components"
   | "compositions"
@@ -14,6 +15,7 @@ export type Entry = {
 
 export const sections: { id: Section; title: string }[] = [
   { id: "start", title: "Start here" },
+  { id: "examples", title: "Examples" },
   { id: "compositions", title: "Compositions" },
   { id: "surfaces", title: "Surfaces" },
   { id: "components", title: "Components" },
@@ -33,6 +35,45 @@ export const entries: Entry[] = [
     slug: "registry",
     title: "Registry",
     summary: "Copy-in blocks from the @outfitter shadcn registry.",
+  },
+  {
+    section: "examples",
+    slug: "chat",
+    title: "AI chat",
+    summary:
+      "A chat app: history in the sidebar, an answer with its steps, sources and a composer.",
+  },
+  {
+    section: "examples",
+    slug: "feed",
+    title: "Social feed",
+    summary: "A composer, posts with reactions, and a trending rail.",
+  },
+  {
+    section: "examples",
+    slug: "dashboard",
+    title: "Dashboard",
+    summary: "Stat tiles, a ranked breakdown and a table of recent bookings.",
+  },
+  {
+    section: "examples",
+    slug: "inbox",
+    title: "Inbox",
+    summary:
+      "A thread list beside the open message, its attachments and a reply.",
+  },
+  {
+    section: "examples",
+    slug: "settings",
+    title: "Settings",
+    summary:
+      "A profile form, notification switches, theme choices and a destructive action.",
+  },
+  {
+    section: "examples",
+    slug: "checkout",
+    title: "Checkout",
+    summary: "Contact, address, delivery and payment beside an order summary.",
   },
   {
     section: "compositions",

@@ -50,11 +50,13 @@ function check() {
     sources.push(...item.files.map((file) => join(repo, file.path)));
   }
 
+  // The example pages are held to the package rules: Parks powers them, with no local overrides.
+  sources.push(...tsxSources(join(repo, "apps/showcase/demos/examples")));
   const paths = new Set(sources);
   const excluded = new Set(["reui", "node_modules", ".next"]);
-  const showcase = ["app", "demos"].flatMap((dir) =>
-    tsxSources(join(repo, "apps/showcase", dir), excluded)
-  );
+  const showcase = ["app", "demos"]
+    .flatMap((dir) => tsxSources(join(repo, "apps/showcase", dir), excluded))
+    .filter((path) => !paths.has(path));
   if (showcase.length === 0) {
     throw new Error("Showcase app and demos have no TSX sources to check");
   }
