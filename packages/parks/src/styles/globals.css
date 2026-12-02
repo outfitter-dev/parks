@@ -45,6 +45,12 @@
   syntax: "*";
   inherits: false;
 }
+/* A boxed primitive's own authored corner radius (a pill's is half its
+   height). It does not inherit, so a wrapper never borrows its child's. */
+@property --corner-r {
+  syntax: "*";
+  inherits: false;
+}
 
 /*
  * Seeds: the values a theme tunes, beside the palette seeds in palette.css. Everything below and every component
@@ -600,6 +606,24 @@
   --frame-radius: calc(var(--radius) + var(--frame-space));
   --inset: calc(var(--frame-space) * var(--inset-ratio));
   border-radius: calc(var(--frame-radius) * var(--corner-scale));
+}
+
+/* A piece seated in a frame's corner (docs/ui.md, "Corners"). It sits
+   --seat from both edges, the frame's radius less its own (--corner-r), so
+   the two arcs share a centre: a bigger piece sits closer to the edges, a
+   smaller one further in. A piece that publishes no radius sits at the
+   frame's even padding. Corner slots put this on their children and add
+   --seat (or --seat-nudge, its difference from the frame's padding) as a
+   margin toward the corner. */
+@utility corner-seat {
+  --seat: max(
+    var(--radius-step),
+    calc(
+      var(--frame-radius) -
+        var(--corner-r, calc(var(--frame-radius) - var(--frame-space)))
+    )
+  );
+  --seat-nudge: calc(var(--frame-space) - var(--seat));
 }
 
 /* A tray of controls along a frame's bottom edge. A control in a corner

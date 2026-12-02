@@ -45,7 +45,7 @@ import { cnState } from "#lib/utils";
  * `rounded-inset-action` for one that sits concentric inside its row.
  */
 const buttonVariants = cva(
-  `group/button text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring inline-flex h-(--button-h) shrink-0 items-center justify-center border border-transparent bg-clip-padding text-(length:--size-text) font-medium whitespace-nowrap transition-all outline-none select-none [--button-h:var(--size-h)] [--glyph:var(--size-glyph)] focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--glyph)`,
+  `group/button text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring inline-flex h-(--button-h) shrink-0 items-center justify-center border border-transparent bg-clip-padding text-(length:--size-text) font-medium whitespace-nowrap transition-all outline-none select-none [--button-h:var(--size-h)] [--corner-r:var(--button-r)] [--glyph:var(--size-glyph)] focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--glyph)`,
   {
     variants: {
       variant: {

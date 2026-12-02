@@ -20,7 +20,7 @@ function Avatar({
       data-size={size}
       className={cnState(
         // parks-ignore dark-variant: blend modes cannot go through light-dark(), so the edge swaps darken for lighten here.
-        "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-5 dark:after:mix-blend-lighten",
+        "group/avatar relative flex size-8 shrink-0 rounded-full select-none [--corner-r:--spacing(4)] data-[size=lg]:[--corner-r:--spacing(5)] data-[size=sm]:[--corner-r:--spacing(3)] data-[size=xs]:[--corner-r:--spacing(2.5)] after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-5 dark:after:mix-blend-lighten",
         className
       )}
       {...props}
