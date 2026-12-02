@@ -223,7 +223,7 @@ export function DashboardExample() {
             ))}
           </dl>
 
-          <div className="grid gap-6 @4xl:grid-cols-[2fr_3fr]">
+          <div className="grid gap-6 @4xl:grid-cols-[1fr_2fr]">
             <Card>
               <CardHeader>
                 <CardTitle>Occupancy by campground</CardTitle>
