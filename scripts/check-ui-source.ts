@@ -50,6 +50,8 @@ function check() {
     sources.push(...item.files.map((file) => join(repo, file.path)));
   }
 
+  // The example pages are held to the package rules: Parks powers them, with no local overrides.
+  sources.push(...tsxSources(join(repo, "apps/showcase/demos/examples")));
   const paths = new Set(sources);
   const excluded = new Set(["reui", "node_modules", ".next"]);
   const showcase = ["app", "demos"].flatMap((dir) =>
