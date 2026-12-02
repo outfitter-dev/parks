@@ -207,7 +207,7 @@ function ItemDescription({
       data-slot="item-description"
       data-emphasis={emphasis}
       className={cnState(
-        "data-[emphasis=strong]:text-foreground line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "data-[emphasis=strong]:text-foreground line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:group-has-data-[slot=item-title]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className
       )}
       {...props}

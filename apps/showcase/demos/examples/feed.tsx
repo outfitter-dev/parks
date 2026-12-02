@@ -192,11 +192,11 @@ function PostCard({ post }: { post: Post }) {
         <CardMeta>{post.time}</CardMeta>
       </CardHeader>
       <CardContent>
-        <p>{post.body}</p>
+        <p className="px-text">{post.body}</p>
       </CardContent>
       {post.tags ? (
         <CardContent>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="px-text flex flex-wrap gap-1.5">
             {post.tags.map((tag) => (
               <Badge key={tag} variant="outline">
                 #{tag}
