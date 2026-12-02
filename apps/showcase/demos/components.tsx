@@ -306,17 +306,22 @@ export function BadgeDemo() {
         </Badge>
       </Specimen>
       <Specimen
-        title="Sizes and chips"
-        note="xs, sm, default and lg. `mono` sets code type for tags, file chips and graph nodes."
+        title="Sizes"
+        note="xs, sm, default and lg, in the default style."
       >
         <Badge size="xs">xs</Badge>
         <Badge size="sm">sm</Badge>
         <Badge>default</Badge>
         <Badge size="lg">lg</Badge>
-        <Badge variant="outline" size="lg" mono icon={<InfoCircleIcon />}>
+      </Specimen>
+      <Specimen
+        title="Chips"
+        note="`mono` sets code type for tags, file chips and graph nodes. `.md` is the plain mono chip; `ask.create` is the same chip with a leading icon."
+      >
+        <Badge mono>.md</Badge>
+        <Badge mono icon={<InfoCircleIcon />}>
           ask.create
         </Badge>
-        <Badge mono>.md</Badge>
       </Specimen>
       <Specimen
         title="Counts"
