@@ -79,20 +79,49 @@ describe("parks source rules", () => {
       rulesIn(`<ButtonGroup /><Button variant="outline">Edit</Button>`)
     ).toEqual(["lone-outline-button"]);
     expect(
-      rulesIn(
+      checkSource(
         `<ButtonGroup title="Quantity > zero"><Button variant="outline">Minus</Button></ButtonGroup>
         <Button variant="outline">Edit</Button>`
       )
-    ).toEqual(["lone-outline-button"]);
+    ).toEqual([
+      expect.objectContaining({ line: 2, match: '<Button variant="outline">' }),
+    ]);
   });
 
   it("keeps later groups scoped after a group in a JSX-valued prop", () => {
     expect(
-      rulesIn(
+      checkSource(
         `<Button render={<ButtonGroup><span>Quantity</span></ButtonGroup>} variant="outline">Edit</Button>
         <ButtonGroup><Button variant="outline">Plus</Button></ButtonGroup>`
       )
-    ).toEqual(["lone-outline-button"]);
+    ).toEqual([
+      expect.objectContaining({
+        line: 1,
+        match:
+          '<Button render={<ButtonGroup><span>Quantity</span></ButtonGroup>} variant="outline">',
+      }),
+    ]);
+  });
+
+  it("ignores quoted group boundaries and contractions in JSX text", () => {
+    expect(
+      checkSource(`<><p title="Use <ButtonGroup> for controls">Don't group this.</p>
+        <ButtonGroup><span title="</ButtonGroup>">Quantity</span><Button variant="outline">Plus</Button></ButtonGroup>
+        <Button variant="outline">Edit</Button></>`)
+    ).toEqual([
+      expect.objectContaining({ line: 3, match: '<Button variant="outline">' }),
+    ]);
+  });
+
+  it("balances nested handler blocks on inner groups", () => {
+    expect(
+      checkSource(`<ButtonGroup>
+        <ButtonGroup onKeyDown={event => { if (event.key === "ArrowDown") { event.preventDefault(); } }}>
+          <Button variant="outline">Minus</Button>
+        </ButtonGroup>
+        <Button variant="outline">Plus</Button>
+      </ButtonGroup>`)
+    ).toEqual([]);
   });
 
   it("finds outline buttons with single quotes or a JSX render prop", () => {

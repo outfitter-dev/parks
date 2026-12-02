@@ -6,6 +6,8 @@
  * with a reason after the rule name.
  */
 
+import { buttonGroups } from "#rules/button-groups";
+
 type Rule = {
   id: string;
   message: string;
@@ -54,9 +56,8 @@ function* literalLengths(text: string) {
   }
 }
 
-/** Button tags and group boundaries, allowing quoted > and JSX-valued props. */
-const buttonTag =
-  /<\/ButtonGroup\s*>|<Button(?:Group)?\b(?:[^>{"'`]|"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{[^{}]*\})*\})*>/gu;
+/** A Button's opening tag, allowing JSX-valued props such as render={<a />}. */
+const buttonTag = /<Button\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/gu;
 const nearby = 400;
 
 function variantOf(tag: string) {
@@ -77,27 +78,17 @@ const partners = new Set([
  * @yields {{ index: number; match: string }} each lone outline Button tag
  */
 function* loneOutlineButtons(text: string) {
-  let groupDepth = 0;
-  const tags = [];
-  for (const found of text.matchAll(buttonTag)) {
-    const tag = found[0];
-    if (tag.startsWith("</ButtonGroup")) {
-      groupDepth = Math.max(0, groupDepth - 1);
-    } else if (tag.startsWith("<ButtonGroup")) {
-      if (!tag.endsWith("/>")) {
-        groupDepth += 1;
-      }
-    } else {
-      tags.push({
-        index: found.index,
-        tag,
-        variant: variantOf(tag),
-        grouped: groupDepth > 0,
-      });
-    }
-  }
-  for (const { index, tag, variant, grouped } of tags) {
-    if (variant !== "outline" || grouped) {
+  const groups = buttonGroups(text);
+  const tags = Array.from(text.matchAll(buttonTag), (found) => ({
+    index: found.index,
+    tag: found[0],
+    variant: variantOf(found[0]),
+  }));
+  for (const { index, tag, variant } of tags) {
+    if (
+      variant !== "outline" ||
+      groups.some((group) => index > group.start && index < group.end)
+    ) {
       continue;
     }
     const paired = tags.some(
