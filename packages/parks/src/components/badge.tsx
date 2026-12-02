@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 
 import { StatusDot } from "#components/status-dot";
 import { trimLabel } from "#lib/label";
+import { labelEnds } from "#lib/size";
 import { isTone } from "#lib/tone";
 import type { Tone } from "#lib/tone";
 import { cnState } from "#lib/utils";
@@ -32,11 +33,9 @@ import { cnState } from "#lib/utils";
  *   contains "rounded-full" with round corners, so that string here would
  *   make every rectangle round.
  * - Spacing follows the optical model in docs/ui.md ("Optical spacing").
- *   The label's end space matches the air above and below its capitals,
- *   t = (h - 1cap) / 2, plus what the rounded end takes away (the corner
- *   cut, k × R² over the half height, R the drawn radius), so pills and
- *   rectangles read alike. Without typed CSS arithmetic the cut is
- *   k × R × --badge-reach, an estimate of R / (h / 2).
+ *   The label ends where every control's label ends (`labelEnds` in
+ *   #lib/size): the air above and below its capitals, but never less than
+ *   about its own cap height. Pills and rectangles use the same rule.
  * - A leading mark (`dot`, `live` or `icon`) sits as far in from the start
  *   edge as from the top and bottom, so on a pill it is concentric with the
  *   end cap and on a rectangle it is evenly inset. An icon's gap to the
@@ -47,10 +46,12 @@ import { cnState } from "#lib/utils";
  * - `onDismiss` adds a trailing remove button, inset like a mark.
  * - The label is lifted a little (`label-lift`): centred on its capitals
  *   alone, a mostly lowercase label reads low. Counts stay centred.
- * - Counts default to a pill and show "99+" above `max`.
+ * - Counts default to a pill and show "99+" above `max`. A count is a
+ *   centred numeral in a box at least `--badge-h` wide, not a label, so it
+ *   keeps `px-1` instead of `labelEnds`.
  */
 const badgeVariants = cva(
-  "group/badge text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent px-[calc((var(--badge-h)-1cap)/2+var(--badge-cut)-1px)] text-xs font-medium whitespace-nowrap transition-all [--badge-cut:calc(var(--badge-k)*var(--badge-corner)*var(--badge-reach))] [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] focus-visible:ring-3 in-data-[slot=card-action]:rounded-[calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--badge-corner:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--badge-k:calc(1-pi/4)] in-data-[slot=card-action]:[--badge-reach:1] in-data-[slot=card-action]:[--corner-r:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[corner-shape:round] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] supports-[width:calc(1px*1px/1px)]:[--badge-cut:calc(var(--badge-k)*var(--badge-corner)*var(--badge-corner)/(var(--badge-h)/2))] [&>svg]:pointer-events-none [&>svg]:size-3!",
+  `group/badge text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent [--end-h:var(--badge-h)] ${labelEnds} text-xs font-medium whitespace-nowrap transition-all [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] focus-visible:ring-3 in-data-[slot=card-action]:rounded-[calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--corner-r:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--end-round:1] in-data-[slot=card-action]:[corner-shape:round] has-data-[icon]:[--end-alone:0] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-dismiss:[--end-alone:0] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] data-lead:[--end-alone:0] [&>svg]:pointer-events-none [&>svg]:size-3!`,
   {
     variants: {
       variant: {
@@ -64,11 +65,9 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       shape: {
-        // The drawn corner, its curve and an estimate of its share of the
-        // half height feed the corner cut in the text padding. The browser
-        // clamps a drawn corner to half the height.
-        rect: "rounded-xs [--badge-corner:min(calc(var(--radius-step)*2*var(--corner-scale)),calc(var(--badge-h)/2))] [--badge-k:var(--corner-cut)] [--badge-reach:min(1,calc(var(--corner-scale)/2))] [--corner-r:min(calc(var(--radius-step)*2),calc(var(--badge-h)/2))]",
-        pill: "rounded-full [--badge-corner:calc(var(--badge-h)/2)] [--badge-k:calc(1-pi/4)] [--badge-reach:1] [--corner-r:calc(var(--badge-h)/2)]",
+        // --corner-r is the end radius a card corner seats against.
+        rect: "rounded-xs [--corner-r:min(calc(var(--radius-step)*2),calc(var(--badge-h)/2))]",
+        pill: "rounded-full [--corner-r:calc(var(--badge-h)/2)] [--end-round:1]",
       },
       ring: {
         true: "ring-tone-border ring-1",

@@ -30,6 +30,15 @@ const repo = path.join(import.meta.dirname, "..");
 const pkg = path.join(repo, "packages/parks");
 const work = mkdtempSync(path.join(tmpdir(), "parks-spacing-"));
 
+/** --label-end-floor and --label-end-curve as the theme ships them. */
+const themeEnds = { floor: 1.1, curve: 0.5 } as const;
+/**
+ * The same tokens moved, set on the root for one extra run, so the check
+ * fails if the shared rule stops reading them.
+ */
+const movedEnds = { floor: 1.6, curve: 1 } as const;
+type Ends = { readonly floor: number; readonly curve: number };
+
 const buttonSizes = ["xs", "sm", "default", "lg", "xl"] as const;
 type ButtonSize = (typeof buttonSizes)[number];
 const iconSizes = {
@@ -240,8 +249,6 @@ type Measured = {
   id: string;
   height: number;
   outer: Box;
-  /** Corner cut at the start end, in px: k × R² / (h / 2), R as drawn. */
-  cut: number;
   /** The corner's superellipse exponent, or null without corner-shape. */
   exponent: number | null;
   cap: number;
@@ -262,101 +269,99 @@ await page.setContent(
 );
 await page.evaluate(() => document.fonts.ready);
 
-/** Measures every specimen with the root's corner smoothing set to K. */
-function measureAt(smoothing: number) {
-  return page.evaluate((k) => {
-    document.documentElement.style.setProperty("--corner-smoothing", String(k));
-    const superellipse = CSS.supports("corner-shape", "superellipse(2)");
-    const box = (rect: DOMRect) => ({
-      left: rect.left,
-      right: rect.right,
-      top: rect.top,
-      bottom: rect.bottom,
-    });
-    /**
-     * The share of an R-by-R square that superellipse(K) cuts away:
-     * 1 - ∫₀¹ (1 - x^p)^(1/p) dx with p = 2^K. K = 1 is a round corner.
-     */
-    const cutOf = (exponent: number) => {
-      const p = 2 ** exponent;
-      const steps = 4000;
-      let area = 0;
-      for (let step = 0; step < steps; step += 1) {
-        const x = (step + 0.5) / steps;
-        area += (1 - x ** p) ** (1 / p);
-      }
-      return 1 - area / steps;
-    };
-    return [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
-      (wrapper) => {
-        const element =
-          wrapper.querySelector("[data-measure]") ?? wrapper.firstElementChild;
-        if (!(element instanceof HTMLElement)) {
-          throw new TypeError(`${wrapper.dataset.case}: nothing rendered`);
-        }
-        const style = getComputedStyle(element);
-        const outer = element.getBoundingClientRect();
-        const height = outer.height;
-        // The browser clamps a corner to half the height.
-        const drawn = Math.min(
-          Number.parseFloat(style.borderTopLeftRadius),
-          height / 2
-        );
-        // Chromium serialises `round` as superellipse(1).
-        const shape = style.getPropertyValue("corner-top-left-shape");
-        const exponent = Number(
-          /superellipse\(([\d.]+)\)/u.exec(shape)?.[1] ?? "1"
-        );
-        const corner = cutOf(superellipse ? exponent : 1);
-        const probe = document.createElement("span");
-        probe.style.cssText =
-          "position:absolute;display:block;height:1cap;width:0;visibility:hidden";
-        element.append(probe);
-        const cap = probe.getBoundingClientRect().height;
-        probe.remove();
-        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-        let text: ReturnType<typeof box> | null = null;
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (node.textContent?.trim()) {
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            text = box(range.getBoundingClientRect());
-            break;
+/**
+ * Measures every specimen with the root's corner smoothing set to K and the
+ * label-end tokens set to ENDS.
+ */
+function measureAt(smoothing: number, ends: Ends) {
+  return page.evaluate(
+    ([k, floor, curve]) => {
+      const root = document.documentElement.style;
+      root.setProperty("--corner-smoothing", String(k));
+      root.setProperty("--label-end-floor", String(floor));
+      root.setProperty("--label-end-curve", String(curve));
+      const superellipse = CSS.supports("corner-shape", "superellipse(2)");
+      const box = (rect: DOMRect) => ({
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+      });
+      return [...document.querySelectorAll<HTMLElement>("[data-case]")].map(
+        (wrapper) => {
+          const element =
+            wrapper.querySelector("[data-measure]") ??
+            wrapper.firstElementChild;
+          if (!(element instanceof HTMLElement)) {
+            throw new TypeError(`${wrapper.dataset.case}: nothing rendered`);
           }
+          const style = getComputedStyle(element);
+          const outer = element.getBoundingClientRect();
+          const height = outer.height;
+          // Chromium serialises `round` as superellipse(1).
+          const shape = style.getPropertyValue("corner-top-left-shape");
+          const exponent = Number(
+            /superellipse\(([\d.]+)\)/u.exec(shape)?.[1] ?? "1"
+          );
+          const probe = document.createElement("span");
+          probe.style.cssText =
+            "position:absolute;display:block;height:1cap;width:0;visibility:hidden";
+          element.append(probe);
+          const cap = probe.getBoundingClientRect().height;
+          probe.remove();
+          const walker = document.createTreeWalker(
+            element,
+            NodeFilter.SHOW_TEXT
+          );
+          let text: ReturnType<typeof box> | null = null;
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (node.textContent?.trim()) {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              text = box(range.getBoundingClientRect());
+              break;
+            }
+          }
+          // Leading and trailing marks in order: a dot, an icon's box, a bare
+          // glyph, or the remove button's box.
+          const marks = [
+            ...element.querySelectorAll(
+              "[data-slot=badge-dot], [data-slot=badge-icon], [data-slot=badge-dismiss], svg"
+            ),
+          ]
+            .filter(
+              (mark) => !mark.parentElement?.closest("[data-slot^=badge-]")
+            )
+            .map((mark) => box(mark.getBoundingClientRect()));
+          return {
+            id: wrapper.dataset.case ?? "",
+            height,
+            outer: box(outer),
+            // The curve drawn, or null where the browser has no corner-shape.
+            exponent: superellipse ? exponent : null,
+            cap,
+            fontSize: Number.parseFloat(style.fontSize),
+            text,
+            marks,
+          };
         }
-        // Leading and trailing marks in order: a dot, an icon's box, a bare
-        // glyph, or the remove button's box.
-        const marks = [
-          ...element.querySelectorAll(
-            "[data-slot=badge-dot], [data-slot=badge-icon], [data-slot=badge-dismiss], svg"
-          ),
-        ]
-          .filter((mark) => !mark.parentElement?.closest("[data-slot^=badge-]"))
-          .map((mark) => box(mark.getBoundingClientRect()));
-        return {
-          id: wrapper.dataset.case ?? "",
-          height,
-          outer: box(outer),
-          cut: (corner * drawn * drawn) / (height / 2),
-          // The curve drawn, or null where the browser has no corner-shape.
-          exponent: superellipse ? exponent : null,
-          cap,
-          fontSize: Number.parseFloat(style.fontSize),
-          text,
-          marks,
-        };
-      }
-    );
-  }, smoothing);
+      );
+    },
+    [smoothing, ends.floor, ends.curve] as const
+  );
 }
 
-const measured: (Measured & { smoothing: number })[] = [];
-for (const smoothing of smoothings) {
-  // One page, one smoothing at a time: the runs must not overlap.
+const runs: { smoothing: number; ends: Ends }[] = [
+  ...smoothings.map((smoothing) => ({ smoothing, ends: themeEnds })),
+  { smoothing: 1, ends: movedEnds },
+];
+const measured: (Measured & { smoothing: number; ends: Ends })[] = [];
+for (const { smoothing, ends } of runs) {
+  // One page, one run at a time: the runs must not overlap.
   // eslint-disable-next-line no-await-in-loop
-  for (const item of await measureAt(smoothing)) {
-    measured.push({ ...item, smoothing });
+  for (const item of await measureAt(smoothing, ends)) {
+    measured.push({ ...item, smoothing, ends });
   }
 }
 await browser.close();
@@ -378,13 +383,20 @@ function expectNear(
 
 for (const item of measured) {
   const spec = specs.get(item.id);
-  const id = `${item.id} @ smoothing ${item.smoothing}`;
+  const id = `${item.id} @ smoothing ${item.smoothing}${item.ends === themeEnds ? "" : `, floor ${item.ends.floor}, curve ${item.ends.curve}`}`;
   if (!spec) {
     failures.push(`${id}: no specimen with this id`);
     continue;
   }
-  const { outer, height, cut, cap, text, marks } = item;
-  const t = (height - cap) / 2;
+  const { outer, height, cap, text, marks } = item;
+  // Where a label ends (lib/size.ts, labelEnds): the air above and below its
+  // capitals, but never less than the floor times its cap height.
+  // A label alone on a pill adds part of the round end's cut.
+  const alone = spec.kind === "button-text" || spec.kind === "badge-text";
+  const round = "shape" in spec && spec.shape === "pill";
+  const curve =
+    alone && round ? item.ends.curve * (1 - Math.PI / 4) * (height / 2) : 0;
+  const t = Math.max((height - cap) / 2 + curve, item.ends.floor * cap);
   const [first] = marks;
   const last = marks.at(-1);
   // Pills keep a true round end; rects take the theme's smoothing. Fields
@@ -518,7 +530,7 @@ for (const item of measured) {
     case "badge-dismiss": {
       expectNear(id, "height", height, badgeHeights[spec.size], 0.01);
       if (spec.kind === "badge-text" && text) {
-        expectNear(id, "optical end space (pad - cut)", textSpace - cut, t, 1);
+        expectNear(id, "optical end space", textSpace, t, 1);
       }
       if (spec.kind === "badge-dot" && first && text) {
         expectNear(
@@ -567,5 +579,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Spacing: ${specs.size} specimens at ${smoothings.length} corner smoothings (${measured.length} measurements) match the optical model.`
+  `Spacing: ${specs.size} specimens at ${smoothings.length} corner smoothings, plus moved label-end tokens (${measured.length} measurements) match the optical model.`
 );

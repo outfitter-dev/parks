@@ -17,10 +17,9 @@ import { cnState } from "#lib/utils";
  *   theme radius less one step, taller ones add half the difference). It is
  *   the round-corner radius: --corner-scale applies once, where the corner
  *   is drawn.
- * - The label's end space matches the air above and below its capitals,
- *   t = (h - 1cap) / 2, on both shapes. Checked by eye against shadcn's
- *   sizes: adding back the corner cut on a round end read too loose, so
- *   the padding is t alone.
+ * - The label ends where every control's label ends (`labelEnds` in
+ *   #lib/size): the air above and below its capitals, t = (h - 1cap) / 2,
+ *   but never less than about its own cap height. The same on both shapes.
  * - A leading or trailing glyph sits as far in from the end as from the top
  *   and bottom: on a pill that is the centre of the end cap, on a rect an
  *   even inset. Its gap to the label is tighter, 0.6 of that inset, so the
@@ -31,7 +30,7 @@ import { cnState } from "#lib/utils";
  *   shared `controlPadding` rule.
  * - `density="compact"` (or --control-density on any container; the older
  *   --button-density still works) scales the
- *   label's end space to 0.6 of t for dense rows. Glyphs keep their inset.
+ *   label's end space to 0.6 for dense rows. Glyphs keep their inset.
  * - The 1px in each calc is the transparent border.
  *
  * Colour and emphasis are separate: `tone` picks the colour role (see
@@ -60,7 +59,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       shape: {
-        pill: "rounded-full [--button-r:calc(var(--button-h)/2)]",
+        pill: "rounded-full [--button-r:calc(var(--button-h)/2)] [--end-round:1] has-data-[icon]:[--end-alone:0]",
         // A drawn corner never exceeds half the height: the browser clamps it.
         rect: "rounded-[calc(var(--button-r)*var(--corner-scale))] [--button-r:max(var(--radius-floor),calc(var(--radius)-var(--radius-step)+(var(--button-h)-(--spacing(7)))/2))]",
       },

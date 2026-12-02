@@ -51,6 +51,20 @@
   syntax: "*";
   inherits: false;
 }
+/* A label's end meets a round end (1) or not (0), and the label has the
+   end to itself (1) or shares it with a glyph, dot or remove button (0).
+   Set on the element itself, never inherited, so a badge inside a pill
+   button keeps its own ends. See labelEnds in #lib/size. */
+@property --end-round {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --end-alone {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 
 /*
  * Seeds: the values a theme tunes, beside the palette seeds in palette.css. Everything below and every component
@@ -70,10 +84,15 @@
   /* Radii are authored as round-corner radii. --corner-scale (below) grows
      the drawn radius so a smoothed corner cuts as deep as the round one. */
   --corner-scale: 1;
-  /* How much of an R-by-R square a corner of drawn radius R cuts away, as a
-     fraction of R²: 1 - π/4 for a round corner. Spacing that has to look
-     even beside a curve (button and badge ends) adds that area back. */
-  --corner-cut: calc(1 - pi / 4);
+  /* The least space a label leaves at a control's end, in cap heights.
+     A label ends at max((h - 1cap) / 2, this × 1cap): the air above and
+     below its capitals, but never less than about its own cap height. Text
+     that fills most of a short control (a 20px badge) needs the floor; on
+     taller controls the air wins. */
+  --label-end-floor: 1.1;
+  /* How much of a round end's curve a label alone on a pill takes back,
+     as a share of the cut k·(h/2) with k = 1 − π/4. 0 turns it off. */
+  --label-end-curve: 0.5;
   --pad: 1rem;
   --panel-pad-base: 0.5rem;
   --inset-ratio: 0.4;
@@ -908,14 +927,6 @@
     --corner-scale: calc(
       (sqrt(2) - 1) /
         (sqrt(2) * (1 - pow(2, -1 / pow(2, var(--corner-smoothing)))))
-    );
-    /* superellipse(K) cuts 1 - Γ(1 + 1/p)² / Γ(1 + 2/p) of its drawn
-       radius squared, p = 2^K: 0.2146 at 1, 0.0730 at 2, 0.0059 at 4. CSS
-       has no gamma function, so this is a fit of ln(cut) over K in [1, 4],
-       within 1.5% of the exact value across that range. */
-    --corner-cut: exp(
-      -0.5342 - 0.9357 * clamp(1, var(--corner-smoothing), 4) - 0.0545 *
-        pow(clamp(1, var(--corner-smoothing), 4), 2)
     );
   }
 }

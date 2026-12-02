@@ -9,6 +9,11 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Shares the preview job's group (ci.yml): closing the PR cancels a
+    # preview deploy that is still running.
+    concurrency:
+      group: preview-parks-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     env:
       CF_SEND_TELEMETRY: "false"
     steps:
