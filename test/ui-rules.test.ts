@@ -73,6 +73,54 @@ describe("parks source rules", () => {
     ).toEqual(["lone-outline-button"]);
   });
 
+  it("keeps text insets off lead and action slots", () => {
+    expect(
+      rulesIn(
+        `<div data-slot="card-lead" className={cnState(headerLead, "ps-inset", className)} />`
+      )
+    ).toEqual(["inset-on-corner-slot"]);
+    expect(rulesIn(`<CardAction className="pe-inset">x</CardAction>`)).toEqual([
+      "inset-on-corner-slot",
+    ]);
+    expect(
+      rulesIn(
+        `<div data-slot="card-title" className={cnState(headerTitle, "px-inset")} />`
+      )
+    ).toEqual([]);
+  });
+
+  it("finds a corner inset in any attribute order or after a render prop", () => {
+    expect(
+      rulesIn(`<div className="ps-inset" data-slot="card-lead" />`)
+    ).toEqual(["inset-on-corner-slot"]);
+    expect(
+      rulesIn(`<AlertDialogAction render={<Button />} className="pe-inset" />`)
+    ).toEqual(["inset-on-corner-slot"]);
+    expect(rulesIn(`<CardLead className="md:ps-inset" />`)).toEqual([
+      "inset-on-corner-slot",
+    ]);
+  });
+
+  it("allows insets that pad a corner slot's children or only mention it", () => {
+    expect(
+      rulesIn(
+        `<CardAction className="*:px-inset"><span>Details</span></CardAction>`
+      )
+    ).toEqual([]);
+    expect(rulesIn(`<CardLead className="[&>span]:ps-inset" />`)).toEqual([]);
+    expect(
+      rulesIn(`<CardLead title="no px-inset here" className="size-8" />`)
+    ).toEqual([]);
+  });
+
+  it("reads a corner inset's parks-ignore on the class's own line", () => {
+    expect(
+      rulesIn(
+        `<div\n  data-slot="card-lead"\n  // parks-ignore inset-on-corner-slot a text-only lead\n  className="ps-inset"\n/>`
+      )
+    ).toEqual([]);
+  });
+
   it("ignores fragment links and comments", () => {
     expect(
       rulesIn(`<a href="#add" className="text-foreground">Add</a>`)

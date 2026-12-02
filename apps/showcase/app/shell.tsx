@@ -1,29 +1,55 @@
 "use client";
 
+import { Button } from "@outfitter/parks/components/button";
 import { GroupLabel } from "@outfitter/parks/components/group-label";
 import { NavItem } from "@outfitter/parks/components/nav-item";
+import { HamburgerMenuIcon } from "@solar-icons/react/linear/hamburger-menu";
 import { Widget2Icon } from "@solar-icons/react/linear/widget-2";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useState } from "react";
 
 import { entries, sections } from "#lib/nav";
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // On narrow screens the nav folds behind a menu button, so a page's
+  // content shows on the first screen. Any navigation closes it, Back
+  // included.
+  const [open, setOpen] = useState(false);
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setOpen(false);
+  }
   return (
-    <div className="grid min-h-dvh md:grid-cols-[--spacing(60)_1fr]">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[--spacing(60)_minmax(0,1fr)]">
       <aside className="bg-fill-subtle border-b md:sticky md:top-0 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0">
-        <Link
-          href="/"
-          className="flex items-center gap-2 px-4 pt-4 pb-3 font-medium"
-        >
-          <Widget2Icon className="text-brand size-4" />
-          Parks showcase
-        </Link>
+        <div className="flex items-center justify-between pe-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 px-4 pt-4 pb-3 font-medium"
+          >
+            <Widget2Icon className="text-brand size-4" />
+            Parks showcase
+          </Link>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="md:hidden"
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="showcase-nav"
+            onClick={() => setOpen(!open)}
+          >
+            <HamburgerMenuIcon />
+          </Button>
+        </div>
         <nav
+          id="showcase-nav"
           aria-label="Workbench"
-          className="flex gap-6 overflow-x-auto px-2 pb-4 md:flex-col md:gap-4"
+          className={`${open ? "flex" : "hidden"} flex-wrap gap-6 px-2 pb-4 md:flex md:flex-col md:flex-nowrap md:gap-4`}
         >
           {sections.map((section) => (
             <div key={section.id} className="min-w-max">

@@ -1,5 +1,75 @@
 # @outfitter/parks
 
+## 0.7.1
+
+### Patch Changes
+
+- 6159701: Fix `Separator`, the `ButtonGroup` separator, vertical `ToggleGroup` and `ScrollArea` scrollbars, which never matched Base UI's `data-orientation` attribute: horizontal separators drew with no height. `CardContent` now insets fields, choice cards, progress bars, textareas, selects and input groups to the card title's column, as it already did for inputs, and `Item size="xs"` rows placed straight in a card line up with the title.
+
+  `ItemDescription` in an `Item size="xs"` row shrinks to the small size only when the row also has a title, so a label-and-value row keeps its label at body size.
+
+## 0.7.0
+
+### Minor Changes
+
+- ad3546c: Labels end by one rule everywhere. Buttons, toggles, segments and badges now share `labelEnds` (from `#lib/size`): a label ends at `max((h − 1cap) / 2 + curve, --label-end-floor × 1cap)` from the edge. `curve` gives a label alone on a pill part of the round end back, `--label-end-curve × (1 − π/4) × h/2`; it is 0 on rectangles and when a glyph, dot or remove button sits at the end. Text on short controls, such as a 20px badge, gets more room at the ends, and text-only pill buttons get a little more. Badge drops its own corner-cut padding, and the unused `--corner-cut` theme variable is removed. Tune with `--label-end-floor` (default 1.1) and `--label-end-curve` (default 0.5). Count badges keep their fixed padding.
+
+## 0.6.0
+
+### Minor Changes
+
+- 8d175f0: Card corner pieces now seat themselves concentrically. `CardLead`, `CardAction` and `CardFooter` place each child at `R − r` from both edges, where `r` is the child's own radius, published as `--corner-r` by Button, Badge, Avatar and Mark. Footer buttons keep their own size instead of being forced to one height, and the new `corner-seat` utility lets other containers do the same.
+
+## 0.5.2
+
+### Patch Changes
+
+- b1044d8: `CardLead` sits at the card's even padding, as far from the top as from the side, so a Mark or Avatar in it is concentric with the card's corner. It had taken the text inset meant for titles. A new `inset-on-corner-slot` source rule flags a text inset on any lead or action slot.
+
+## 0.5.1
+
+### Patch Changes
+
+- c86c3fc: Table row headers (`TableHead` in a body row) now follow their row: the last row drops its bottom border, and hover and selection fill them like data cells, and header rows keep their dividers on hover. Combobox gives its icon-only buttons accessible names: the open button is "Show options" (`triggerLabel` on `ComboboxInput`), the clear button is "Clear" (`clearLabel` on `ComboboxInput`), and each chip's remove button is "Remove" plus the chip's text (`removeLabel` on `ComboboxChip`).
+
+## 0.5.0
+
+### Minor Changes
+
+- 4ec28ee: Glyphs: optical centering for Solar icons. Linear and bold glyphs that look off centre in their box (play and skip, chevrons and carets, arrows, and others) now shift slightly toward their optical centre, so they read as centred in square buttons and beside labels. The shifts come from a generated `glyphs.css` that `globals.css` imports, scale with the glyph, and leave diagonals alone. Tune a family with `--optical-media`, `--optical-caret`, `--optical-chevron` (3 by default), `--optical-arrow` and `--optical-other`, or set `--optical: 0` on an element to place the glyphs inside it by their box.
+
+### Patch Changes
+
+- 4ec28ee: Smooth corners: a parent whose classes only round its children (such as Item's `*:data-[slot=badge]:rounded-full`) keeps its smoothed corners instead of turning round. Full pills and dots still render as true capsules and circles, including `rounded-full` behind a state variant and on `::before` or `::after`.
+
+## 0.4.0
+
+### Minor Changes
+
+- 2a297d0: Controls: a 4px size ladder with a new `xl`, defined once. Sizes are 24, 28, 32, 36 and 40px (`xs` to `xl`), and the Outfitter theme's control height drops from 34 to 32px, so default buttons, inputs and selects are 2px shorter. Each step now sets the height, glyph box and label size in one place (the `control-*` utilities, `--size-h`, `--size-glyph`, `--size-text`), and Button, Toggle, Input, Select and the segmented control read them. Button glyph boxes are 14, 16, 16, 16 and 20px, and the `lg` label goes back to 14px. Select chevrons and segment glyphs follow the same table, and segments use the button's end spacing. `icon-xl` is the new square size. `--control-density` replaces `--button-density`, which still works. `--icon-size` no longer sets a button's glyph; set `--size-glyph` instead.
+
+### Patch Changes
+
+- 2a297d0: Buttons: tighten label and glyph spacing. A label's end space is now the air around its capitals, without the extra corner-cut allowance that read too loose, and the gap between a glyph and its label is 0.6 of the glyph's inset. Badges are unchanged.
+
+## 0.3.0
+
+### Minor Changes
+
+- ed5a5cc: Space buttons and badges by one optical model. A label's end space now matches the air above and below its capitals plus the area the rounded end cuts away, so pills and rectangles read the same. Button glyphs are 16/16/20/24px at the four heights with a gap equal to their inset, and `lg` labels are 16px. Buttons take `density="compact"` (or `--button-density` on a container) for dense rows. Badge heights move to the 4px grid: `sm` now draws at 20px (was 18px). Badge dot gaps are 4/6/8px, icon gaps match their inset, and leading marks sit 1px closer to the edge. Badges take `onDismiss` (and `dismissLabel`) for a trailing remove button. The theme adds a `--corner-cut` token that follows `--corner-smoothing`. Rectangular badges now draw the theme's smoothed corners; a card-action class had been forcing them round.
+
+## 0.2.0
+
+### Minor Changes
+
+- 7697bb9: Add a Parks Oxlint plugin for checking component styling, native controls and accessible names on icon buttons in consumer apps.
+- 801a929: Add QuestionnaireForm and QuestionnaireStep to the Questionnaire family, and support grouped list choices. Add component variants for a dismiss backdrop, a floating frame, an overlaid status dot and a high-emphasis item description. The registry keeps the existing Ask entry points for compatibility.
+- af09c6e: Draw icons as strokes. Components now use Solar's `linear` glyphs in place of `outline`, and the new `--icon-stroke` seed sets their weight on the 24-unit grid. At the default 2 the stroke is 1px on a 12px icon, about 1.33px at 16px and 2px at 24px. Close, check and other glyphs whose `bold` form is only a line drawing now use the `linear` glyph too, so they carry the same stroke.
+
+### Patch Changes
+
+- af09c6e: Tighten rectangular buttons and even out badge spacing. A rectangular button's text padding and corner no longer grow with the corner smoothing, which had been applied twice, so the button hugs its label. A dot on a rectangular badge now sits as far from the edge as from its label, and badge labels are lifted slightly so mostly lowercase text reads as vertically centred. Button and Badge now wrap their text so the vertical trim applies to it: bare text was never trimmed and sat about a pixel high.
+
 ## 0.1.1
 
 ### Patch Changes

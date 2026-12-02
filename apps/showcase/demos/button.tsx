@@ -86,25 +86,31 @@ const sizes = [
     text: "xs",
     icon: "icon-xs",
     label: "Extra small",
-    dimensions: "24px button · 12px icon",
+    dimensions: "24px button · 14px icon",
   },
   {
     text: "sm",
     icon: "icon-sm",
     label: "Small",
-    dimensions: "28px button · 14px icon",
+    dimensions: "28px button · 16px icon",
   },
   {
     text: "default",
     icon: "icon",
     label: "Default",
-    dimensions: "Control height · 16px icon",
+    dimensions: "Control height (32px) · 16px icon",
   },
   {
     text: "lg",
     icon: "icon-lg",
     label: "Large",
     dimensions: "36px button · 16px icon",
+  },
+  {
+    text: "xl",
+    icon: "icon-xl",
+    label: "Extra large",
+    dimensions: "40px button · 20px icon",
   },
 ] as const;
 
@@ -269,14 +275,14 @@ function EmbeddedActions() {
             {
               size: "icon-sm",
               label: "Small",
-              glyph: 14,
+              glyph: 16,
               iconClass: undefined,
             },
             {
               size: "icon",
               label: "Default",
               glyph: 20,
-              iconClass: "[--icon-size:--spacing(5)]",
+              iconClass: undefined,
             },
           ] as const
         ).map(({ size, label, glyph, iconClass }) => (

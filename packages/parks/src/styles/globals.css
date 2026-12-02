@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./palette.css";
 @import "./shadcn-utilities.css";
+@import "./glyphs.css";
 
 /* Scan the shared components wherever this stylesheet is imported from. */
 @source "../";
@@ -44,6 +45,26 @@
   syntax: "*";
   inherits: false;
 }
+/* A boxed primitive's own authored corner radius (a pill's is half its
+   height). It does not inherit, so a wrapper never borrows its child's. */
+@property --corner-r {
+  syntax: "*";
+  inherits: false;
+}
+/* A label's end meets a round end (1) or not (0), and the label has the
+   end to itself (1) or shares it with a glyph, dot or remove button (0).
+   Set on the element itself, never inherited, so a badge inside a pill
+   button keeps its own ends. See labelEnds in #lib/size. */
+@property --end-round {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --end-alone {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 
 /*
  * Seeds: the values a theme tunes, beside the palette seeds in palette.css. Everything below and every component
@@ -63,6 +84,15 @@
   /* Radii are authored as round-corner radii. --corner-scale (below) grows
      the drawn radius so a smoothed corner cuts as deep as the round one. */
   --corner-scale: 1;
+  /* The least space a label leaves at a control's end, in cap heights.
+     A label ends at max((h - 1cap) / 2, this × 1cap): the air above and
+     below its capitals, but never less than about its own cap height. Text
+     that fills most of a short control (a 20px badge) needs the floor; on
+     taller controls the air wins. */
+  --label-end-floor: 1.1;
+  /* How much of a round end's curve a label alone on a pill takes back,
+     as a share of the cut k·(h/2) with k = 1 − π/4. 0 turns it off. */
+  --label-end-curve: 0.5;
   --pad: 1rem;
   --panel-pad-base: 0.5rem;
   --inset-ratio: 0.4;
@@ -71,9 +101,21 @@
   /* Stroke of a linear icon, on its 24-unit grid. The stroke scales with the
      glyph: 1px at 12, about 1.33px at 16, 2px at 24. */
   --icon-stroke: 2;
+  /* Optical glyph centering (glyphs.css): how far each family of Solar
+     glyphs moves toward its optical centre, as a multiple of the measured
+     shift. 0 turns a family off. Linear chevrons are thin, so they need a
+     bigger nudge to read as centred. --optical on any element scales every
+     glyph inside it. */
+  --optical-media: 1;
+  --optical-caret: 1;
+  --optical-chevron: 3;
+  --optical-arrow: 1;
+  --optical-other: 1;
 
   /* Type */
-  --text-control-small: 0.8rem;
+  --text-control-xs: 0.75rem;
+  --text-control-small: 0.8125rem;
+  --text-control: 0.875rem;
   --font-ui: ui-sans-serif, system-ui, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Body text size, the ROND axis for fonts that have one (Allo), and the
@@ -546,12 +588,61 @@
   --tone-mark: var(--brand);
 }
 
+/* The control size table, xs to xl: 24, 28, --control-h, 36 and 40px.
+   Each step sets the control's height (--size-h), its glyph box
+   (--size-glyph) and its label size (--size-text). Button, Toggle, Input,
+   Select and the segmented control read these and restate none of them;
+   #lib/size maps the size names onto these utilities. */
+@utility control-xs {
+  --size-h: calc(var(--spacing) * 6);
+  --size-glyph: calc(var(--spacing) * 3.5);
+  --size-text: var(--text-control-xs);
+}
+@utility control-sm {
+  --size-h: calc(var(--spacing) * 7);
+  --size-glyph: calc(var(--spacing) * 4);
+  --size-text: var(--text-control-small);
+}
+@utility control-default {
+  --size-h: var(--control-h);
+  --size-glyph: calc(var(--spacing) * 4);
+  --size-text: var(--text-control);
+}
+@utility control-lg {
+  --size-h: calc(var(--spacing) * 9);
+  --size-glyph: calc(var(--spacing) * 4);
+  --size-text: var(--text-control);
+}
+@utility control-xl {
+  --size-h: calc(var(--spacing) * 10);
+  --size-glyph: calc(var(--spacing) * 5);
+  --size-text: var(--text-control);
+}
+
 /* A frame: the outer padded surface. Its radius is --radius plus its padding. */
 @utility frame {
   --frame-space: var(--frame-pad, var(--pad));
   --frame-radius: calc(var(--radius) + var(--frame-space));
   --inset: calc(var(--frame-space) * var(--inset-ratio));
   border-radius: calc(var(--frame-radius) * var(--corner-scale));
+}
+
+/* A piece seated in a frame's corner (docs/ui.md, "Corners"). It sits
+   --seat from both edges, the frame's radius less its own (--corner-r), so
+   the two arcs share a centre: a bigger piece sits closer to the edges, a
+   smaller one further in. A piece that publishes no radius sits at the
+   frame's even padding. Corner slots put this on their children and add
+   --seat (or --seat-nudge, its difference from the frame's padding) as a
+   margin toward the corner. */
+@utility corner-seat {
+  --seat: max(
+    var(--radius-step),
+    calc(
+      var(--frame-radius) -
+        var(--corner-r, calc(var(--frame-radius) - var(--frame-space)))
+    )
+  );
+  --seat-nudge: calc(var(--frame-space) - var(--seat));
 }
 
 /* A tray of controls along a frame's bottom edge. A control in a corner
@@ -567,9 +658,11 @@
 
 /* Card content sits one --corner-gap in, flush with the footer's pills. Its
    single-line pieces (inputs, rows) are not near a corner, so they take the
-   flatter --field-radius. Text keeps the title's column: bare text uses
-   ps-text, rows and panels use px-text, and inputs inset so their box edge
-   sits on that column. */
+   flatter --field-radius. Text keeps the title's column: CardContent insets
+   fields, choice cards, progress bars and bare inputs so their edge sits on
+   that column, bare text uses ps-text, and other rows and panels use
+   px-text. A Card sets --text-offset too, so an `Item size="xs"` row placed
+   straight in the card lines up with the title. */
 @utility pe-text {
   padding-inline-end: var(--text-offset, 0);
 }
@@ -851,16 +944,27 @@
     stroke-width: var(--solar-stroke-width, var(--icon-stroke));
   }
   /* Smooth corners everywhere a radius is set. Full pills and dots stay
-     true capsules and circles. */
+     true capsules and circles: an element whose own rounded-full utility
+     applies to it (bare or behind a state variant such as md: or
+     data-open:), and a ::before or ::after given one. A class that only
+     rounds children (*:, **:, [&...]:) leaves its element smooth. An
+     element that rounds itself behind a variant and also targets children
+     stays smooth too; give it a bare rounded-full if it needs both. */
   @supports (corner-shape: superellipse(2)) {
     *,
     ::before,
     ::after {
       corner-shape: superellipse(var(--corner-smoothing));
     }
-    [class*="rounded-full"],
-    [class*="rounded-full"]::before,
-    [class*="rounded-full"]::after {
+    [class~="rounded-full"],
+    [class*=":rounded-full"]:not(
+      [class*="*:"],
+      [class*="[&"],
+      [class*="before:rounded-full"],
+      [class*="after:rounded-full"]
+    ),
+    [class*="before:rounded-full"]::before,
+    [class*="after:rounded-full"]::after {
       corner-shape: round;
     }
   }

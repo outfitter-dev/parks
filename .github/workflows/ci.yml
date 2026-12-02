@@ -35,15 +35,94 @@ jobs:
         env:
           CF_SEND_TELEMETRY: "false"
         run: bun run deploy:check
+      - name: Install Chromium for rendered checks
+        run: bunx playwright-core install --with-deps chromium-headless-shell
+      # Measures rendered buttons and badges against the optical spacing model.
+      - run: bun run check:spacing
+      # Fails when the generated glyph offsets no longer match the Solar glyphs.
+      - run: bun run check:glyphs
+      # Report-only until the findings it lists are fixed (docs/ui.md, "Corners").
+      - name: Corners (report only)
+        continue-on-error: true
+        run: bun run check:corners
       # Report-only: contrast findings warn but do not block a merge.
       - name: Contrast (report only)
         continue-on-error: true
-        run: |
-          bunx playwright-core install --with-deps chromium-headless-shell
-          bun run check:contrast
+        run: bun run check:contrast
 
   # Publishes parks.outfitter.dev once main passes its checks. The account comes
   # from cloudflare.config.ts; the token is limited to this Worker's account and zone.
+  preview:
+    needs: check
+    # Fork PRs get no secrets, so only same-repo branches get a preview.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: preview-parks-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - run: ./scripts/bootstrap.sh
+      # A run still waiting on check when the PR closed would deploy after
+      # preview-cleanup.yml has deleted the preview. Ask for the live state.
+      - name: Check the PR is still open
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .state)
+          echo "open=$([ "$state" = open ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      # One Worker Preview per PR (pr-<n>); its URL always serves the latest push.
+      - name: Deploy preview
+        id: preview
+        if: steps.open.outputs.open == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+        run: |
+          bun run build
+          bunx cf previews deploy apps/showcase/out --preview-name "$PREVIEW_NAME" | tee preview.log
+          # cf prints the preview as JSON; preview_urls stays empty until the
+          # production Worker has preview URLs turned on (cloudflare.config.ts).
+          url=$(grep -oE 'https://[^"]+\.workers\.dev[^"]*' preview.log | head -1 || true)
+          if [ -z "$url" ]; then
+            echo "::warning::Preview deployed but has no URL yet. Preview URLs turn on with the next main deploy."
+          fi
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+      - name: Comment the preview link
+        if: steps.preview.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.preview.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- parks-preview -->'
+          body="${marker}"$'\n'"Showcase preview: ${URL} (latest push, ${SHA:0:7})"
+          id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments?per_page=100" --jq "[.[] | select(.body | startswith(\"${marker}\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" > /dev/null
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -f body="$body" > /dev/null
+          fi
+
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

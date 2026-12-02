@@ -3,6 +3,7 @@
 import { Badge } from "@outfitter/parks/components/badge";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -259,16 +260,19 @@ export function ShapeDemo() {
         note="Text adds --inset on the left and right. Cards that end in text get a little more room below the last line."
         className="block"
       >
-        <Card className="max-w-sm gap-0">
-          <div className="flex items-start justify-between gap-3">
-            <p className="px-inset font-medium">Merge once CI is green?</p>
-            <Badge variant="surface" shape="pill">
-              Approval
-            </Badge>
-          </div>
-          <p className="px-inset text-muted-foreground mt-1 pb-0.5">
-            Text sits at --pad + --inset. The pill sits in the corner at --pad.
-          </p>
+        <Card className="max-w-sm">
+          <CardHeader>
+            <CardTitle>Merge once CI is green?</CardTitle>
+            <CardDescription>
+              Text sits at --pad + --inset. The pill seats in the corner at R −
+              h/2, so the two arcs share a centre.
+            </CardDescription>
+            <CardAction>
+              <Badge variant="surface" shape="pill">
+                Approval
+              </Badge>
+            </CardAction>
+          </CardHeader>
         </Card>
       </Specimen>
       <Specimen
@@ -284,22 +288,26 @@ export function ShapeDemo() {
             ] as const
           ).map(([label, size]) => (
             <Card key={label} size={size} className="gap-0">
-              <div className="flex items-start justify-between gap-3">
-                <p className="px-inset font-medium">{label}</p>
-                <Badge variant="surface" shape="pill">
-                  Corner
-                </Badge>
-              </div>
-              <div className="panel bg-panel-fill mt-2">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="ps-inset">Panel</span>
-                  <span className="rounded-inner bg-background ring-border-muted px-1.5 py-0.5 font-mono text-xs ring-1">
-                    piece
-                  </span>
+              <CardHeader>
+                <CardTitle>{label}</CardTitle>
+                <CardAction>
+                  <Badge variant="surface" shape="pill">
+                    Corner
+                  </Badge>
+                </CardAction>
+              </CardHeader>
+              <div className="mt-2 px-(--frame-space)">
+                <div className="panel bg-panel-fill">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="ps-inset">Panel</span>
+                    <span className="rounded-inner bg-background ring-border-muted px-1.5 py-0.5 font-mono text-xs ring-1">
+                      piece
+                    </span>
+                  </div>
+                  <p className="px-inset text-muted-foreground">
+                    Text inset follows the panel.
+                  </p>
                 </div>
-                <p className="px-inset text-muted-foreground">
-                  Text inset follows the panel.
-                </p>
               </div>
             </Card>
           ))}

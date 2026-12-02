@@ -19,11 +19,11 @@ bun add @outfitter/parks
 import { Button } from "@outfitter/parks/components/button";
 ```
 
-See [`packages/parks/README.md`](packages/parks/README.md) for theming, `parks check` and `parks contrast`.
+See [`packages/parks/README.md`](packages/parks/README.md) for theming, the Parks Oxlint plugin, `parks check` and `parks contrast`.
 
 ## Registry
 
-The showcase serves a shadcn registry at `parks.outfitter.dev/r`. Add `"@outfitter": "https://parks.outfitter.dev/r/{name}.json"` to an app's `components.json` registries, then `bunx shadcn add @outfitter/ask`. Blocks depend on `@outfitter/parks` instead of copying its components or tokens. Their sources live in `apps/showcase/registry`, are listed in `registry.json`, and are built by `bun run registry:build`.
+The showcase serves a shadcn registry at `parks.outfitter.dev/r`. Add `"@outfitter": "https://parks.outfitter.dev/r/{name}.json"` to an app's `components.json` registries, then `bunx shadcn add @outfitter/questionnaire-queue`. Blocks depend on `@outfitter/parks` instead of copying its components or tokens. Their sources live in `apps/showcase/registry`, are listed in `registry.json`, and are built by `bun run registry:build`.
 
 ## Layout
 
@@ -40,6 +40,7 @@ The code moved here from `outfitter-dev/outpost` with its history.
 ./scripts/bootstrap.sh
 bun run dev              # showcase on http://localhost:3100
 bun run check            # lint, format, typecheck and tests
+bun run lint:ui-source   # package and registry theme rules, plus showcase opacity and dark-mode rules
 bun run check:consumer   # install the packed package into a throwaway app
 ```
 

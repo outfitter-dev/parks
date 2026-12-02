@@ -121,13 +121,70 @@ import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon as RefreshBoldIcon } from "@solar-icons/react/linear/refresh";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { agents } from "#lib/fixtures";
 
 import { AgentModeBadge, HaloSignal, Specimen } from "./kit";
 
 const badgeEmphases = ["tint", "solid", "outline", "plain"] as const;
+
+const parkTags = ["Yosemite", "Denali", "Acadia", "Zion"];
+
+/** Filter chips with a remove button: each one leaves the row when removed. */
+function RemovableBadges() {
+  const [tags, setTags] = useState(parkTags);
+  const group = useRef<HTMLDivElement>(null);
+  const reset = useRef<HTMLButtonElement>(null);
+  const [focusAfterRemove, setFocusAfterRemove] = useState<number | null>(null);
+  // Removing a badge removes the focused button with it, so focus moves to
+  // the next remove button, else the previous one, else Reset.
+  useEffect(() => {
+    if (focusAfterRemove === null) {
+      return;
+    }
+    const buttons =
+      group.current?.querySelectorAll<HTMLButtonElement>(
+        "[data-slot=badge-dismiss]"
+      ) ?? [];
+    const target =
+      buttons[Math.min(focusAfterRemove, buttons.length - 1)] ?? reset.current;
+    target?.focus();
+    setFocusAfterRemove(null);
+  }, [focusAfterRemove]);
+  return (
+    <Specimen
+      title="Removable"
+      note="`onDismiss` adds a trailing remove button, inset like a leading mark. Its accessible name is Remove and the label, unless `dismissLabel` says otherwise. After a removal, focus moves to the next remove button."
+    >
+      <div ref={group} className="contents">
+        {tags.map((tag, index) => (
+          <Badge
+            key={tag}
+            variant="outline"
+            shape="pill"
+            onDismiss={() => {
+              setTags((current) => current.filter((t) => t !== tag));
+              setFocusAfterRemove(index);
+            }}
+          >
+            {tag}
+          </Badge>
+        ))}
+      </div>
+      {tags.length < parkTags.length ? (
+        <Button
+          ref={reset}
+          size="xs"
+          variant="ghost"
+          onClick={() => setTags(parkTags)}
+        >
+          Reset
+        </Button>
+      ) : null}
+    </Specimen>
+  );
+}
 
 export function BadgeDemo() {
   return (
@@ -151,7 +208,12 @@ export function BadgeDemo() {
         title="Tone and emphasis"
         note="`variant` is emphasis only, so every tone takes every variant: tint, solid, outline and plain."
       >
-        <div className="text-muted-foreground grid grid-cols-[auto_repeat(4,auto)] items-center justify-start gap-x-3 gap-y-2 text-xs">
+        <div
+          role="region"
+          aria-label="Badge tone and emphasis comparison"
+          tabIndex={0}
+          className="text-muted-foreground grid max-w-full grid-cols-[auto_repeat(4,auto)] items-center justify-start gap-x-3 gap-y-2 overflow-x-auto text-xs"
+        >
           <span />
           {badgeEmphases.map((variant) => (
             <span key={variant}>{variant}</span>
@@ -244,17 +306,22 @@ export function BadgeDemo() {
         </Badge>
       </Specimen>
       <Specimen
-        title="Sizes and chips"
-        note="xs, sm, default and lg. `mono` sets code type for tags, file chips and graph nodes."
+        title="Sizes"
+        note="xs, sm, default and lg, in the default style."
       >
         <Badge size="xs">xs</Badge>
         <Badge size="sm">sm</Badge>
         <Badge>default</Badge>
         <Badge size="lg">lg</Badge>
-        <Badge variant="outline" size="lg" mono icon={<InfoCircleIcon />}>
+      </Specimen>
+      <Specimen
+        title="Chips"
+        note="`mono` sets code type for tags, file chips and graph nodes. `.md` is the plain mono chip; `ask.create` is the same chip with a leading icon."
+      >
+        <Badge mono>.md</Badge>
+        <Badge mono icon={<InfoCircleIcon />}>
           ask.create
         </Badge>
-        <Badge mono>.md</Badge>
       </Specimen>
       <Specimen
         title="Counts"
@@ -304,6 +371,7 @@ export function BadgeDemo() {
           <Badge tone="destructive">Failed</Badge>
         </div>
       </Specimen>
+      <RemovableBadges />
     </>
   );
 }

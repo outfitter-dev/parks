@@ -31,14 +31,15 @@ const markVariants = cva(
         solid: "bg-tone text-tone-contrast",
       },
       size: {
-        sm: "size-5 text-xs leading-none [&_svg:not([class*='size-'])]:size-3",
-        md: "size-6 text-xs [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "size-8 text-sm [&_svg:not([class*='size-'])]:size-4",
-        xl: "size-12 text-base [&_svg:not([class*='size-'])]:size-6",
+        sm: "size-5 text-xs leading-none [--mark-half:--spacing(2.5)] [&_svg:not([class*='size-'])]:size-3",
+        md: "size-6 text-xs [--mark-half:--spacing(3)] [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "size-8 text-sm [--mark-half:--spacing(4)] [&_svg:not([class*='size-'])]:size-4",
+        xl: "size-12 text-base [--mark-half:--spacing(6)] [&_svg:not([class*='size-'])]:size-6",
       },
       shape: {
-        rect: "rounded-md data-[size=lg]:rounded-lg data-[size=xl]:rounded-xl",
-        circle: "rounded-full",
+        // --corner-r is the authored radius, for corner seats (docs/ui.md, "Corners").
+        rect: "rounded-md [--corner-r:min(var(--mark-half),calc(var(--radius)-var(--radius-step)))] data-[size=lg]:rounded-lg data-[size=lg]:[--corner-r:min(var(--mark-half),var(--radius))] data-[size=xl]:rounded-xl data-[size=xl]:[--corner-r:min(var(--mark-half),calc(var(--radius)+var(--radius-step)*2))]",
+        circle: "rounded-full [--corner-r:var(--mark-half)]",
       },
     },
     defaultVariants: {

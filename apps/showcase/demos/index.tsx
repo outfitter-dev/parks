@@ -27,10 +27,17 @@ import {
 } from "./content";
 import { DataTableDemo } from "./data-table";
 import { DisclosureDemo, GroupsDemo } from "./disclosure";
+import { ChatExample } from "./examples/chat";
+import { CheckoutExample } from "./examples/checkout";
+import { DashboardExample } from "./examples/dashboard";
+import { FeedExample } from "./examples/feed";
+import { InboxExample } from "./examples/inbox";
+import { SettingsExample } from "./examples/settings";
 import { FormsDemo } from "./forms";
 import { IconsDemo } from "./icons";
 import { OverlaysDemo } from "./overlays";
 import { ColorDemo, ShapeDemo, TypeDemo } from "./primitives";
+import { SpacingDemo } from "./spacing";
 import { InstallDemo, RegistryDemo } from "./start";
 import { AssistantSurface } from "./surfaces/assistant";
 import { BlogSurface } from "./surfaces/blog";
@@ -43,6 +50,12 @@ import { TrailsSurface } from "./surfaces/trails";
 export const demos: Record<string, ComponentType> = {
   "start/install": InstallDemo,
   "start/registry": RegistryDemo,
+  "examples/chat": ChatExample,
+  "examples/feed": FeedExample,
+  "examples/dashboard": DashboardExample,
+  "examples/inbox": InboxExample,
+  "examples/settings": SettingsExample,
+  "examples/checkout": CheckoutExample,
   "compositions/needs-you": NeedsYouComposition,
   "compositions/agents": AgentsComposition,
   "compositions/admin": AdminComposition,
@@ -55,6 +68,7 @@ export const demos: Record<string, ComponentType> = {
   "surfaces/blog": BlogSurface,
   "components/button": ButtonDemo,
   "components/badge": BadgeDemo,
+  "components/spacing": SpacingDemo,
   "components/breadcrumb": BreadcrumbDemo,
   "components/card": CardDemo,
   "components/inputs": InputsDemo,
