@@ -22,7 +22,12 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@outfitter/parks/components/item";
-import { Tabs, TabsList, TabsTrigger } from "@outfitter/parks/components/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@outfitter/parks/components/tabs";
 import { Textarea } from "@outfitter/parks/components/textarea";
 import { BellIcon as BellBold } from "@solar-icons/react/bold/bell";
 import { BookmarkIcon as BookmarkBold } from "@solar-icons/react/bold/bookmark";
@@ -81,12 +86,14 @@ type Post = {
   likes: number;
   replies: number;
   reposts: number;
+  following?: boolean;
 };
 
 const posts: Post[] = [
   {
     name: "John Muir",
     handle: "@muir",
+    following: true,
     initials: "JM",
     time: "12m",
     body: "Climbed above Tenaya Lake before dawn. The granite holds the cold all night and gives it back as the light comes up. Nobody else on the dome for an hour.",
@@ -109,6 +116,7 @@ const posts: Post[] = [
   {
     name: "Alexander von Humboldt",
     handle: "@humboldt",
+    following: true,
     initials: "AH",
     time: "3h",
     body: "Measured the temperature at every hundred metres on the way up. Same pattern as last year, but the tree line has moved about forty metres higher. Notes in the thread.",
@@ -275,16 +283,29 @@ export function FeedExample() {
       <AppFrame navigation={navigation} place="home" title="Home">
         <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 @4xl:grid-cols-[1fr_--spacing(72)]">
           <div className="flex min-w-0 flex-col gap-4">
+            <NewPost />
             <Tabs defaultValue="for-you">
               <TabsList>
                 <TabsTrigger value="for-you">For you</TabsTrigger>
                 <TabsTrigger value="following">Following</TabsTrigger>
               </TabsList>
+              <TabsContent value="for-you">
+                <div className="flex flex-col gap-4">
+                  {posts.map((post) => (
+                    <PostCard key={post.handle} post={post} />
+                  ))}
+                </div>
+              </TabsContent>
+              <TabsContent value="following">
+                <div className="flex flex-col gap-4">
+                  {posts
+                    .filter((post) => post.following)
+                    .map((post) => (
+                      <PostCard key={post.handle} post={post} />
+                    ))}
+                </div>
+              </TabsContent>
             </Tabs>
-            <NewPost />
-            {posts.map((post) => (
-              <PostCard key={post.handle} post={post} />
-            ))}
           </div>
           <Sidebar />
         </div>

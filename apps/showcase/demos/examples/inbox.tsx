@@ -85,6 +85,8 @@ type Thread = {
   time: string;
   unread?: boolean;
   label?: string;
+  body: string[];
+  files?: { name: string; size: string; kind: "image" | "document" }[];
 };
 
 const threads: Thread[] = [
@@ -98,6 +100,16 @@ const threads: Thread[] = [
     time: "9:41",
     unread: true,
     label: "Trail report",
+    body: [
+      "Hi rangers,",
+      "Two hikers stopped me at Scout Lookout this morning to say there is loose rock just past the second chain anchor. I went up to look: a slab about the size of a backpack has shifted and the rock under the third bolt is cracked.",
+      "I put a cone at the start of the chains and asked people to wait. Photos and the GPS point are attached. Could someone from the trail crew check it before the afternoon permits go up?",
+      "Thanks, Matthew",
+    ],
+    files: [
+      { name: "anchor-2.jpg", size: "2.4 MB", kind: "image" },
+      { name: "location.gpx", size: "3 KB", kind: "document" },
+    ],
   },
   {
     id: "permit",
@@ -108,6 +120,11 @@ const threads: Thread[] = [
       "We booked for four but two friends can now join. Is it possible to…",
     time: "8:12",
     unread: true,
+    body: [
+      "Hello,",
+      "We booked a West Rim permit for four people on the 18th, but two friends can now join us. Is it possible to change the group size to six, or do they need a separate permit?",
+      "Thank you, Isabella",
+    ],
   },
   {
     id: "lost",
@@ -117,6 +134,11 @@ const threads: Thread[] = [
     preview: "Left it at the Emerald Pools trailhead around noon yesterday…",
     time: "Yesterday",
     unread: true,
+    body: [
+      "Hi,",
+      "I left a blue 28 litre daypack at the Emerald Pools trailhead around noon yesterday. It has a red water bottle in the side pocket. Has anyone handed it in?",
+      "Mary",
+    ],
   },
   {
     id: "volunteer",
@@ -126,6 +148,11 @@ const threads: Thread[] = [
     preview:
       "Thanks for signing up. Here is the schedule for the first weekend…",
     time: "Mon",
+    body: [
+      "Thanks for signing up for the November trail crew.",
+      "The first weekend starts at 8 at the Grotto. We will clear drainage on the Kayenta Trail. Bring gloves, water and a lunch; tools are provided.",
+      "Enos",
+    ],
   },
   {
     id: "photos",
@@ -135,6 +162,11 @@ const threads: Thread[] = [
     preview:
       "Attached are the plots from the east meadow, plus two I could not…",
     time: "Sun",
+    body: [
+      "Attached are the plots from the east meadow, plus two I could not identify. I think one is a late globemallow.",
+      "Ynes",
+    ],
+    files: [{ name: "meadow-plots.jpg", size: "5.1 MB", kind: "image" }],
   },
 ];
 
@@ -184,7 +216,15 @@ function ThreadList({
   );
 }
 
-function Reader({ thread }: { thread: Thread }) {
+function Reader({
+  thread,
+  draft,
+  onDraft,
+}: {
+  thread: Thread;
+  draft: string;
+  onDraft: (value: string) => void;
+}) {
   return (
     <article className="flex min-w-0 flex-col gap-5">
       <SectionHeader size="lg">
@@ -211,47 +251,34 @@ function Reader({ thread }: { thread: Thread }) {
         <SectionHeaderDescription>
           To the Zion ranger desk
         </SectionHeaderDescription>
-        <SectionHeaderMeta>Today, {thread.time}</SectionHeaderMeta>
+        <SectionHeaderMeta>{thread.time}</SectionHeaderMeta>
       </SectionHeader>
       <Prose>
-        <p>Hi rangers,</p>
-        <p>
-          Two hikers stopped me at Scout Lookout this morning to say there is
-          loose rock just past the second chain anchor. I went up to look: a
-          slab about the size of a backpack has shifted and the rock under the
-          third bolt is cracked.
-        </p>
-        <p>
-          I put a cone at the start of the chains and asked people to wait.
-          Photos and the GPS point are attached. Could someone from the trail
-          crew check it before the afternoon permits go up?
-        </p>
-        <p>Thanks, Matthew</p>
+        {thread.body.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
       </Prose>
-      <AttachmentGroup>
-        <Attachment state="done" size="sm">
-          <AttachmentMedia>
-            <GalleryIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>anchor-2.jpg</AttachmentTitle>
-            <AttachmentDescription>2.4 MB</AttachmentDescription>
-          </AttachmentContent>
-        </Attachment>
-        <Attachment state="done" size="sm">
-          <AttachmentMedia>
-            <DocumentTextIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>location.gpx</AttachmentTitle>
-            <AttachmentDescription>3 KB</AttachmentDescription>
-          </AttachmentContent>
-        </Attachment>
-      </AttachmentGroup>
+      {thread.files ? (
+        <AttachmentGroup>
+          {thread.files.map((file) => (
+            <Attachment key={file.name} state="done" size="sm">
+              <AttachmentMedia>
+                {file.kind === "image" ? <GalleryIcon /> : <DocumentTextIcon />}
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentTitle>{file.name}</AttachmentTitle>
+                <AttachmentDescription>{file.size}</AttachmentDescription>
+              </AttachmentContent>
+            </Attachment>
+          ))}
+        </AttachmentGroup>
+      ) : null}
       <Separator />
       <InputGroup>
         <InputGroupTextarea
           rows={3}
+          value={draft}
+          onChange={(event) => onDraft(event.target.value)}
           aria-label="Reply"
           placeholder={`Reply to ${thread.from}`}
         />
@@ -272,6 +299,7 @@ function Reader({ thread }: { thread: Thread }) {
 /** A support inbox: a thread list with unread rows beside the open message and a reply box. */
 export function InboxExample() {
   const [selected, setSelected] = useState("rockfall");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const thread = threads.find((item) => item.id === selected) ?? threads[0];
   if (!thread) {
     return null;
@@ -281,7 +309,13 @@ export function InboxExample() {
       <AppFrame navigation={navigation} place="inbox" title="Inbox">
         <div className="grid gap-6 px-4 py-6 @4xl:grid-cols-[--spacing(88)_1fr]">
           <ThreadList selected={selected} onSelect={setSelected} />
-          <Reader thread={thread} />
+          <Reader
+            thread={thread}
+            draft={drafts[thread.id] ?? ""}
+            onDraft={(value) =>
+              setDrafts((previous) => ({ ...previous, [thread.id]: value }))
+            }
+          />
         </div>
       </AppFrame>
     </Viewport>

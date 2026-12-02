@@ -271,7 +271,8 @@ function Summary({ shipping }: { shipping: number }) {
     (sum, product) => sum + product.price * (quantities[product.id] ?? 0),
     0
   );
-  const tax = Math.round(subtotal * 0.0775 * 100) / 100;
+  // 7.75% tax on whole-dollar prices is 31/4 cents per dollar; work in cents to round exactly.
+  const tax = Math.round((subtotal * 31) / 4) / 100;
   const total = subtotal + shipping + tax;
   const lines = [
     { label: "Subtotal", value: money.format(subtotal) },

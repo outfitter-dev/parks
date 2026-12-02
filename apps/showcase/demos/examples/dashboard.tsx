@@ -89,19 +89,39 @@ function isRange(value: unknown): value is Range {
   return typeof value === "string" && value in ranges;
 }
 
-const stats = [
-  { label: "Bookings", value: "1,284", note: "+8.2% on the last period" },
-  { label: "Revenue", value: "$48,920", note: "+3.1% on the last period" },
-  { label: "Occupancy", value: "76%", note: "Peak on Saturdays" },
-  { label: "Cancellations", value: "41", note: "3.2% of bookings" },
-];
+const stats: Record<Range, { label: string; value: string; note: string }[]> = {
+  "7d": [
+    { label: "Bookings", value: "312", note: "+4.6% on the last period" },
+    { label: "Revenue", value: "$11,840", note: "+1.9% on the last period" },
+    { label: "Occupancy", value: "81%", note: "Peak on Saturday" },
+    { label: "Cancellations", value: "9", note: "2.9% of bookings" },
+  ],
+  "30d": [
+    { label: "Bookings", value: "1,284", note: "+8.2% on the last period" },
+    { label: "Revenue", value: "$48,920", note: "+3.1% on the last period" },
+    { label: "Occupancy", value: "76%", note: "Peak on Saturdays" },
+    { label: "Cancellations", value: "41", note: "3.2% of bookings" },
+  ],
+  "90d": [
+    { label: "Bookings", value: "3,706", note: "+12.4% on the last period" },
+    { label: "Revenue", value: "$139,410", note: "+6.8% on the last period" },
+    { label: "Occupancy", value: "69%", note: "Peak in July" },
+    { label: "Cancellations", value: "133", note: "3.6% of bookings" },
+  ],
+};
+
+const occupancy: Record<Range, number[]> = {
+  "7d": [98, 93, 77, 70, 58],
+  "30d": [94, 88, 71, 63, 52],
+  "90d": [89, 84, 66, 61, 47],
+};
 
 const campgrounds = [
-  { name: "Watchman", park: "Zion", occupancy: 94 },
-  { name: "Upper Pines", park: "Yosemite", occupancy: 88 },
-  { name: "Moraine Park", park: "Rocky Mountain", occupancy: 71 },
-  { name: "Blackwoods", park: "Acadia", occupancy: 63 },
-  { name: "Mather", park: "Grand Canyon", occupancy: 52 },
+  { name: "Watchman", park: "Zion" },
+  { name: "Upper Pines", park: "Yosemite" },
+  { name: "Moraine Park", park: "Rocky Mountain" },
+  { name: "Blackwoods", park: "Acadia" },
+  { name: "Mather", park: "Grand Canyon" },
 ];
 
 type Status = "Confirmed" | "Pending" | "Cancelled";
@@ -198,7 +218,7 @@ export function DashboardExample() {
           </SectionHeader>
 
           <dl className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
-            {stats.map((stat) => (
+            {stats[range].map((stat) => (
               <Stat key={stat.label} {...stat} />
             ))}
           </dl>
@@ -211,18 +231,21 @@ export function DashboardExample() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-col gap-4">
-                  {campgrounds.map((campground) => (
-                    <Progress
-                      key={campground.name}
-                      value={campground.occupancy}
-                      tone={campground.occupancy > 90 ? "warning" : "brand"}
-                    >
-                      <ProgressLabel>
-                        {campground.name} · {campground.park}
-                      </ProgressLabel>
-                      <ProgressValue />
-                    </Progress>
-                  ))}
+                  {campgrounds.map((campground, index) => {
+                    const value = occupancy[range][index] ?? 0;
+                    return (
+                      <Progress
+                        key={campground.name}
+                        value={value}
+                        tone={value > 90 ? "warning" : "brand"}
+                      >
+                        <ProgressLabel>
+                          {campground.name} · {campground.park}
+                        </ProgressLabel>
+                        <ProgressValue />
+                      </Progress>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
