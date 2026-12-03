@@ -23,7 +23,16 @@ bun run ui:add <component> [<component>...]
 
 The CLI has no Solar support. Because `components.json` sets `iconLibrary` to `solar`, it leaves each icon as an `<IconPlaceholder lucide="…" …/>`. The script replaces each placeholder with the Solar icon that `packages/parks/icons.json` maps that Lucide name to, adds the per-icon import, and removes the placeholder import. If a name has no mapping it stops and lists it: add the name to `icons.json` and run `bun run ui:add --fix-only`.
 
-The script also fixes a CLI 4.23.0 bug that writes the `#lib/utils` import as `from "cn"` and adds the unrelated npm package `cn`. Review the result before committing: Base UI `className` callbacks still need `cnState`, which `test/ui-boundary.test.ts` checks.
+The script also repairs generated `from "cn"` imports to use `#lib/utils` and drops the unrelated npm package `cn`. Review the result before committing: Base UI `className` callbacks still need `cnState`, which `test/ui-boundary.test.ts` checks.
+
+For a UI SDK migration, generate the upstream recipe in an isolated worktree. For example:
+
+```sh
+bun run ui:add https://ui.shadcn.com/r/styles/ui-sdk-nova/select.json --yes --overwrite
+bun install
+```
+
+Use the recipe for its interaction parts, not its styling defaults. Keep Parks’ visual recipes and Solar icons. Keep `@ui-sdk/core` and `@ui-sdk/react` on the same tested version in Parks: the Nova recipe imports the SDK but may not declare it. The public Parks stylesheet declares the SDK layer before Tailwind; apps do not import an extra stylesheet or register an agent bridge to use ordinary controls.
 
 Re-adding a component that already exists overwrites the file. Badge, Button, Alert and DropdownMenuItem carry the Parks tone model (below), so diff a re-added copy against git and keep the `tone` handling.
 

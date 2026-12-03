@@ -156,7 +156,10 @@ if (bad.status !== 1 || !bad.stdout.includes("dark-variant")) {
 }
 
 const css = readFileSync(path.join(app, "out.css"), "utf8");
+const sdkLayer = css.indexOf("@layer ui-sdk");
+const tailwindLayers = css.indexOf("@layer theme, base, components, utilities");
 const checks: [string, boolean][] = [
+  ["UI SDK layer before Tailwind", sdkLayer !== -1 && tailwindLayers > sdkLayer],
   ["default theme radius", css.includes("--radius: 13px")],
   ["seed override", css.includes("--neutral-hue: 250")],
   ["both colour modes", css.includes("light-dark(")],
