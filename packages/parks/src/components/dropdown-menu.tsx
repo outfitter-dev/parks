@@ -107,7 +107,7 @@ function DropdownMenuItem({
         if (
           !event.defaultPrevented &&
           event.key === "Enter" &&
-          (event.ctrlKey || event.metaKey) &&
+          (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) &&
           event.currentTarget.matches('a[href]:not([aria-disabled="true"])')
         ) {
           // The SDK's parent key handler turns Enter into an unmodified click.

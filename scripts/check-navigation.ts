@@ -297,21 +297,37 @@ async function breadcrumbOverflow(page: Page, url: string) {
   const destination = new URL("/surfaces/skillset", url).href;
   const assertNewTab = async (activate: () => Promise<void>) => {
     const originalUrl = page.url();
-    const opened = page.context().waitForEvent("page");
-    await activate();
-    const tab = await opened;
+    const [tab] = await Promise.all([
+      page.context().waitForEvent("page"),
+      activate(),
+    ]);
     await tab.waitForURL(destination);
     assert.equal(page.url(), originalUrl);
     await tab.close();
   };
-  await assertNewTab(() => visibleAncestor.press(`${withModifier}+Enter`));
+  const assertModifiedEnter = async (
+    activate: (key: string) => Promise<void>
+  ) => {
+    await assertNewTab(() => activate(`${withModifier}+Enter`));
+    await assertNewTab(() => activate("Shift+Enter"));
+    const originalUrl = page.url();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      activate("Alt+Enter"),
+    ]);
+    assert.equal(download.url(), destination);
+    assert.equal(page.url(), originalUrl);
+    await download.cancel();
+  };
+  await assertModifiedEnter((key) => visibleAncestor.press(key));
   await resize(130);
-  await overflow.press("Enter");
-  await skillset.and(page.locator(":focus")).waitFor();
-  await assertNewTab(() => skillset.press(`${withModifier}+Enter`));
-  await page.keyboard.press("Escape");
+  await assertModifiedEnter(async (key) => {
+    await menu.waitFor({ state: "hidden" });
+    await overflow.press("Enter");
+    await skillset.and(page.locator(":focus")).waitFor();
+    await skillset.press(key);
+  });
   await menu.waitFor({ state: "hidden" });
-  await overflow.and(page.locator(":focus")).waitFor();
 
   await resize(130);
   await overflow.press("Enter");
@@ -325,13 +341,13 @@ async function breadcrumbOverflow(page: Page, url: string) {
   await resize(130);
   await overflow.click();
   await assertNewTab(() => skillset.click({ modifiers: [withModifier] }));
-  if (!(await menu.isVisible())) {
-    await overflow.click();
-  }
+  await menu.waitFor({ state: "hidden" });
+  await overflow.click();
+  await menu.waitFor();
   await source.click();
   await page.waitForURL("**/surfaces/skillset");
   console.log(
-    "Breadcrumb overflow: fit, focus restoration on unfold, no focus steal, Escape, native and overflow keyboard new-tab parity, Enter, pointer and Back passed."
+    "Breadcrumb overflow: fit, focus restoration on unfold, no focus steal, Escape, native and overflow new-tab and download parity, Enter, pointer and Back passed."
   );
 }
 
