@@ -242,7 +242,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
             <Button
               variant="ghost"
               size="sm"
-              className="data-popup-open:bg-ghost-hover -ml-2"
+              className="data-open:bg-ghost-hover -ml-2"
             />
           }
         >
@@ -255,10 +255,10 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
         <DropdownMenuContent align="start" className="w-36">
           {column.getCanSort() ? (
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
+              <DropdownMenuItem onSelect={() => column.toggleSorting(false)}>
                 <AltArrowUpIcon /> Ascending
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
+              <DropdownMenuItem onSelect={() => column.toggleSorting(true)}>
                 <AltArrowDownIcon /> Descending
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -267,7 +267,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
             <DropdownMenuSeparator />
           ) : null}
           {column.getCanHide() ? (
-            <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+            <DropdownMenuItem onSelect={() => column.toggleVisibility(false)}>
               <EyeClosedIcon /> Hide
             </DropdownMenuItem>
           ) : null}

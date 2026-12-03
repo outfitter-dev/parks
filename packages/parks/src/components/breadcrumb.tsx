@@ -326,7 +326,7 @@ function BreadcrumbPath({
                         render={
                           ancestor.href ? <a href={ancestor.href} /> : undefined
                         }
-                        onClick={ancestor.onSelect}
+                        onSelect={ancestor.onSelect}
                       >
                         <EntryLabel entry={ancestor} unclamped />
                       </DropdownMenuItem>
