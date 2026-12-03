@@ -34,13 +34,6 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@outfitter/parks/components/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@outfitter/parks/components/select";
 import { Switch } from "@outfitter/parks/components/switch";
 import { Textarea } from "@outfitter/parks/components/textarea";
 import { BellIcon as BellBold } from "@solar-icons/react/bold/bell";
@@ -58,6 +51,7 @@ import { useState } from "react";
 import { AppFrame } from "../app-frame";
 import type { AppNavigation } from "../app-sidebar";
 import { Viewport } from "../kit";
+import { TimeZoneSettings } from "./settings-time-zone";
 
 const navigation = {
   name: "Settings",
@@ -87,13 +81,6 @@ const navigation = {
   ],
   account: "Rachel Carson",
 } satisfies AppNavigation;
-
-const timezones = [
-  { value: "america/new_york", label: "Eastern (New York)" },
-  { value: "america/denver", label: "Mountain (Denver)" },
-  { value: "america/los_angeles", label: "Pacific (Los Angeles)" },
-  { value: "america/anchorage", label: "Alaska (Anchorage)" },
-];
 
 const notifications = [
   {
@@ -157,21 +144,7 @@ function Profile() {
               defaultValue="Marine biologist. Tide pools before trailheads."
             />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="settings-timezone">Time zone</FieldLabel>
-            <Select items={timezones} defaultValue="america/new_york">
-              <SelectTrigger id="settings-timezone">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {timezones.map((zone) => (
-                  <SelectItem key={zone.value} value={zone.value}>
-                    {zone.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+          <TimeZoneSettings />
         </FieldGroup>
       </CardContent>
       <CardFooter>
