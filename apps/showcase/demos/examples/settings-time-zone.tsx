@@ -79,6 +79,7 @@ function TimeZoneSettings() {
   const [draft, setDraft] = useState(defaultZone);
   const [change, setChange] = useState<ChangeDetails>();
   const [savedChange, setSavedChange] = useState<ChangeDetails>();
+  const [helpOpen, setHelpOpen] = useState(false);
   const [agentEnabled, setAgentEnabled] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [popupContainer, setPopupContainer] = useState<HTMLElement>();
@@ -141,7 +142,11 @@ function TimeZoneSettings() {
           Edit time zone
         </DialogTrigger>
       </div>
-      <DialogContent initialFocus='[data-slot="select-trigger"]'>
+      {/* The SDK isolates other layers after paint; hide the parent in the same commit that opens Help. */}
+      <DialogContent
+        initialFocus='[data-slot="select-trigger"]'
+        inert={helpOpen}
+      >
         <DialogHeader>
           <DialogTitle>Time zone settings</DialogTitle>
           <DialogDescription>
@@ -173,7 +178,7 @@ function TimeZoneSettings() {
               </SelectContent>
             </Select>
           </Field>
-          <Dialog>
+          <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
             <DialogTrigger
               render={<Button className="justify-self-start" variant="ghost" />}
             >
