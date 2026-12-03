@@ -12,6 +12,12 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "../packages/parks/src/components/avatar";
+import {
+  DataTable,
+  DataTablePagination,
+  dataTableColumns,
+  useDataTable,
+} from "../packages/parks/src/components/data-table";
 import { HaloSignal } from "../packages/parks/src/components/halo-signal";
 import { Progress } from "../packages/parks/src/components/progress";
 import { Skeleton } from "../packages/parks/src/components/skeleton";
@@ -224,5 +230,72 @@ describe("Toast", () => {
     ]);
     queue.dismiss();
     expect(queue.toasts()).toHaveLength(0);
+  });
+});
+
+describe("Data Table", () => {
+  it("exposes only the primary sort and maps the current page from TanStack", () => {
+    const helper = dataTableColumns<{ trail: string; miles: number }>();
+    const columns = helper.columns([
+      helper.accessor("trail", { header: "Trail" }),
+      helper.accessor("miles", { header: "Miles" }),
+    ]);
+    function TrailTable() {
+      const table = useDataTable({
+        columns,
+        data: [
+          { trail: "Acadia", miles: 4 },
+          { trail: "Denali", miles: 2 },
+          { trail: "Zion", miles: 8 },
+        ],
+        initialState: {
+          sorting: [
+            { id: "miles", desc: true },
+            { id: "trail", desc: false },
+          ],
+          pagination: { pageIndex: 2, pageSize: 1 },
+        },
+      });
+
+      return createElement(
+        "div",
+        null,
+        createElement(DataTable<{ trail: string; miles: number }>, { table }),
+        createElement(DataTablePagination<{ trail: string; miles: number }>, {
+          table,
+        })
+      );
+    }
+    const html = renderToStaticMarkup(createElement(TrailTable));
+    expect(html.match(/aria-sort="/gu)).toHaveLength(1);
+    expect(html).toMatch(/<th[^>]+aria-sort="descending"[^>]*>Miles<\/th>/u);
+    expect(html).toMatch(/<td[^>]*>Denali<\/td>/u);
+    expect(html).toContain("Page 3 of 3");
+    expect(html).toMatch(
+      /<button(?=[^>]*aria-label="Page 3")(?=[^>]*aria-current="page")/u
+    );
+    expect(html).toMatch(
+      /<button(?=[^>]*aria-label="Go to next page")(?=[^>]*aria-disabled="true")/u
+    );
+  });
+
+  it("keeps paging forward available without inventing a total", () => {
+    type Trail = { name: string };
+    function UnknownTotal() {
+      const table = useDataTable<Trail>({
+        columns: [],
+        data: [],
+        manualPagination: true,
+        pageCount: -1,
+        initialState: { pagination: { pageIndex: 2, pageSize: 10 } },
+      });
+      return createElement(DataTablePagination<Trail>, { table });
+    }
+    const html = renderToStaticMarkup(createElement(UnknownTotal));
+    expect(html).toContain("Page 3</span>");
+    expect(html).not.toContain('aria-label="Page 3"');
+    expect(html).toMatch(
+      /<button(?=[^>]*aria-label="Go to next page")(?![^>]*aria-disabled="true")/u
+    );
   });
 });
