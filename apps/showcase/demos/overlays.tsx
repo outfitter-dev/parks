@@ -193,9 +193,7 @@ export function OverlaysDemo() {
                 Delivery actions
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem
-                  onSelect={() => toast.add({ title: "Retry queued" })}
-                >
+                <DropdownMenuItem onSelect={() => toast("Retry queued")}>
                   Retry delivery
                 </DropdownMenuItem>
               </DropdownMenuContent>
