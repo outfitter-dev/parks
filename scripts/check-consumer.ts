@@ -101,15 +101,12 @@ for (const [name, rule] of [
   }
 }
 
-// The registry's blocks build on the packed package as an app would copy
-// them: each file lands at its target, and each block's other dependencies
-// are installed at the versions the showcase uses.
+// Install the built registry payloads against the tarball, not the published package.
 const registry: {
-  items: {
-    dependencies?: string[];
-    files: { path: string; target: string }[];
-  }[];
+  items: { name: string }[];
 } = JSON.parse(readFileSync(path.join(repo, "registry.json"), "utf8"));
+const builtRegistry = path.join(work, "registry");
+run("bunx", ["shadcn", "build", "registry.json", "-o", builtRegistry], repo);
 const showcase = JSON.parse(
   readFileSync(path.join(repo, "apps/showcase/package.json"), "utf8")
 );
@@ -117,10 +114,16 @@ const parksDeps = JSON.parse(
   readFileSync(path.join(pkg, "package.json"), "utf8")
 ).dependencies;
 const blockDeps = new Set<string>();
-for (const item of registry.items) {
+for (const { name } of registry.items) {
+  const item: {
+    dependencies?: string[];
+    files: { content: string; target: string }[];
+  } = JSON.parse(
+    readFileSync(path.join(builtRegistry, `${name}.json`), "utf8")
+  );
   for (const file of item.files) {
     mkdirSync(path.dirname(path.join(app, file.target)), { recursive: true });
-    cpSync(path.join(repo, file.path), path.join(app, file.target));
+    writeFileSync(path.join(app, file.target), file.content);
   }
   for (const dependency of item.dependencies ?? []) {
     // The package under test is the packed tarball, whatever release a block names.

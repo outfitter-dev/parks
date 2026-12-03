@@ -5,8 +5,8 @@ import { QuestionnaireForm } from "@outfitter/parks/components/questionnaire";
 
 import { asks } from "#lib/fixtures";
 
-import { QuestionnaireQueue } from "../registry/ask-queue/ask-queue";
-import type { QuestionnaireQuestion } from "../registry/ask-queue/ask-queue";
+import { QuestionnaireQueue } from "../registry/questionnaire-queue/questionnaire-queue";
+import type { QuestionnaireQuestion } from "../registry/questionnaire-queue/questionnaire-queue";
 import { AppFrame, SidebarToggle } from "./app-frame";
 import { Specimen, Viewport } from "./kit";
 import { sequoiaNavigation } from "./sequoia-navigation";

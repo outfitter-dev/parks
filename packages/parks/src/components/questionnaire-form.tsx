@@ -40,6 +40,8 @@ type QuestionnaireFormProps = {
   layout?: "stacked" | "tray";
   /** Labels picked when the ask first renders, such as an earlier answer. */
   defaultValue?: readonly string[];
+  /** The current selection, when the caller owns the answers. */
+  value?: readonly string[];
   /** Called with the picked labels whenever the selection changes. */
   onPick?: (picked: string[]) => void;
   /** Replaces the default hint under the box. */
@@ -69,11 +71,13 @@ export function QuestionnaireForm({
   shortcuts,
   layout = "stacked",
   defaultValue = [],
+  value,
   onPick,
   hint,
   className,
 }: QuestionnaireFormProps) {
-  const [picked, setPicked] = useState<string[]>([...defaultValue]);
+  const [selection, setSelection] = useState(defaultValue);
+  const picked = value ?? selection;
   const toggle = (label: string) => {
     let next = [label];
     if (multiple) {
@@ -81,7 +85,9 @@ export function QuestionnaireForm({
         ? picked.filter((item) => item !== label)
         : [...picked, label];
     }
-    setPicked(next);
+    if (value === undefined) {
+      setSelection(next);
+    }
     onPick?.(next);
   };
 
