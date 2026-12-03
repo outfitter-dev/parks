@@ -165,7 +165,10 @@ jobs:
           node-version: "24.22.3"
           package-manager-cache: false
       - run: ./scripts/bootstrap.sh
+      - run: bun run build
+      - name: Verify built registry installs from public npm
+        run: bun run check:registry-npm
       # cf is the pinned dev dependency (package.json), not a global install.
-      - run: bun run deploy
+      - run: bunx --no-install cf deploy apps/showcase/out
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
