@@ -1,5 +1,13 @@
 # @outfitter/parks
 
+## 0.7.2
+
+### Patch Changes
+
+- d84fa61: Add start and between alignment options to CardFooter.
+- f87256f: Allow outline buttons inside a ButtonGroup in the lone-outline-button source rule.
+- 5831fb0: Align the Select popup edge with its trigger while keeping the selected label in place.
+
 ## 0.7.1
 
 ### Patch Changes
