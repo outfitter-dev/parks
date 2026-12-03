@@ -8,6 +8,12 @@ import {
 } from "@outfitter/parks/components/card";
 import { Checkbox } from "@outfitter/parks/components/checkbox";
 import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@outfitter/parks/components/dialog";
+import {
   Field,
   FieldControl,
   FieldDescription,
@@ -19,6 +25,13 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@outfitter/parks/components/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@outfitter/parks/components/select";
 import { defaultTheme } from "@outfitter/parks/lib/theme";
 import { cn } from "@outfitter/parks/lib/utils";
 // Runs inside a throwaway app that installed the packed @outfitter/parks.
@@ -66,6 +79,23 @@ const html = renderToStaticMarkup(
           )
         ),
         h(RadioGroupItem, { value: "summit", disabled: true })
+      ),
+      h(
+        Select,
+        {
+          name: "difficulty",
+          items: [{ value: { id: "easy" }, label: "Easy" }],
+          defaultValue: { id: "easy" },
+          itemToValue: (value) => value.id,
+        },
+        h(SelectTrigger, { "aria-label": "Difficulty" }, h(SelectValue)),
+        h(SelectContent, null, h(SelectItem, { value: { id: "easy" } }, "Easy"))
+      ),
+      h(
+        Dialog,
+        null,
+        h(DialogTrigger, null, "Trail settings"),
+        h(DialogContent, null, h(DialogTitle, null, "Edit trail settings"))
       )
     )
   )
@@ -79,6 +109,18 @@ const expectations = [
   ["field associations", html.includes("aria-describedby=")],
   ["field error", html.includes("Trail name is required")],
   ["mixed checkbox", html.includes('aria-checked="mixed"')],
+  [
+    "Select renders a labeled combobox and serializes the object id",
+    html.includes('role="combobox"') &&
+      html.includes('aria-label="Difficulty"') &&
+      /<textarea [^>]*name="difficulty"[^>]*>easy<\/textarea>/u.test(html),
+  ],
+  [
+    "Dialog renders a closed trigger without its popup",
+    html.includes('aria-haspopup="dialog"') &&
+      html.includes("Trail settings") &&
+      !html.includes("Edit trail settings"),
+  ],
   [
     "radio card label targets the visible radio and title",
     html.includes('for="meadow"') &&

@@ -400,7 +400,11 @@ function DataTablePagination<TData extends RowData>({
         <Select
           items={sizes}
           value={String(pageSize)}
-          onValueChange={(value) => table.setPageSize(Number(value))}
+          onValueChange={(value) => {
+            if (value !== null) {
+              table.setPageSize(Number(value));
+            }
+          }}
         >
           <SelectTrigger size="sm" className="w-16" aria-label="Rows per page">
             <SelectValue />
