@@ -37,7 +37,7 @@ import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon } from "@solar-icons/react/linear/refresh";
 import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Specimen } from "./kit";
 import { QuestionnaireWalkthrough } from "./questionnaire-walkthrough";
@@ -46,8 +46,22 @@ export function AttachmentDemo() {
   const file = "routing-v12.md";
   const failedFile = "trace.har";
   const [removed, setRemoved] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+  const [retryState, setRetryState] = useState<"error" | "uploading" | "done">(
+    "error"
+  );
   const [feedback, setFeedback] = useState("");
+  const retrying = retryState === "uploading";
+
+  useEffect(() => {
+    if (!retrying) {
+      return;
+    }
+    const upload = setTimeout(() => {
+      setRetryState("done");
+      setFeedback(`Uploaded ${failedFile}`);
+    }, 800);
+    return () => clearTimeout(upload);
+  }, [failedFile, retrying]);
 
   return (
     <>
@@ -90,31 +104,40 @@ export function AttachmentDemo() {
             <AttachmentDescription>Uploading · 62%</AttachmentDescription>
           </AttachmentContent>
         </Attachment>
-        <Attachment
-          state={retrying ? "uploading" : "error"}
-          aria-busy={retrying}
-        >
+        <Attachment state={retryState} aria-busy={retrying}>
           <AttachmentMedia>
-            {retrying ? <Spinner /> : <DangerTriangleIcon />}
+            {retrying ? (
+              <Spinner />
+            ) : retryState === "done" ? (
+              <DocumentTextIcon />
+            ) : (
+              <DangerTriangleIcon />
+            )}
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>{failedFile}</AttachmentTitle>
             <AttachmentDescription>
-              {retrying ? "Retrying upload" : "Upload interrupted"}
+              {retrying
+                ? "Retrying upload"
+                : retryState === "done"
+                  ? "Upload complete"
+                  : "Upload interrupted"}
             </AttachmentDescription>
           </AttachmentContent>
-          <AttachmentActions>
-            <AttachmentAction
-              aria-label={`Retry ${failedFile}`}
-              disabled={retrying}
-              onClick={() => {
-                setRetrying(true);
-                setFeedback(`Retrying ${failedFile}`);
-              }}
-            >
-              <RefreshIcon />
-            </AttachmentAction>
-          </AttachmentActions>
+          {retryState !== "done" && (
+            <AttachmentActions>
+              <AttachmentAction
+                aria-label={`Retry ${failedFile}`}
+                disabled={retrying}
+                onClick={() => {
+                  setRetryState("uploading");
+                  setFeedback(`Retrying ${failedFile}`);
+                }}
+              >
+                <RefreshIcon />
+              </AttachmentAction>
+            </AttachmentActions>
+          )}
         </Attachment>
         <Attachment state="idle">
           <AttachmentMedia>

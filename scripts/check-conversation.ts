@@ -137,6 +137,22 @@ async function checkTrace(page: Page, baseUrl: URL) {
   );
 }
 
+async function checkAttachmentRetry(page: Page, baseUrl: URL) {
+  await page.goto(new URL("/components/attachment", baseUrl).href);
+  const retry = page.getByRole("button", { name: "Retry trace.har" });
+  const status = page.getByRole("status");
+  await retry.press("Enter");
+  await status.filter({ hasText: "Retrying trace.har" }).waitFor();
+  assert.ok(await retry.isDisabled());
+  await status.filter({ hasText: "Uploaded trace.har" }).waitFor();
+  await page.getByText("Upload complete", { exact: true }).waitFor();
+  assert.equal(await retry.count(), 0);
+  assert.equal(
+    await page.locator("[data-slot=attachment][aria-busy=true]").count(),
+    0
+  );
+}
+
 const baseUrl = new URL(process.argv[2] ?? "http://localhost:3100");
 const browser = await chromium.launch();
 try {
@@ -147,6 +163,7 @@ try {
   await checkMessage(page, baseUrl);
   await checkCodeRef(page, baseUrl);
   await checkTrace(page, baseUrl);
+  await checkAttachmentRetry(page, baseUrl);
 } finally {
   await browser.close();
 }
