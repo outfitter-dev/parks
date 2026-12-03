@@ -79,8 +79,6 @@ function DropdownMenuLabel({
 
 function DropdownMenuItem({
   className,
-  closeOnClick,
-  closeOnSelect = closeOnClick,
   indent,
   inset,
   variant = "default",
@@ -95,8 +93,6 @@ function DropdownMenuItem({
   variant?: "default" | "destructive";
   /** The item's colour role (see #lib/tone). Defaults to neutral. */
   tone?: Tone;
-  /** Compatibility alias for `closeOnSelect`. */
-  closeOnClick?: boolean;
 }) {
   const tone: Tone = isTone(toneProp)
     ? toneProp
@@ -109,7 +105,6 @@ function DropdownMenuItem({
       data-indent={indent ?? inset}
       data-variant={tone === "destructive" ? "destructive" : variant}
       data-tone={tone}
-      closeOnSelect={closeOnSelect}
       className={cnState(
         menuRow,
         "group/dropdown-menu-item data-[tone=neutral]:focus:**:text-accent-foreground not-data-[tone=neutral]:text-tone-strong not-data-[tone=neutral]:focus:bg-tone-fill not-data-[tone=neutral]:focus:text-tone-strong not-data-[tone=neutral]:*:[svg]:text-tone-strong",
@@ -185,8 +180,6 @@ function DropdownMenuSubContent({
 
 function DropdownMenuCheckboxItem({
   className,
-  closeOnClick,
-  closeOnSelect = closeOnClick,
   children,
   checked,
   value,
@@ -203,8 +196,6 @@ function DropdownMenuCheckboxItem({
   indent?: boolean;
   /** shadcn's name for `indent`. */
   inset?: boolean;
-  /** Compatibility alias for `closeOnSelect`. */
-  closeOnClick?: boolean;
 }) {
   const id = React.useId();
   return (
@@ -218,7 +209,6 @@ function DropdownMenuCheckboxItem({
         className
       )}
       checked={checked}
-      closeOnSelect={closeOnSelect}
       value={value ?? id}
       {...props}
     >
@@ -248,8 +238,6 @@ function DropdownMenuRadioGroup<T extends string>(
 
 function DropdownMenuRadioItem({
   className,
-  closeOnClick,
-  closeOnSelect = closeOnClick,
   children,
   indent,
   inset,
@@ -263,14 +251,11 @@ function DropdownMenuRadioItem({
   indent?: boolean;
   /** shadcn's name for `indent`. */
   inset?: boolean;
-  /** Compatibility alias for `closeOnSelect`. */
-  closeOnClick?: boolean;
 }) {
   return (
     <MenuPrimitive.MenuRadioItem
       data-slot="dropdown-menu-radio-item"
       data-indent={indent ?? inset}
-      closeOnSelect={closeOnSelect}
       className={cnState(
         menuRow,
         menuRowFocusChildren,

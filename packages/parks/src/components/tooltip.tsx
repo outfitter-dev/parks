@@ -1,33 +1,15 @@
 "use client";
 
 import * as TooltipPrimitive from "@ui-sdk/react/tooltip";
-import { createContext, useContext } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cnState } from "#lib/utils";
 
-type TooltipTiming = Pick<
-  ComponentProps<typeof TooltipPrimitive.Tooltip>,
-  "delay" | "closeDelay"
->;
-
-const TooltipTimingContext = createContext<TooltipTiming>({ delay: 0 });
-
-function TooltipProvider({
-  children,
+function Tooltip({
   delay = 0,
-  closeDelay,
-}: TooltipTiming & { children?: ReactNode }) {
-  return (
-    <TooltipTimingContext.Provider value={{ delay, closeDelay }}>
-      {children}
-    </TooltipTimingContext.Provider>
-  );
-}
-
-function Tooltip(props: ComponentProps<typeof TooltipPrimitive.Tooltip>) {
-  const timing = useContext(TooltipTimingContext);
-  return <TooltipPrimitive.Tooltip {...timing} {...props} />;
+  ...props
+}: ComponentProps<typeof TooltipPrimitive.Tooltip>) {
+  return <TooltipPrimitive.Tooltip delay={delay} {...props} />;
 }
 
 function TooltipTrigger(
@@ -68,4 +50,4 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipTrigger, TooltipContent };

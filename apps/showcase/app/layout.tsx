@@ -1,4 +1,3 @@
-import { TooltipProvider } from "@outfitter/parks/components/tooltip";
 import type { ReactNode } from "react";
 
 import { DevAnnotations } from "./dev-annotations";
@@ -23,9 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ThemeController />
-        <TooltipProvider>
-          <Shell>{children}</Shell>
-        </TooltipProvider>
+        <Shell>{children}</Shell>
         <DevAnnotations />
       </body>
     </html>

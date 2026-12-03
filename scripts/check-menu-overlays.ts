@@ -172,7 +172,9 @@ try {
     isMobile: true,
   });
   handset.setDefaultTimeout(5000);
-  await handset.goto(`${base}/components/overlays`);
+  await handset.goto(`${base}/components/overlays`, {
+    waitUntil: "networkidle",
+  });
   const openSheet = async (
     label: string,
     side: "right" | "left" | "bottom",
