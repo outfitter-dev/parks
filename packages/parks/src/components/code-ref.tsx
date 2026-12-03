@@ -11,7 +11,7 @@ const glyphs = {
   commit: GitCommitIcon,
 } as const;
 
-/** Where the referenced change stands. The glyph carries the colour; the text stays neutral. */
+/** Where the referenced change stands. The glyph carries the colour; assistive tech gets the state as text. */
 type CodeRefState = "open" | "draft" | "merged" | "closed" | "failing";
 
 const stateColor: Record<CodeRefState, string> = {
@@ -58,6 +58,7 @@ function CodeRef({
         )}
       />
       {children}
+      {state && <span className="sr-only"> ({state})</span>}
     </span>
   );
 }

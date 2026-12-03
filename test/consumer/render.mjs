@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@outfitter/parks/components/card";
 import { Checkbox } from "@outfitter/parks/components/checkbox";
+import { CodeRef } from "@outfitter/parks/components/code-ref";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +22,7 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@outfitter/parks/components/field";
+import { Message } from "@outfitter/parks/components/message";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -96,6 +98,19 @@ const html = renderToStaticMarkup(
         null,
         h(DialogTrigger, null, "Trail settings"),
         h(DialogContent, null, h(DialogTitle, null, "Edit trail settings"))
+      ),
+      h(Message, { from: "you" }, "Which trail changed?"),
+      h(
+        Message,
+        { from: "agent", author: "Cairn" },
+        h(
+          "a",
+          {
+            href: "/trails/pull/47",
+            "aria-label": "Trails pull request 47 (merged)",
+          },
+          h(CodeRef, { kind: "pr", state: "merged" }, "trails#47")
+        )
       )
     )
   )
@@ -135,6 +150,23 @@ const expectations = [
   [
     "named native inputs",
     ["trail", "map", "route"].every((name) => html.includes(`name="${name}"`)),
+  ],
+  [
+    "messages identify both speakers and give only the user's turn a bubble",
+    html.includes('class="sr-only">You said:</span>') &&
+      html.includes('class="sr-only">Cairn said:</span>') &&
+      html.match(/data-slot="message-bubble"/gu)?.length === 1 &&
+      /data-slot="message-bubble"[^>]*>Which trail changed\?<\/div>/u.test(
+        html
+      ),
+  ],
+  [
+    "a caller owns link navigation and can expand the abbreviated reference",
+    html.includes(
+      'href="/trails/pull/47" aria-label="Trails pull request 47 (merged)"'
+    ) &&
+      html.includes('data-slot="code-ref" data-state="merged"') &&
+      html.includes('trails#47<span class="sr-only"> (merged)</span>'),
   ],
   ["cn merges", cn("p-2", "p-4") === "p-4"],
   ["default theme", defaultTheme.color.brand === "orange"],
