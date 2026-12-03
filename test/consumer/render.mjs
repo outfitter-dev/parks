@@ -13,6 +13,7 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldTitle,
 } from "@outfitter/parks/components/field";
 import {
   RadioGroup,
@@ -49,7 +50,21 @@ const html = renderToStaticMarkup(
       h(
         RadioGroup,
         { defaultValue: "meadow", name: "route" },
-        h(RadioGroupItem, { value: "meadow" }),
+        h(
+          FieldLabel,
+          { htmlFor: "meadow" },
+          h(
+            Field,
+            null,
+            h(FieldTitle, { id: "meadow-title" }, "Meadow"),
+            h(FieldDescription, null, "An open trail"),
+            h(RadioGroupItem, {
+              "aria-labelledby": "meadow-title",
+              id: "meadow",
+              value: "meadow",
+            })
+          )
+        ),
         h(RadioGroupItem, { value: "summit", disabled: true })
       )
     )
@@ -64,6 +79,17 @@ const expectations = [
   ["field associations", html.includes("aria-describedby=")],
   ["field error", html.includes("Trail name is required")],
   ["mixed checkbox", html.includes('aria-checked="mixed"')],
+  [
+    "radio card label targets the visible radio and title",
+    html.includes('for="meadow"') &&
+      html.includes('id="meadow-title"') &&
+      (html.match(/<button [^>]*role="radio"[^>]*>/g) ?? []).some(
+        (radio) =>
+          radio.includes('id="meadow"') &&
+          radio.includes('aria-labelledby="meadow-title"') &&
+          radio.includes("aria-describedby=")
+      ),
+  ],
   [
     "named native inputs",
     ["trail", "map", "route"].every((name) => html.includes(`name="${name}"`)),

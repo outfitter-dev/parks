@@ -222,10 +222,13 @@ export function FormsDemo() {
                 >
                   <Field orientation="horizontal">
                     <FieldContent>
-                      <FieldTitle>{option.label}</FieldTitle>
+                      <FieldTitle id={`delivery-title-${option.value}`}>
+                        {option.label}
+                      </FieldTitle>
                       <FieldDescription>{option.detail}</FieldDescription>
                     </FieldContent>
                     <RadioGroupItem
+                      aria-labelledby={`delivery-title-${option.value}`}
                       id={`delivery-${option.value}`}
                       value={option.value}
                     />
