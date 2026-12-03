@@ -37,8 +37,6 @@ import { DangerTriangleIcon as DangerTriangleSolid } from "@solar-icons/react/bo
 import { DatabaseIcon as DatabaseSolid } from "@solar-icons/react/bold/database";
 import { DislikeIcon as DislikeSolid } from "@solar-icons/react/bold/dislike";
 import { DocumentTextIcon as DocumentTextSolid } from "@solar-icons/react/bold/document-text";
-import { DoubleAltArrowLeftIcon as DoubleAltArrowLeftSolid } from "@solar-icons/react/bold/double-alt-arrow-left";
-import { DoubleAltArrowRightIcon as DoubleAltArrowRightSolid } from "@solar-icons/react/bold/double-alt-arrow-right";
 import { DownloadMinimalisticIcon as DownloadMinimalisticSolid } from "@solar-icons/react/bold/download-minimalistic";
 import { FlashlightIcon as FlashlightSolid } from "@solar-icons/react/bold/flashlight";
 import { FolderIcon as FolderSolid } from "@solar-icons/react/bold/folder";
@@ -118,8 +116,6 @@ import { DangerTriangleIcon as DangerTriangleLinear } from "@solar-icons/react/l
 import { DatabaseIcon as DatabaseLinear } from "@solar-icons/react/linear/database";
 import { DislikeIcon as DislikeLinear } from "@solar-icons/react/linear/dislike";
 import { DocumentTextIcon as DocumentTextLinear } from "@solar-icons/react/linear/document-text";
-import { DoubleAltArrowLeftIcon as DoubleAltArrowLeftLinear } from "@solar-icons/react/linear/double-alt-arrow-left";
-import { DoubleAltArrowRightIcon as DoubleAltArrowRightLinear } from "@solar-icons/react/linear/double-alt-arrow-right";
 import { DownloadMinimalisticIcon as DownloadMinimalisticLinear } from "@solar-icons/react/linear/download-minimalistic";
 import { EyeClosedIcon as EyeClosedLinear } from "@solar-icons/react/linear/eye-closed";
 import { FlashlightIcon as FlashlightLinear } from "@solar-icons/react/linear/flashlight";
@@ -257,16 +253,6 @@ const icons = [
     name: "document-text",
     linear: DocumentTextLinear,
     solid: DocumentTextSolid,
-  },
-  {
-    name: "double-alt-arrow-left",
-    linear: DoubleAltArrowLeftLinear,
-    solid: DoubleAltArrowLeftSolid,
-  },
-  {
-    name: "double-alt-arrow-right",
-    linear: DoubleAltArrowRightLinear,
-    solid: DoubleAltArrowRightSolid,
   },
   {
     name: "download-minimalistic",
