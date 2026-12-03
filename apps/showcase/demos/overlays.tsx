@@ -41,7 +41,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@outfitter/parks/components/sheet";
-import { Toaster, toast } from "@outfitter/parks/components/toast";
+import { Toaster, createToaster } from "@outfitter/parks/components/toast";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/bold-duotone/trash-bin-minimalistic";
 import { BellOffIcon } from "@solar-icons/react/linear/bell-off";
 import { HomeIcon } from "@solar-icons/react/linear/home";
@@ -59,6 +59,19 @@ export function OverlaysDemo() {
   // The action runs the change, then closes the dialog.
   const [removing, setRemoving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [toast] = useState(() => createToaster());
+  useEffect(() => () => toast.dismiss(), [toast]);
+  const deliver = () =>
+    toast.promise(
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 1500);
+      }),
+      {
+        loading: "Re-running delivery…",
+        success: "Delivered",
+        error: "Delivery failed",
+      }
+    );
   return (
     <>
       <Specimen
@@ -199,15 +212,13 @@ export function OverlaysDemo() {
 
       <Specimen
         title="Toast"
-        note="Confirms an action without interrupting. Like Alert, only the glyph takes the tone."
+        note="Routine messages are polite; errors interrupt. Press F6 to visit the newest toast and Escape to dismiss it."
       >
-        <Toaster />
+        <Toaster toaster={toast} maxVisible={2} />
         <Button
           variant="secondary"
           onClick={() =>
-            toast.add({
-              type: "success",
-              title: "Bartram muted",
+            toast.success("Bartram muted", {
               description: "No deliveries until you unmute it.",
             })
           }
@@ -216,44 +227,40 @@ export function OverlaysDemo() {
         </Button>
         <Button
           variant="secondary"
-          onClick={() =>
-            toast.add({ type: "info", title: "Routing v12 is live" })
-          }
+          onClick={() => toast.info("Routing v12 is live")}
         >
           Info
         </Button>
         <Button
           variant="secondary"
-          onClick={() =>
-            toast.add({ type: "warning", title: "Elevation ends in 2 minutes" })
-          }
+          onClick={() => toast.warning("Elevation ends in 2 minutes")}
         >
           Warning
         </Button>
         <Button
           variant="secondary"
           onClick={() =>
-            toast.add({
-              type: "error",
-              title: "Delivery failed",
-              description: "zion webhook returned 502.",
-              actionProps: { children: "Retry", onClick: () => {} },
+            toast.error("Delivery failed", {
+              description: "Zion webhook returned 502.",
+              duration: Infinity,
+              action: { label: "Retry delivery", onAction: deliver },
             })
           }
         >
           Error
         </Button>
+        <Button variant="secondary" onClick={deliver}>
+          Loading
+        </Button>
         <Button
           variant="secondary"
-          onClick={() =>
-            toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
-              loading: { title: "Re-running delivery…" },
-              success: { title: "Delivered" },
-              error: { title: "Failed" },
-            })
-          }
+          onClick={() => {
+            toast.info("Acadia queued", { duration: Infinity });
+            toast.info("Zion queued", { duration: Infinity });
+            toast.info("Denali queued", { duration: Infinity });
+          }}
         >
-          Loading
+          Queue three
         </Button>
       </Specimen>
     </>

@@ -4,6 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { Alert } from "../packages/parks/src/components/alert";
 import {
+  AttachmentAction,
+  AttachmentTrigger,
+} from "../packages/parks/src/components/attachment";
+import {
   Avatar,
   AvatarFallback,
   AvatarImage,
@@ -12,7 +16,9 @@ import { HaloSignal } from "../packages/parks/src/components/halo-signal";
 import { Progress } from "../packages/parks/src/components/progress";
 import { Skeleton } from "../packages/parks/src/components/skeleton";
 import { Spinner } from "../packages/parks/src/components/spinner";
+import { Stat } from "../packages/parks/src/components/stat";
 import { StatusDot } from "../packages/parks/src/components/status-dot";
+import { createToaster } from "../packages/parks/src/components/toast";
 
 describe("Progress", () => {
   it("draws counted steps using the same range as the accessible value", () => {
@@ -150,5 +156,73 @@ describe("feedback announcements", () => {
     expect(dot).toContain('aria-label="Open"');
     expect(halo).toContain('role="img"');
     expect(halo).toContain('aria-label="Working"');
+  });
+});
+
+describe("data and file display", () => {
+  it("pairs a Stat label and formatted value inside one filled Card", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        "dl",
+        null,
+        createElement(Stat, {
+          label: "Permit fee",
+          value: "$1,250.00",
+          note: "Per season",
+        })
+      )
+    );
+    expect(html).toContain('data-slot="stat"');
+    expect(html).toContain('data-variant="filled"');
+    expect(html).toMatch(
+      /<dt[^>]*>Permit fee<\/dt><dd[^>]*>\$1,250\.00<\/dd><dd[^>]*>Per season<\/dd>/u
+    );
+  });
+
+  it("forwards named file actions to native controls", () => {
+    const preview = renderToStaticMarkup(
+      createElement(AttachmentTrigger, { "aria-label": "Preview map.pdf" })
+    );
+    const download = renderToStaticMarkup(
+      createElement(AttachmentTrigger, {
+        "aria-label": "Download map.pdf",
+        render: createElement("a", { href: "/map.pdf" }),
+      })
+    );
+    const remove = renderToStaticMarkup(
+      createElement(AttachmentAction, { "aria-label": "Remove map.pdf" })
+    );
+    expect(preview).toContain("<button");
+    expect(preview).toContain('type="button"');
+    expect(preview).toContain('aria-label="Preview map.pdf"');
+    expect(download).toContain("<a ");
+    expect(download).toContain('href="/map.pdf"');
+    expect(download).not.toContain('type="button"');
+    expect(remove).toContain("<button");
+    expect(remove).toContain('aria-label="Remove map.pdf"');
+  });
+});
+
+describe("Toast", () => {
+  it("keeps queued order and replaces a promise toast without adding a second one", async () => {
+    const queue = createToaster();
+    const saved = queue.success("Saved");
+    const promise = Promise.resolve("Delivered");
+    const pending = queue.promise(promise, {
+      loading: "Sending",
+      success: (result) => result,
+      error: "Failed",
+    });
+    expect(queue.toasts().map(({ id, type }) => [id, type])).toEqual([
+      [pending, "loading"],
+      [saved, "success"],
+    ]);
+    await promise;
+    expect(queue.toasts().map(({ id, title }) => [id, title])).toEqual([
+      [pending, "Delivered"],
+      [saved, "Saved"],
+    ]);
+    queue.dismiss();
+    expect(queue.toasts()).toHaveLength(0);
   });
 });

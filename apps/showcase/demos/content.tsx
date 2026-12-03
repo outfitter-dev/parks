@@ -9,6 +9,7 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
+  AttachmentTrigger,
 } from "@outfitter/parks/components/attachment";
 import { Message } from "@outfitter/parks/components/message";
 import { Prose } from "@outfitter/parks/components/prose";
@@ -35,31 +36,50 @@ import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon } from "@solar-icons/react/linear/refresh";
 import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
+import { useState } from "react";
 
 import { Specimen } from "./kit";
 import { QuestionnaireWalkthrough } from "./questionnaire-walkthrough";
 
 export function AttachmentDemo() {
+  const file = "routing-v12.md";
+  const failedFile = "trace.har";
+  const [removed, setRemoved] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [feedback, setFeedback] = useState("");
+
   return (
     <>
       <Specimen
         title="States"
         note="A file on its way into a thread. Uploading and processing shimmer the name; an error takes the destructive tone and offers a retry."
       >
-        <Attachment state="done">
-          <AttachmentMedia>
-            <DocumentTextIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>routing-v12.md</AttachmentTitle>
-            <AttachmentDescription>4.2 KB</AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
-            <AttachmentAction aria-label="Remove">
-              <CloseIcon />
-            </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
+        {!removed && (
+          <Attachment state="done">
+            <AttachmentMedia>
+              <DocumentTextIcon />
+            </AttachmentMedia>
+            <AttachmentContent>
+              <AttachmentTitle>{file}</AttachmentTitle>
+              <AttachmentDescription>4.2 KB</AttachmentDescription>
+            </AttachmentContent>
+            <AttachmentTrigger
+              aria-label={`Preview ${file}`}
+              onClick={() => setFeedback(`Previewing ${file}`)}
+            />
+            <AttachmentActions>
+              <AttachmentAction
+                aria-label={`Remove ${file}`}
+                onClick={() => {
+                  setRemoved(true);
+                  setFeedback(`Removed ${file}`);
+                }}
+              >
+                <CloseIcon />
+              </AttachmentAction>
+            </AttachmentActions>
+          </Attachment>
+        )}
         <Attachment state="uploading">
           <AttachmentMedia>
             <Spinner />
@@ -69,16 +89,28 @@ export function AttachmentDemo() {
             <AttachmentDescription>Uploading · 62%</AttachmentDescription>
           </AttachmentContent>
         </Attachment>
-        <Attachment state="error">
+        <Attachment
+          state={retrying ? "uploading" : "error"}
+          aria-busy={retrying}
+        >
           <AttachmentMedia>
-            <DangerTriangleIcon />
+            {retrying ? <Spinner /> : <DangerTriangleIcon />}
           </AttachmentMedia>
           <AttachmentContent>
-            <AttachmentTitle>trace.har</AttachmentTitle>
-            <AttachmentDescription>Too large (32 MB)</AttachmentDescription>
+            <AttachmentTitle>{failedFile}</AttachmentTitle>
+            <AttachmentDescription>
+              {retrying ? "Retrying upload" : "Upload interrupted"}
+            </AttachmentDescription>
           </AttachmentContent>
           <AttachmentActions>
-            <AttachmentAction aria-label="Retry">
+            <AttachmentAction
+              aria-label={`Retry ${failedFile}`}
+              disabled={retrying}
+              onClick={() => {
+                setRetrying(true);
+                setFeedback(`Retrying ${failedFile}`);
+              }}
+            >
               <RefreshIcon />
             </AttachmentAction>
           </AttachmentActions>
@@ -92,6 +124,9 @@ export function AttachmentDemo() {
             <AttachmentDescription>Up to 25 MB</AttachmentDescription>
           </AttachmentContent>
         </Attachment>
+        <p role="status" className="text-muted-foreground w-full text-sm">
+          {feedback}
+        </p>
       </Specimen>
       <Specimen
         title="Group"
