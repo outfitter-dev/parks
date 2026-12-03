@@ -237,10 +237,15 @@ function BreadcrumbPath({
 }: BreadcrumbPathProps) {
   const measure = useRef<HTMLOListElement>(null);
   const list = useRef<HTMLOListElement>(null);
+  const overflowTrigger = useRef<HTMLButtonElement>(null);
+  const overflowMenu = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef<{ from: Element; index: number } | null>(null);
   const [fit, setFit] = useState({ hidden: 0, compactRoot: false });
+  const [overflowOpen, setOverflowOpen] = useState(false);
+  const limit = hiddenByLimit(items.length, maxItems);
   const hidden = Math.min(
     Math.max(0, items.length - 2),
-    Math.max(hiddenByLimit(items.length, maxItems), fit.hidden)
+    Math.max(limit, fit.hidden)
   );
   const key = signature(items);
   const rootHasIcon = items[0]?.icon != null;
@@ -266,6 +271,27 @@ function BreadcrumbPath({
         getComputedStyle(sample).direction === "rtl"
       );
       const next = fitBreadcrumb(widths, overflowWidth, available, rootHasIcon);
+      const nextHidden = Math.max(limit, next.hidden);
+      const active = row.ownerDocument.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        overflowMenu.current?.contains(active)
+      ) {
+        const index = Number(active.dataset.breadcrumbIndex);
+        if (index > nextHidden) {
+          restoreFocus.current = { from: active, index };
+          setOverflowOpen(false);
+        }
+      } else if (
+        nextHidden === 0 &&
+        active &&
+        active === overflowTrigger.current
+      ) {
+        restoreFocus.current = { from: active, index: 1 };
+      }
+      if (nextHidden === 0) {
+        setOverflowOpen(false);
+      }
       setFit((last) =>
         last.hidden === next.hidden && last.compactRoot === next.compactRoot
           ? last
@@ -279,7 +305,34 @@ function BreadcrumbPath({
     observer.observe(sample);
     return () => observer.disconnect();
     // `key` stands in for `items`: it changes only when the path does.
-  }, [key, separator, rootHasIcon]);
+  }, [key, separator, rootHasIcon, limit]);
+
+  useLayoutEffect(() => {
+    const pending = restoreFocus.current;
+    const row = list.current;
+    if (!pending || pending.index <= hidden || !row) {
+      return;
+    }
+    restoreFocus.current = null;
+    const { from, index } = pending;
+    const { activeElement, body } = row.ownerDocument;
+    if (
+      activeElement !== body &&
+      activeElement !== from &&
+      activeElement !== overflowTrigger.current
+    ) {
+      return;
+    }
+    const control = ":is(a[href], button:not(:disabled))";
+    const target = row.querySelector<HTMLElement>(
+      `[data-breadcrumb-index="${index}"] > ${control}`
+    );
+    (
+      target ??
+      overflowTrigger.current ??
+      row.querySelector<HTMLElement>(`[data-breadcrumb-index] > ${control}`)
+    )?.focus();
+  }, [hidden]);
 
   if (!items.length) {
     return null;
@@ -308,20 +361,26 @@ function BreadcrumbPath({
                 {mark}
               </BreadcrumbSeparator>,
               <BreadcrumbItem key="overflow" className="shrink-0">
-                <DropdownMenu>
+                <DropdownMenu
+                  open={overflowOpen}
+                  onOpenChange={setOverflowOpen}
+                >
                   <DropdownMenuTrigger
+                    ref={overflowTrigger}
                     render={<Button variant="ghost" size="icon-xs" />}
                     aria-label={`Show ${hidden} hidden breadcrumb${hidden === 1 ? "" : "s"}`}
                   >
                     <BreadcrumbEllipsis className="size-auto" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
+                    ref={overflowMenu}
                     className="w-max max-w-64"
                     aria-label="Hidden breadcrumbs"
                   >
                     {folded.map((ancestor, offset) => (
                       <DropdownMenuItem
                         key={offset}
+                        data-breadcrumb-index={offset + 1}
                         disabled={!ancestor.href && !ancestor.onSelect}
                         render={
                           ancestor.href ? <a href={ancestor.href} /> : undefined
@@ -345,6 +404,7 @@ function BreadcrumbPath({
             ) : null,
             <BreadcrumbItem
               key={index}
+              data-breadcrumb-index={index}
               className={
                 iconOnly ? "shrink-0" : index === last ? "shrink" : "shrink-[3]"
               }

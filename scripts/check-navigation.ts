@@ -192,7 +192,146 @@ async function shell(page: Page, url: string) {
   await page.goBack();
   await nav.waitFor({ state: "hidden" });
   console.log(
-    "Navigation: plain Breadcrumb links, current Nav Item and responsive workbench passed (overflow excluded)."
+    "Navigation: plain Breadcrumb links, current Nav Item and responsive workbench passed."
+  );
+}
+
+async function breadcrumbOverflow(page: Page, url: string) {
+  await page.goto(`${url}/components/breadcrumb`);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  const narrow = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Narrow container" }) });
+  const crumbs = narrow.getByRole("navigation", { name: "Breadcrumb" });
+  const overflow = crumbs.getByRole("button", {
+    name: /Show \d+ hidden breadcrumbs?/u,
+  });
+  const current = crumbs
+    .getByRole("link", { name: "Landing", exact: true })
+    .and(page.locator('[aria-current="page"]'));
+  const root = crumbs.getByRole("link", { name: "Workbench", exact: true });
+  const menu = page.getByRole("menu", { name: "Hidden breadcrumbs" });
+  const resize = (pixels: number) =>
+    crumbs.evaluate((element, width) => {
+      element.style.maxWidth = `${width}px`;
+    }, pixels);
+
+  await resize(640);
+  const visibleAncestor = crumbs.getByRole("link", {
+    name: "Skillset",
+    exact: true,
+  });
+  await visibleAncestor.waitFor();
+  await overflow.waitFor({ state: "hidden" });
+
+  await resize(130);
+  await overflow.waitFor();
+  await visibleAncestor.waitFor({ state: "hidden" });
+  await current.waitFor();
+  assert.equal(await root.getAttribute("href"), "/");
+
+  await overflow.press("Enter");
+  await menu.waitFor();
+  const skillset = menu.getByRole("menuitem", {
+    name: "Skillset",
+    exact: true,
+  });
+  const source = menu.getByRole("menuitem", { name: "Source", exact: true });
+  await skillset.and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("ArrowDown");
+  await source.and(page.locator(":focus")).waitFor();
+
+  await resize(156);
+  await source.and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "hidden" });
+  await overflow.and(page.locator(":focus")).waitFor();
+
+  const dev = menu.getByRole("menuitem", {
+    name: "Outfitter Dev",
+    exact: true,
+  });
+  const inlineDev = crumbs.getByRole("link", {
+    name: "Outfitter Dev",
+    exact: true,
+  });
+  await resize(130);
+  await overflow.press("Enter");
+  await skillset.and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("End");
+  await dev.and(page.locator(":focus")).waitFor();
+  await resize(356);
+  await inlineDev.and(page.locator(":focus")).waitFor();
+  await overflow.waitFor();
+  await menu.waitFor({ state: "hidden" });
+
+  await resize(130);
+  await overflow.press("Enter");
+  await skillset.and(page.locator(":focus")).waitFor();
+  await resize(640);
+  await visibleAncestor.and(page.locator(":focus")).waitFor();
+  await overflow.waitFor({ state: "hidden" });
+  await menu.waitFor({ state: "hidden" });
+
+  await resize(130);
+  await overflow.focus();
+  await resize(640);
+  await visibleAncestor.and(page.locator(":focus")).waitFor();
+  await overflow.waitFor({ state: "hidden" });
+
+  await resize(130);
+  await overflow.waitFor();
+  const elsewhere = page.getByRole("heading", { name: "Narrow container" });
+  await elsewhere.evaluate((element) => {
+    element.setAttribute("tabindex", "-1");
+  });
+  await elsewhere.focus();
+  await resize(640);
+  await overflow.waitFor({ state: "hidden" });
+  await elsewhere.and(page.locator(":focus")).waitFor();
+
+  const withModifier = process.platform === "darwin" ? "Meta" : "Control";
+  const destination = new URL("/surfaces/skillset", url).href;
+  const assertNewTab = async (activate: () => Promise<void>) => {
+    const originalUrl = page.url();
+    const opened = page.context().waitForEvent("page");
+    await activate();
+    const tab = await opened;
+    await tab.waitForURL(destination);
+    assert.equal(page.url(), originalUrl);
+    await tab.close();
+  };
+  await assertNewTab(() => visibleAncestor.press(`${withModifier}+Enter`));
+  await resize(130);
+  await overflow.press("Enter");
+  await skillset.and(page.locator(":focus")).waitFor();
+  await assertNewTab(() => skillset.press(`${withModifier}+Enter`));
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "hidden" });
+  await overflow.and(page.locator(":focus")).waitFor();
+
+  await resize(130);
+  await overflow.press("Enter");
+  await skillset.and(page.locator(":focus")).waitFor();
+  assert.equal(await skillset.getAttribute("href"), "/surfaces/skillset");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/surfaces/skillset");
+  await page.goBack();
+  await crumbs.waitFor();
+
+  await resize(130);
+  await overflow.click();
+  await assertNewTab(() => skillset.click({ modifiers: [withModifier] }));
+  if (!(await menu.isVisible())) {
+    await overflow.click();
+  }
+  await source.click();
+  await page.waitForURL("**/surfaces/skillset");
+  console.log(
+    "Breadcrumb overflow: fit, focus restoration on unfold, no focus steal, Escape, native and overflow keyboard new-tab parity, Enter, pointer and Back passed."
   );
 }
 
@@ -293,11 +432,13 @@ try {
   });
   try {
     const page = await browser.newPage();
+    page.context().setDefaultTimeout(7000);
     page.setDefaultTimeout(7000);
     await disclosure(page, url);
     await tabs(page, url);
     await pagination(page, url);
     await layout(page, url);
+    await breadcrumbOverflow(page, url);
     await shell(page, url);
     const mobile = await browser.newPage({
       hasTouch: true,

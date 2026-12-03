@@ -81,6 +81,7 @@ function DropdownMenuItem({
   className,
   indent,
   inset,
+  onKeyDown,
   variant = "default",
   tone: toneProp,
   ...props
@@ -101,6 +102,18 @@ function DropdownMenuItem({
       : "neutral";
   return (
     <MenuPrimitive.MenuItem
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (
+          !event.defaultPrevented &&
+          event.key === "Enter" &&
+          (event.ctrlKey || event.metaKey) &&
+          event.currentTarget.matches('a[href]:not([aria-disabled="true"])')
+        ) {
+          // The SDK's parent key handler turns Enter into an unmodified click.
+          event.stopPropagation();
+        }
+      }}
       data-slot="dropdown-menu-item"
       data-indent={indent ?? inset}
       data-variant={tone === "destructive" ? "destructive" : variant}
