@@ -49,7 +49,7 @@ Colour and emphasis are separate props. `tone` is the colour role: `neutral`, `i
 
 A component sets `data-tone` and its classes read the `--tone-*` roles from `globals.css` (`bg-tone-fill`, `text-tone-foreground`, `ring-tone-border`, `bg-tone-mark` and so on), so there is no compound class per tone and variant. Use the same utilities to give a custom element a tone: set `data-tone` on it.
 
-shadcn's values and the older tone-as-variant values still work as aliases: Button `default` is `solid`, `destructive` is a destructive `solid`; Badge `success`, `warning`, `info`, `destructive` and `neutral` are that tone as a `tint`; Alert `destructive`, `warning`, `success` and `info` set the tone. Prefer `tone=` in new code. Map domain states to a `Tone` in one table (see `agentModeTones` in the workbench kit), not to class strings.
+shadcn's values and the older tone-as-variant values still work as aliases on Button and Badge: Button `default` is `solid`, `destructive` is a destructive `solid`; Badge `success`, `warning`, `info`, `destructive` and `neutral` are that tone as a `tint`. Alert uses `tone` only. Map domain states to a `Tone` in one table (see `agentModeTones` in the workbench kit), not to class strings.
 
 ## Rows
 
@@ -106,7 +106,13 @@ There is one segmented control (`packages/parks/src/lib/segment.ts`): a muted tr
 
 `Empty` is shadcn's empty state: `EmptyHeader` (with `EmptyMedia`, `EmptyTitle`, `EmptyDescription`) and `EmptyContent` for actions. Put a `Mark` in `EmptyMedia`, with a `bold-duotone` icon. `EmptyHeader` is also the centred header of the sign-in and device cards; `EmptyTitle` takes `render={<h2 />}` when it titles a card.
 
-`Progress` adds `segments` (counted steps drawn as separate segments: `true` for one per step, or a number), `showValue` (the percentage, or `done/max` for segments, at the end of the bar's line) and `tone` for the fill.
+`Progress` uses UI SDK for value and range semantics. Name it with `ProgressLabel` or `aria-label`. Omit `value` or pass `null` when progress is unknown; the indicator is still under reduced motion. Use `segments` for counted steps (`true` for one per step in the range, or a number) and `tone` for the fill. `showValue` displays the formatted value beside the bar: a percentage, or `done/max` for counted steps. Use the SDK's `format` and `getValueLabel` for other units or spoken text.
+
+`Alert` is quiet by default, regardless of tone. When dynamically changing feedback must be announced, opt into `role="status"` for routine updates or `role="alert"` for urgent interruption.
+
+`Skeleton` and `Spinner` are decorative by default and stop animating under reduced motion. Set `aria-busy` on a region that is loading, and name the owning action or status in text. If a spinner is the only status, give it a `label`. A `StatusDot` or `HaloSignal` inside an already named row or badge should not have its own label.
+
+`Avatar` uses UI SDK to swap the native image and fallback. Give both states the same accessible name, or hide both when adjacent text already names the person.
 
 A chip is a `Badge`: `size` (`xs`, `sm`, `default`, `lg`) and `mono` for code, paths and identifiers, with `icon` for a file type or graph glyph. File chips in the composer and nodes in the Trails graph use `variant="outline" size="lg" mono`.
 

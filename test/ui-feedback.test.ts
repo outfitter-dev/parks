@@ -1,0 +1,154 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { Alert } from "../packages/parks/src/components/alert";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "../packages/parks/src/components/avatar";
+import { HaloSignal } from "../packages/parks/src/components/halo-signal";
+import { Progress } from "../packages/parks/src/components/progress";
+import { Skeleton } from "../packages/parks/src/components/skeleton";
+import { Spinner } from "../packages/parks/src/components/spinner";
+import { StatusDot } from "../packages/parks/src/components/status-dot";
+
+describe("Progress", () => {
+  it("draws counted steps using the same range as the accessible value", () => {
+    const html = renderToStaticMarkup(
+      createElement(Progress, {
+        "aria-label": "Checklist",
+        min: 1,
+        max: 5,
+        value: 3,
+        segments: true,
+        showValue: true,
+      })
+    );
+
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-label="Checklist"');
+    expect(html).toContain('aria-valuemin="1"');
+    expect(html).toContain('aria-valuemax="5"');
+    expect(html).toContain('aria-valuenow="3"');
+    expect(html).toContain('aria-valuetext="3 of 5"');
+    expect(html.match(/data-slot="progress-segment"/gu)).toHaveLength(4);
+    expect(html.match(/data-filled=""/gu)).toHaveLength(2);
+    expect(html).toMatch(/<span [^>]*aria-hidden="true"[^>]*>3\/5<\/span>/u);
+  });
+
+  it("does not display a count or accessible value when progress is unknown", () => {
+    const html = renderToStaticMarkup(
+      createElement(Progress, {
+        "aria-label": "Connecting",
+        value: null,
+        segments: 5,
+        showValue: true,
+      })
+    );
+
+    expect(html).toContain('data-indeterminate=""');
+    expect(html).toContain('data-slot="progress-indicator"');
+    expect(html).not.toContain("aria-valuenow");
+    expect(html).not.toContain("aria-valuetext");
+    expect(html).not.toContain('data-slot="progress-segment"');
+    expect(html).not.toContain('data-slot="progress-value"');
+  });
+
+  it("uses custom formatting for the visible and accessible values", () => {
+    const html = renderToStaticMarkup(
+      createElement(Progress, {
+        "aria-label": "Backup",
+        max: 5,
+        value: 2,
+        segments: true,
+        showValue: true,
+        format: (value: number) => `${value} files`,
+      })
+    );
+
+    expect(html).toContain('aria-valuetext="2 files"');
+    expect(html).toContain(">2 files</span>");
+  });
+});
+
+describe("Avatar", () => {
+  it("provides the native image and a named fallback in server markup", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        Avatar,
+        null,
+        createElement(AvatarImage, {
+          src: "/fixtures/muir.png",
+          alt: "John Muir",
+        }),
+        createElement(
+          AvatarFallback,
+          null,
+          createElement("span", { "aria-hidden": true }, "JM"),
+          createElement("span", { className: "sr-only" }, "John Muir")
+        )
+      )
+    );
+
+    expect(html).toMatch(/<img [^>]*alt="John Muir"[^>]*>/u);
+    expect(html).toContain('src="/fixtures/muir.png"');
+    expect(html).toContain('data-slot="avatar-fallback"');
+    expect(html).toContain('<span aria-hidden="true">JM</span>');
+    expect(html).toContain('<span class="sr-only">John Muir</span>');
+  });
+});
+
+describe("feedback announcements", () => {
+  it("keeps visual severity quiet unless the caller asks for a live region", () => {
+    const quiet = renderToStaticMarkup(
+      createElement(Alert, { tone: "destructive" }, "Trail closed")
+    );
+    const announced = renderToStaticMarkup(
+      createElement(
+        Alert,
+        { tone: "neutral", role: "status" },
+        "Trail reopened"
+      )
+    );
+    expect(quiet).toContain('data-tone="destructive"');
+    expect(quiet).not.toContain("role=");
+    expect(announced).toContain('role="status"');
+  });
+
+  it("keeps loading and status marks decorative when the owning region names them", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        "section",
+        { "aria-busy": true, "aria-label": "Trip reports" },
+        createElement(Skeleton),
+        createElement(Spinner),
+        createElement(HaloSignal),
+        createElement(StatusDot, { tone: "success" })
+      )
+    );
+    expect(html).toContain('aria-busy="true"');
+    expect(html.match(/aria-hidden="true"/gu)).toHaveLength(4);
+    expect(html).not.toContain("role=");
+  });
+
+  it("names a standalone status without relying on its color or animation", () => {
+    const spinner = renderToStaticMarkup(
+      createElement(Spinner, { label: "Syncing" })
+    );
+    const dot = renderToStaticMarkup(
+      createElement(StatusDot, { tone: "success", label: "Open" })
+    );
+    const halo = renderToStaticMarkup(
+      createElement(HaloSignal, { label: "Working" })
+    );
+    expect(spinner).toContain('role="status"');
+    expect(spinner).toContain('aria-label="Syncing"');
+    expect(spinner).not.toContain('aria-hidden="true"');
+    expect(dot).toContain('role="img"');
+    expect(dot).toContain('aria-label="Open"');
+    expect(halo).toContain('role="img"');
+    expect(halo).toContain('aria-label="Working"');
+  });
+});

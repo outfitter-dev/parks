@@ -11,6 +11,8 @@ import {
   Avatar,
   AvatarFallback,
   AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
 } from "@outfitter/parks/components/avatar";
 import { Badge } from "@outfitter/parks/components/badge";
 import { Button } from "@outfitter/parks/components/button";
@@ -289,7 +291,7 @@ export function BadgeDemo() {
         <Badge tone="destructive" dot>
           Failing
         </Badge>
-        <Badge icon={<HaloSignal label="Working" />}>Working</Badge>
+        <Badge icon={<HaloSignal />}>Working</Badge>
       </Specimen>
       <Specimen
         title="Live"
@@ -960,7 +962,11 @@ export function TableDemo() {
 export function FeedbackDemo() {
   return (
     <>
-      <Specimen title="Alert" className="grid max-w-lg grid-cols-1">
+      <Specimen
+        title="Alert"
+        note="Tone is visual. Set a live-region role only if new content should be announced."
+        className="grid max-w-lg grid-cols-1"
+      >
         <Alert>
           <CheckCircleIcon />
           <AlertTitle>Routing saved</AlertTitle>
@@ -1065,14 +1071,14 @@ export function FeedbackDemo() {
         <CodeRef kind="commit">8203cae</CodeRef>
       </Specimen>
       <Specimen title="Spinner" className="flex flex-wrap items-center gap-4">
-        <Spinner />
-        <Spinner className="size-6" />
+        <Spinner label="Loading results" />
+        <Spinner className="size-6" label="Syncing files" />
         <Button disabled>
-          <Spinner data-icon="inline-start" aria-label="Approving" />
+          <Spinner data-icon="inline-start" />
           Approving
         </Button>
         <span className="text-muted-foreground inline-flex items-center gap-2">
-          <Spinner aria-label="Delivering" />
+          <Spinner />
           Delivering to Mardy
         </span>
       </Specimen>
@@ -1089,8 +1095,9 @@ export function FeedbackDemo() {
           segments
           showValue
           tone="brand"
-          aria-label="Step 3 of 5"
+          aria-label="Checklist"
         />
+        <Progress value={null} aria-label="Connecting" />
       </Specimen>
       <Specimen
         title="Empty"
@@ -1116,23 +1123,43 @@ export function FeedbackDemo() {
           </EmptyContent>
         </Empty>
       </Specimen>
-      <Specimen title="Skeleton" className="grid max-w-sm grid-cols-1">
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-16 w-full" />
+      <Specimen title="Skeleton">
+        <section
+          aria-label="Recent reviews"
+          aria-busy="true"
+          className="grid w-full max-w-sm gap-3"
+        >
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-16 w-full" />
+        </section>
       </Specimen>
       <Specimen title="Avatar and keys">
-        <AvatarGroup>
+        <AvatarGroup role="group" aria-label="Expedition members">
           {agents.slice(0, 4).map((agent) => (
-            <Avatar key={agent.name}>
-              <AvatarFallback>{agent.name.slice(0, 2)}</AvatarFallback>
+            <Avatar key={agent.name} role="img" aria-label={agent.name}>
+              <AvatarFallback aria-hidden>
+                {agent.name.slice(0, 2)}
+              </AvatarFallback>
             </Avatar>
           ))}
+          <AvatarGroupCount role="img" aria-label="2 more members">
+            +2
+          </AvatarGroupCount>
         </AvatarGroup>
         <KbdGroup>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>
         </KbdGroup>
+      </Specimen>
+      <Specimen title="Failed avatar image">
+        <Avatar>
+          <AvatarImage src="data:image/png;base64,AA==" alt="John Muir" />
+          <AvatarFallback>
+            <span aria-hidden>JM</span>
+            <span className="sr-only">John Muir</span>
+          </AvatarFallback>
+        </Avatar>
       </Specimen>
     </>
   );
