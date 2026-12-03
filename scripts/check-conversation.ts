@@ -153,6 +153,130 @@ async function checkAttachmentRetry(page: Page, baseUrl: URL) {
   );
 }
 
+async function checkShell(page: Page, baseUrl: URL) {
+  await page.goto(new URL("/examples/chat", baseUrl).href);
+  const shell = page.locator("[data-shell]");
+  const docked = shell.getByRole("complementary", { name: "Sidebar" });
+  const dialog = shell.getByRole("dialog", { name: "Sidebar" });
+  const show = shell
+    .locator("header")
+    .getByRole("button", { name: "Show sidebar", exact: true });
+  const rail = shell
+    .getByRole("button", { name: "Show sidebar", exact: true })
+    .and(shell.locator('[aria-haspopup="dialog"]'));
+  const hide = dialog.getByRole("button", {
+    name: "Hide sidebar",
+    exact: true,
+  });
+  const focused = shell.locator(":focus");
+
+  await docked.getByRole("navigation", { name: "Cairn" }).waitFor();
+  assert.equal(await dialog.count(), 0, "desktop sidebar is not modal");
+  await docked
+    .getByRole("button", { name: "Hide sidebar", exact: true })
+    .click();
+  const railPanel = page.locator("[data-sidebar-rail-panel]");
+  const dock = railPanel.getByRole("button", { name: "Dock sidebar" });
+  const outside = shell.getByRole("button", { name: "New chat" });
+
+  await rail.hover();
+  await railPanel.waitFor();
+  const railHeight = await railPanel.evaluate((panel) =>
+    Number(
+      getComputedStyle(panel)
+        .getPropertyValue("--anchor-height")
+        .trim()
+        .replace(/px$/u, "")
+    )
+  );
+  const railBox = await rail.locator("..").boundingBox();
+  assert.ok(railBox && railBox.height > 400);
+  assert.ok(Math.abs(railHeight - railBox.height) <= 1);
+  await page.keyboard.press("Escape");
+  // The overlap exposes the trigger as the panel exits; keep the pointer still through that transition.
+  await page.waitForTimeout(400);
+  const hoverEscapeStayedClosed = !(await railPanel.isVisible());
+  await outside.hover();
+  await railPanel.waitFor({ state: "hidden" });
+
+  await rail.press("Enter");
+  await dock.focus();
+  await page.keyboard.press("Escape");
+  await railPanel.waitFor({ state: "hidden" });
+  await rail.and(focused).waitFor();
+
+  await rail.press("Enter");
+  await railPanel.waitFor();
+  await outside.click();
+  await railPanel.waitFor({ state: "hidden" });
+
+  await rail.press("Enter");
+  await railPanel
+    .getByRole("link", { name: "Compare water filters" })
+    .press("Enter");
+  await railPanel.waitFor({ state: "hidden" });
+
+  await rail.press("Enter");
+  await dock.click();
+  await railPanel.waitFor({ state: "hidden" });
+  await docked.getByRole("navigation", { name: "Cairn" }).waitFor();
+  console.log(
+    "App shell rail: full column anchor, hover/Enter, Escape focus return, outside/link/Dock dismissal"
+  );
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await show.waitFor();
+  assert.equal(await show.getAttribute("aria-expanded"), "false");
+  await show.press("Enter");
+  await dialog.locator(":focus").waitFor();
+  assert.equal(await dialog.getAttribute("aria-modal"), "true");
+  assert.ok(await hide.evaluate((button) => button === document.activeElement));
+  await page.keyboard.press("Shift+Tab");
+  await dialog.locator(":focus").waitFor();
+  assert.notEqual(await focused.getAttribute("aria-label"), "Hide sidebar");
+  await page.keyboard.press("Tab");
+  assert.ok(await hide.evaluate((button) => button === document.activeElement));
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await show.and(focused).waitFor();
+
+  await show.press("Enter");
+  await dialog.waitFor();
+  const backdrop = shell.locator('[data-variant="backdrop"]');
+  const backdropBox = await backdrop.boundingBox();
+  assert.ok(backdropBox);
+  await backdrop.click({ position: { x: backdropBox.width - 12, y: 40 } });
+  await dialog.waitFor({ state: "hidden" });
+  await show.and(focused).waitFor();
+
+  await show.press("Enter");
+  await dialog.waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await docked.getByRole("navigation", { name: "Cairn" }).waitFor();
+  assert.equal(await dialog.count(), 0, "resizing dismisses the modal mode");
+  console.log(
+    "App shell: desktop dock, phone focus trap, Escape/outside focus return, responsive dismissal"
+  );
+  return hoverEscapeStayedClosed;
+}
+
+async function checkCopy(page: Page, baseUrl: URL) {
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: baseUrl.origin,
+  });
+  const block = page.getByRole("figure").filter({ hasText: "elevation.ts" });
+  const copy = block.getByRole("button", { name: "Copy", exact: true });
+  await copy.press("Enter");
+  await block.getByRole("button", { name: "Copied", exact: true }).waitFor();
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(clipboard, /^const days = \[/u);
+  assert.ok(clipboard.endsWith("// 4380 ft of climbing over 26.7 miles"));
+  await copy.waitFor();
+  console.log(
+    "Code block: keyboard copy, real clipboard contents, feedback resets"
+  );
+}
+
 const baseUrl = new URL(process.argv[2] ?? "http://localhost:3100");
 const browser = await chromium.launch();
 try {
@@ -164,6 +288,12 @@ try {
   await checkCodeRef(page, baseUrl);
   await checkTrace(page, baseUrl);
   await checkAttachmentRetry(page, baseUrl);
+  const hoverEscapeStayedClosed = await checkShell(page, baseUrl);
+  await checkCopy(page, baseUrl);
+  assert.ok(
+    hoverEscapeStayedClosed,
+    "Escape stays dismissed under a stationary pointer"
+  );
 } finally {
   await browser.close();
 }
