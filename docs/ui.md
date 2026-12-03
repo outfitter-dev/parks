@@ -1,6 +1,6 @@
 # Parks UI
 
-Parks is built on Tailwind CSS v4 and shadcn components on Base UI. Tokens, styles and components live in the `@outfitter/parks` package under `packages/parks`; the showcase under `apps/showcase` demonstrates them.
+Parks uses Tailwind CSS v4 and UI SDK for shared interactions, with Parks styling and composition. Tokens, styles and components live in `packages/parks`; the showcase under `apps/showcase` demonstrates them.
 
 ## Where code goes
 
@@ -23,7 +23,7 @@ bun run ui:add <component> [<component>...]
 
 The CLI has no Solar support. Because `components.json` sets `iconLibrary` to `solar`, it leaves each icon as an `<IconPlaceholder lucide="…" …/>`. The script replaces each placeholder with the Solar icon that `packages/parks/icons.json` maps that Lucide name to, adds the per-icon import, and removes the placeholder import. If a name has no mapping it stops and lists it: add the name to `icons.json` and run `bun run ui:add --fix-only`.
 
-The script also repairs generated `from "cn"` imports to use `#lib/utils` and drops the unrelated npm package `cn`. Review the result before committing: Base UI `className` callbacks still need `cnState`, which `test/ui-boundary.test.ts` checks.
+The script also repairs generated `from "cn"` imports to use `#lib/utils` and drops the unrelated npm package `cn`. Both `components.json` files still select `base-nova` for unqualified component names. They also retain Solar, Tailwind CSS paths and Parks aliases. Use an explicit UI SDK Nova recipe URL when generating SDK parts; a bare component name is not an SDK migration.
 
 For a UI SDK migration, generate the upstream recipe in an isolated worktree. For example:
 
@@ -33,6 +33,12 @@ bun install
 ```
 
 Use the recipe for its interaction parts, not its styling defaults. Keep Parks’ visual recipes and Solar icons. Keep `@ui-sdk/core` and `@ui-sdk/react` on the same tested version in Parks: the Nova recipe imports the SDK but may not declare it. The public Parks stylesheet declares the SDK layer before Tailwind; apps do not import an extra stylesheet or register an agent bridge to use ordinary controls.
+
+### Remaining Base UI composition
+
+Badge and Mark can render another element while keeping their styles and state attributes. Card and Item keep semantic frames, lists and explicit link or button targets. Empty and Section Header let callers choose the right title element. These six modules use only Base UI's `mergeProps` and `useRender` to compose props, refs and element overrides; Base UI does not manage their interactions.
+
+Keep those helpers until the rendering contract can be preserved. For example, when a router link supplied to `ItemTarget` calls `preventDefault()` to handle navigation, Base UI still calls the target's `onClick`. The pinned SDK's `renderElement` skips it. Static parts use native elements. The showcase also has its own Base UI dependency for the vendored ReUI Icon Tile, Stepper and Timeline demos.
 
 ### Shared controls
 

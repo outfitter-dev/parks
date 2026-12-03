@@ -2,7 +2,7 @@
 
 Outfitter's design system: **P**atterns · **A**ssets · **R**ules · **K**its · **S**tyles.
 
-Parks ships as one package, `@outfitter/parks`: tokens and theme CSS, React components on Base UI, helpers, and the UI rules as a `parks` command. A shadcn registry of copy-in blocks and a showcase of everything live at `parks.outfitter.dev`. Nothing is published yet.
+Parks ships as one package, `@outfitter/parks`: tokens and theme CSS, React components, helpers, and the UI rules as a `parks` command. UI SDK powers the shared interactions; some frames still use Base UI's rendering helpers. The showcase and shadcn registry live at `parks.outfitter.dev`.
 
 ## Use it in an app
 

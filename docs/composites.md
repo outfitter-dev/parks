@@ -17,7 +17,7 @@ Parks keeps the product layer thin: anything another app could use lives in `@ou
 | AgentModeBadge, Signal (agent modes → tones) | showcase `demos/kit.tsx` | product mapping (stays) | The mapping from a product's states to tones belongs to the product; Parks supplies `Tone`, `Badge` and `StatusDot`. |
 | Surfaces: Mission control, Assistant, Skillset, Trails, Docs, Blog | showcase `demos/surfaces` | demos (stay) | Full screens that show the parts together. Their reusable parts are the rows above. |
 | Specimen, Viewport | showcase `demos/kit.tsx` | showcase only | Presentation helpers for this site. |
-| ReUI file type, icon stack, icon tile, scrollspy, stepper, timeline | showcase `demos/reui` | vendored (stays) | MIT pieces from ReUI used by the demos; port to Base UI before any moves into the package. |
+| ReUI file type, icon stack, icon tile, scrollspy, stepper, timeline | showcase `demos/reui` | vendored (stays) | MIT pieces from ReUI used by the demos. Icon Tile, Stepper and Timeline use Base UI rendering helpers; review their composition before moving them into the package. |
 
 ## Questionnaire state
 

@@ -1,6 +1,6 @@
 # @outfitter/parks
 
-Outfitter's design system for React and Tailwind CSS v4: tokens, the theme stylesheet, components on Base UI, and the helpers they share. See the [showcase](https://parks.outfitter.dev) and the [repository](https://github.com/outfitter-dev/parks).
+Outfitter's design system for React and Tailwind CSS v4: tokens, the theme stylesheet, UI SDK-backed controls, and React compositions. Some frames still use Base UI's rendering helpers. See the [showcase](https://parks.outfitter.dev) and the [repository](https://github.com/outfitter-dev/parks).
 
 ## Install
 
@@ -98,7 +98,7 @@ Load the Parks plugin in an app that uses the component package. This example us
 ```
 
 - `layout-only-classname` checks styling on imported Parks components. Use classes for placement, such as `mt-2` or `w-full`, and component props such as `tone`, `variant` and `size` for appearance.
-- `no-rebuilt-primitives` points native controls to their Parks equivalents. Hidden, file and range inputs can use native elements. Native elements supplied directly or conditionally through a Base UI `render` prop are supported. Before adding an exception, check whether a Parks component or a variant can express the interaction.
+- `no-rebuilt-primitives` points native controls to their Parks equivalents. Hidden, file and range inputs can use native elements. Native elements supplied directly or conditionally through a Parks `render` prop are supported. Before adding an exception, check whether a Parks component or a variant can express the interaction.
 - `icon-button-label` checks icon-only Parks buttons for an accessible name. Name the action, for example `<Button size="icon" aria-label="Search"><SearchIcon /></Button>`.
 
 These checks read JSX and statically recognizable class names. Use the rendered accessibility tree to verify buttons whose labels come from other components or runtime data.
