@@ -51,7 +51,7 @@
     },
     "packages/parks": {
       "name": "@outfitter/parks",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "bin": {
         "parks": "dist/rules/cli.js",
       },
