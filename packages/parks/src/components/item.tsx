@@ -19,11 +19,9 @@ import { cnState } from "#lib/utils";
  *   (rows divided by a hairline, no container) and `bounded` (the same,
  *   inside a panel). Divided groups square their rows' corners.
  * - `selected` on Item, read as `data-selected`.
- * - Rows rendered as links or buttons get the table-style hover fill.
+ * - Rows with a primary target get the table-style hover fill.
  * - A Badge in the actions becomes a pill, concentric with the row's end.
- * - ItemGroup sets no list role (shadcn's does, without matching listitems).
- *   For a real list, set role="list" on the group and role="listitem" on
- *   each Item.
+ * - For a real list, render ItemGroup as a ul or ol and each Item as an li.
  */
 const itemGroupVariants = cva("group/item-group flex w-full flex-col", {
   variants: {
@@ -42,16 +40,20 @@ const itemGroupVariants = cva("group/item-group flex w-full flex-col", {
 function ItemGroup({
   className,
   variant = "open",
+  render,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) {
-  return (
-    <div
-      data-slot="item-group"
-      data-variant={variant}
-      className={cnState(itemGroupVariants({ variant }), className)}
-      {...props}
-    />
-  );
+}: useRender.ComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        ...{ "data-slot": "item-group", "data-variant": variant },
+        className: cnState(itemGroupVariants({ variant }), className),
+      },
+      props
+    ),
+    render,
+  });
 }
 
 function ItemSeparator({
@@ -69,7 +71,7 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  "group/item focus-visible:border-ring focus-visible:ring-focus-ring [a]:hover:bg-fill-subtle [button]:hover:bg-fill-subtle data-selected:bg-fill flex w-full flex-wrap items-center rounded-lg border text-left text-sm transition-colors duration-100 outline-none focus-visible:ring-3",
+  "group/item data-selected:bg-fill [&:has([data-slot=item-target]:hover:not(:disabled)):not(:has([data-slot=item]_[data-slot=item-target]:hover))]:bg-fill-subtle [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:border-ring [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:ring-focus-ring flex w-full flex-wrap items-center rounded-lg border text-left text-sm transition-colors duration-100 has-[[data-slot=item-target][data-stretch]]:relative [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:ring-3",
   {
     variants: {
       variant: {
@@ -197,6 +199,33 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/** Use stretch only when the row contains no other controls. */
+function ItemTarget({
+  className,
+  render,
+  stretch = false,
+  ...props
+}: useRender.ComponentProps<"button"> & { stretch?: boolean }) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        ...(!render && { type: "button" }),
+        ...{
+          "data-slot": "item-target",
+          "data-stretch": stretch ? "" : undefined,
+        },
+        className: cnState(
+          "min-w-0 max-w-full rounded-xs text-start text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+  });
+}
+
 function ItemDescription({
   className,
   emphasis = "default",
@@ -282,6 +311,7 @@ export {
   ItemGroup,
   ItemSeparator,
   ItemTitle,
+  ItemTarget,
   ItemDescription,
   ItemMeta,
   ItemHeader,

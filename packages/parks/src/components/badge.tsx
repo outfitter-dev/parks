@@ -152,7 +152,7 @@ function resolveBadge(
   return { tone: tone ?? "neutral", variant: value as Emphasis };
 }
 
-type BadgeProps = useRender.ComponentProps<"span"> &
+type BadgeProps = Omit<useRender.ComponentProps<"span">, "render"> &
   Omit<VariantProps<typeof badgeVariants>, "variant"> & {
     /** The colour role. Defaults to neutral, or to the tone a legacy variant names. */
     tone?: Tone;
@@ -164,18 +164,25 @@ type BadgeProps = useRender.ComponentProps<"span"> &
     live?: boolean;
     /** Any glyph before the text (an icon, a loader), drawn at 12px. */
     icon?: ReactNode;
-    /** Makes it a round count: the number in place of the text. */
-    count?: number;
     /** The highest count shown in full; above it the badge reads max+. */
     max?: number;
-    /**
-     * Adds a trailing remove button that calls this. Not for counts, and not
-     * with a `render` that makes the badge itself a link or button.
-     */
-    onDismiss?: () => void;
-    /** The remove button's accessible name. Defaults to "Remove {label}". */
-    dismissLabel?: string;
-  };
+  } & (
+    | {
+        /** Makes it a round count: the number in place of the text. */
+        count?: number;
+        render?: useRender.ComponentProps<"span">["render"];
+        onDismiss?: never;
+        dismissLabel?: never;
+      }
+    | {
+        count?: never;
+        render?: never;
+        /** Adds a native remove button inside a noninteractive badge. */
+        onDismiss: () => void;
+        /** Defaults to "Remove {label}". Name badges with rich or ambiguous text. */
+        dismissLabel?: string;
+      }
+  );
 
 /** 7 · 1,234 · 99+: whole numbers, never below zero, in the reader's digits. */
 function formatCount(count: number, max: number) {
@@ -238,7 +245,7 @@ function Badge({
   const dismissible = !isCount && onDismiss != null;
   const labelText =
     typeof children === "string" || typeof children === "number"
-      ? String(children)
+      ? String(children).trim()
       : undefined;
   let content: ReactNode = label;
   if (isCount) {
@@ -280,7 +287,8 @@ function Badge({
           type="button"
           data-slot="badge-dismiss"
           aria-label={
-            dismissLabel ?? (labelText ? `Remove ${labelText}` : "Remove")
+            dismissLabel?.trim() ||
+            (labelText ? `Remove ${labelText}` : "Remove")
           }
           onClick={(event) => {
             event.stopPropagation();
@@ -328,7 +336,7 @@ function Badge({
       },
       props
     ),
-    render,
+    render: dismissible ? undefined : render,
     state: {
       slot: "badge",
       variant,

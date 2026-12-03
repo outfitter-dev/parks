@@ -25,6 +25,7 @@ import {
   CardHeader,
   CardLead,
   CardMeta,
+  CardTarget,
   CardTitle,
 } from "@outfitter/parks/components/card";
 import { Checkbox } from "@outfitter/parks/components/checkbox";
@@ -66,9 +67,11 @@ import {
 import { Input } from "@outfitter/parks/components/input";
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemGroup,
   ItemMeta,
+  ItemTarget,
   ItemTitle,
 } from "@outfitter/parks/components/item";
 import { Kbd, KbdGroup } from "@outfitter/parks/components/kbd";
@@ -378,7 +381,76 @@ export function BadgeDemo() {
   );
 }
 
+function FrameActions() {
+  const [saved, setSaved] = useState(false);
+  const [selected, setSelected] = useState(false);
+  const [tagged, setTagged] = useState(true);
+  const rowTarget = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+      <Card variant="outline" render={<article />}>
+        <CardHeader>
+          <CardTitle id="trail-filter-title" render={<h3 />}>
+            <CardTarget render={<a href="#trail-filter-row" />}>
+              Trail filters
+            </CardTarget>
+          </CardTitle>
+          <CardDescription>
+            See the filters applied to this map.
+          </CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-pressed={saved}
+            onClick={() => setSaved(!saved)}
+          >
+            Save filters
+          </Button>
+        </CardFooter>
+      </Card>
+      <ItemGroup
+        id="trail-filter-row"
+        render={<ul />}
+        aria-labelledby="trail-filter-title"
+        variant="bounded"
+      >
+        <Item render={<li />} selected={selected}>
+          <ItemContent>
+            <ItemTitle>
+              <ItemTarget
+                ref={rowTarget}
+                aria-pressed={selected}
+                onClick={() => setSelected(!selected)}
+              >
+                Riverside trail
+              </ItemTarget>
+            </ItemTitle>
+          </ItemContent>
+          {tagged && (
+            <ItemActions>
+              <Badge
+                dismissLabel="Remove Weekend filter"
+                onDismiss={() => {
+                  setTagged(false);
+                  rowTarget.current?.focus();
+                }}
+              >
+                Weekend
+              </Badge>
+            </ItemActions>
+          )}
+        </Item>
+      </ItemGroup>
+    </div>
+  );
+}
+
 export function CardDemo() {
+  const [selected, setSelected] = useState("Webhook");
+
   const alignments: ("end" | "start" | "between")[] = [
     "end",
     "start",
@@ -414,6 +486,13 @@ export function CardDemo() {
             <Button>Open</Button>
           </CardFooter>
         </Card>
+      </Specimen>
+      <Specimen
+        title="Independent actions"
+        note="The card link, save button, row selection and filter removal are independent targets."
+        className="block"
+      >
+        <FrameActions />
       </Specimen>
       <Specimen
         title="Footer alignment"
@@ -487,17 +566,20 @@ export function CardDemo() {
           variant="tray"
           className="mt-4 grid max-w-3xl gap-1.5 sm:grid-cols-3"
         >
-          {["Webhook", "Board thread", "MCP inbox"].map((label, index) => (
-            <Card
-              key={label}
-              size="sm"
-              render={<button type="button" />}
-              selected={index === 0}
-            >
+          {["Webhook", "Board thread", "MCP inbox"].map((label) => (
+            <Card key={label} size="sm" selected={selected === label}>
               <CardHeader>
-                <CardTitle>{label}</CardTitle>
+                <CardTitle>
+                  <CardTarget
+                    stretch
+                    aria-pressed={selected === label}
+                    onClick={() => setSelected(label)}
+                  >
+                    {label}
+                  </CardTarget>
+                </CardTitle>
                 <CardDescription>
-                  {index === 0 ? "Selected" : "Interactive"}
+                  {selected === label ? "Selected" : "Interactive"}
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -1111,7 +1193,7 @@ export function FeedbackDemo() {
                 <InboxDuotone />
               </Mark>
             </EmptyMedia>
-            <EmptyTitle>No asks waiting</EmptyTitle>
+            <EmptyTitle render={<h3 />}>No asks waiting</EmptyTitle>
             <EmptyDescription>
               When an agent asks you something, it shows up here.
             </EmptyDescription>

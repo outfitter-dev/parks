@@ -24,8 +24,7 @@ import { cnState } from "#lib/utils";
  *   other cards; cards inside it keep concentric corners).
  * - `size`: `sm`, `default`, `lg`. Every size goes through `frame`, so the
  *   radius follows the padding.
- * - `selected` (one brand ring) and `interactive` (hover ring, implied by
- *   rendering a link or button), read as data attributes.
+ * - `selected` (one brand ring) and hover feedback on the primary target.
  * - A card with no header, content or footer pads evenly on all sides.
  * - Content keeps the title's column: CardContent insets fields, choice
  *   cards, progress bars and bare inputs to it, and the card sets
@@ -35,15 +34,16 @@ import { cnState } from "#lib/utils";
  *   (#lib/header).
  */
 const cardVariants = cva(
-  "group/card frame text-card-foreground focus-visible:ring-focus-ring data-selected:ring-brand data-selected:hover:ring-brand *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm outline-none [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) focus-visible:ring-2 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-disabled:pointer-events-none data-disabled:opacity-50 data-interactive:cursor-pointer data-interactive:text-start data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)]",
+  "group/card frame text-card-foreground data-selected:ring-brand data-selected:hover:ring-brand *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-focus-ring flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) has-data-[slot=card-footer]:pb-0 has-[[data-slot=card-target][data-stretch]]:relative has-[>img:first-child]:pt-0 data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)] [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-2",
   {
     variants: {
       variant: {
         raised:
-          "bg-card ring-border-muted data-interactive:hover:ring-border-strong shadow-(--shadow-frame) ring-1",
+          "bg-card ring-border-muted [&:not([data-selected]):has([data-slot=card-target]:hover:not(:disabled)):not(:has([data-slot=card]_[data-slot=card-target]:hover))]:ring-border-strong shadow-(--shadow-frame) ring-1",
         outline:
-          "bg-card ring-border data-interactive:hover:ring-border-strong ring-1",
-        filled: "bg-panel-fill data-interactive:hover:bg-fill",
+          "bg-card ring-border [&:not([data-selected]):has([data-slot=card-target]:hover:not(:disabled)):not(:has([data-slot=card]_[data-slot=card-target]:hover))]:ring-border-strong ring-1",
+        filled:
+          "bg-panel-fill [&:has([data-slot=card-target]:hover:not(:disabled)):not(:has([data-slot=card]_[data-slot=card-target]:hover))]:bg-fill",
         tray: "bg-muted gap-(--frame-space) [--frame-pad:--spacing(1.5)] [--tray-radius:calc(var(--frame-radius)-var(--frame-space))] **:data-[slot=card]:rounded-[calc(var(--tray-radius)*var(--corner-scale))]",
       },
     },
@@ -58,16 +58,15 @@ type CardProps = useRender.ComponentProps<"div"> &
     size?: "sm" | "default" | "lg";
     /** The one selected look: a brand ring. */
     selected?: boolean;
-    /** Hover feedback for a card that is a link or button. */
-    interactive?: boolean;
-    disabled?: boolean;
   };
 
 /**
  * @example
- * <Card variant="outline" size="sm" render={<button type="button" />} selected>
+ * <Card variant="outline" size="sm">
  *   <CardHeader>
- *     <CardTitle>Webhook</CardTitle>
+ *     <CardTitle render={<h3 />}>
+ *       <CardTarget render={<a href="/webhooks" />}>Webhook</CardTarget>
+ *     </CardTitle>
  *     <CardDescription>Posts each event to a URL.</CardDescription>
  *   </CardHeader>
  * </Card>
@@ -77,33 +76,14 @@ function Card({
   variant = "raised",
   size = "default",
   selected = false,
-  interactive,
-  disabled = false,
   render,
-  onClick,
   ...props
 }: CardProps) {
-  const isInteractive = interactive ?? Boolean(render);
-  // A disabled card that is a link or button can't be focused or activated.
-  const blocked = disabled && isInteractive;
-  const isButton = React.isValidElement(render) && render.type === "button";
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       { className: cnState(cardVariants({ variant }), className) },
-      props,
-      blocked
-        ? {
-            "aria-disabled": true,
-            tabIndex: -1,
-            ...(isButton && { disabled: true }),
-            // Capture runs before any handler on the rendered element.
-            onClickCapture: (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-            },
-          }
-        : { onClick }
+      props
     ),
     render,
     state: {
@@ -111,8 +91,6 @@ function Card({
       variant,
       size,
       selected,
-      interactive: isInteractive,
-      disabled,
     },
   });
 }
@@ -145,18 +123,53 @@ function CardLead({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cnState(
-        headerTitle,
-        "px-inset text-base font-semibold group-data-[size=sm]/card:text-sm",
-        className
-      )}
-      {...props}
-    />
-  );
+function CardTitle({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        ...{ "data-slot": "card-title" },
+        className: cnState(
+          headerTitle,
+          "px-inset text-base font-semibold group-data-[size=sm]/card:text-sm",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+  });
+}
+
+/** Use stretch only when the card contains no other controls. */
+function CardTarget({
+  className,
+  render,
+  stretch = false,
+  ...props
+}: useRender.ComponentProps<"button"> & { stretch?: boolean }) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        ...(!render && { type: "button" }),
+        ...{
+          "data-slot": "card-target",
+          "data-stretch": stretch ? "" : undefined,
+        },
+        className: cnState(
+          "rounded-xs text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+  });
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
@@ -239,6 +252,7 @@ export {
   CardFooter,
   CardLead,
   CardTitle,
+  CardTarget,
   CardMeta,
   CardAction,
   CardDescription,

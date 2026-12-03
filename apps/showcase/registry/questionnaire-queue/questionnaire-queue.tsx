@@ -24,6 +24,7 @@ import {
   ItemDescription,
   ItemHeader,
   ItemMeta,
+  ItemTarget,
   ItemTitle,
 } from "@outfitter/parks/components/item";
 import {
@@ -88,17 +89,17 @@ function QueueRow({
   onSelect: () => void;
 }) {
   return (
-    <Item
-      render={<button type="button" />}
-      size="sm"
-      onClick={onSelect}
-      aria-pressed={active}
-      selected={active}
-      className="gap-y-1"
-    >
+    <Item size="sm" selected={active} className="gap-y-1">
       <ItemHeader>
         <ItemTitle className="gap-2">
-          {ask.from}
+          <ItemTarget
+            stretch
+            aria-label={`${ask.from}: ${ask.title}`}
+            aria-pressed={active}
+            onClick={onSelect}
+          >
+            {ask.from}
+          </ItemTarget>
           {ask.source ? (
             <span className="text-muted-foreground font-normal">
               {ask.source}

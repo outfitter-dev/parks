@@ -2,37 +2,54 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Card, CardFooter } from "../packages/parks/src/components/card";
+import {
+  Card,
+  CardFooter,
+  CardTarget,
+  CardTitle,
+} from "../packages/parks/src/components/card";
 
 describe("Card", () => {
-  it("disables a button card natively and takes it out of the tab order", () => {
+  it("disables the target natively, not the surrounding frame", () => {
     const html = renderToStaticMarkup(
-      createElement(Card, {
-        disabled: true,
-        render: createElement("button", { type: "button" }),
-      })
+      createElement(
+        Card,
+        { render: createElement("article") },
+        createElement(CardTarget, { disabled: true }, "Webhook")
+      )
     );
-    expect(html).toMatch(/\sdisabled=""/u);
-    expect(html).toContain('aria-disabled="true"');
-    expect(html).toContain('tabindex="-1"');
+    expect(html).toMatch(/^<article[^>]*>/u);
+    expect(html).toMatch(
+      /<button[^>]*\stype="button"[^>]*\sdisabled="">Webhook<\/button>/u
+    );
   });
 
-  it("marks a disabled link card without a native disabled attribute", () => {
+  it("renders a named title link and separate action", () => {
     const html = renderToStaticMarkup(
-      createElement(Card, {
-        disabled: true,
-        render: createElement("a", { href: "/zion" }),
-      })
+      createElement(
+        Card,
+        {},
+        createElement(
+          CardTitle,
+          { render: createElement("h3") },
+          createElement(
+            CardTarget,
+            { render: createElement("a", { href: "/zion" }) },
+            "Zion"
+          )
+        ),
+        createElement(
+          CardFooter,
+          {},
+          createElement("button", { type: "button" }, "Save")
+        )
+      )
     );
-    expect(html).not.toMatch(/\sdisabled=""/u);
-    expect(html).toContain('aria-disabled="true"');
-    expect(html).toContain('tabindex="-1"');
-  });
-
-  it("leaves a plain disabled card alone", () => {
-    const html = renderToStaticMarkup(createElement(Card, { disabled: true }));
-    expect(html).not.toContain("aria-disabled");
-    expect(html).not.toContain("tabindex");
+    expect(html).toMatch(/<h3[^>]*><a[^>]*href="\/zion"[^>]*>Zion<\/a><\/h3>/u);
+    expect(html).toMatch(
+      /<\/h3><div[^>]*><button type="button">Save<\/button>/u
+    );
+    expect(html).not.toContain('data-stretch=""');
   });
 });
 
