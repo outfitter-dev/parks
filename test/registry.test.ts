@@ -64,10 +64,9 @@ describe("registry", () => {
         expect(item.css).toBeUndefined();
       });
 
-      // The site deploys from main before npm has the release, and `shadcn
-      // add` installs whatever the dependency allows. A block that needs
-      // newer components names its first release, so an install fails
-      // until that release exists rather than copying a block that cannot load.
+      // A block that needs newer components names its first release. The
+      // production preflight installs the generated block from public npm,
+      // so the live registry stays unchanged until that release is available.
       it("names a first Parks release no later than the next one", () => {
         const floor = (item.dependencies ?? [])
           .find((dependency) => dependency.startsWith(`${PARKS}@`))

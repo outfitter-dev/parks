@@ -46,6 +46,8 @@ bun run lint:ui-source   # package and registry theme rules, plus showcase opaci
 bun run check:consumer   # install the packed package into a throwaway app
 ```
 
+Production deploys check every block in the built registry with `shadcn add` in a clean app against public npm. If any install fails, the deploy stops and the current showcase and registry stay live. To check without deploying, run `bun run build`, then `bun run check:registry-npm`. The packed consumer check is separate and does not prove an npm release is available.
+
 See `AGENTS.md` for the rules of the repo.
 
 ## License
