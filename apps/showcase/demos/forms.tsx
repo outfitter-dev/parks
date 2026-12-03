@@ -436,7 +436,11 @@ export function FormsDemo() {
         className="grid max-w-md grid-cols-1 items-stretch"
       >
         <Combobox>
-          <ComboboxInput placeholder="Choose an agent" aria-label="Agent" />
+          <ComboboxInput
+            placeholder="Choose an agent"
+            aria-label="Agent"
+            showClear
+          />
           <ComboboxContent>
             <ComboboxEmpty>No agent by that name.</ComboboxEmpty>
             <ComboboxList>

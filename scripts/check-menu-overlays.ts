@@ -77,6 +77,19 @@ try {
 
   await go("forms");
   const agent = page.getByRole("combobox", { name: "Agent", exact: true });
+  const agentControls = page.locator("[data-slot=input-group]").filter({
+    has: agent,
+  });
+  const showOptions = agentControls.getByRole("button", {
+    name: "Show options",
+    exact: true,
+  });
+  const clear = agentControls.getByRole("button", {
+    name: "Clear",
+    exact: true,
+  });
+  await showOptions.waitFor();
+  await clear.waitFor({ state: "hidden" });
   await agent.fill("mardy");
   const mardy = page.getByRole("option", { name: "Mardy", exact: true });
   await mardy.waitFor();
@@ -90,6 +103,16 @@ try {
       throw new Error("Selecting a combobox item must fill the input");
     }
   });
+  await clear.waitFor();
+  assert.equal(await showOptions.count(), 0, "Clear replaces Show options");
+  await clear.click();
+  await focused(agent);
+  assert.equal(await agent.inputValue(), "");
+  await clear.waitFor({ state: "hidden" });
+  await showOptions.click();
+  await mardy.waitFor();
+  await agent.press("Escape");
+  await focused(agent);
   await agent.fill("not-an-agent");
   await page.getByText("No agent by that name.").waitFor();
   await agent.press("Escape");
@@ -102,7 +125,7 @@ try {
   await remove.waitFor({ state: "hidden" });
   await focused(channels);
   console.log(
-    "Combobox: filter, highlight, select, empty state, remove chip, input focus."
+    "Combobox: filter, highlight, select, clear and restore options, empty state, remove chip, input focus."
   );
 
   await go("overlays");

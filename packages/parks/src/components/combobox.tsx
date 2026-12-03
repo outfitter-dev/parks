@@ -58,7 +58,13 @@ function ComboboxClear({
     <ComboboxPrimitive.ComboboxClear
       data-slot="combobox-clear"
       aria-label="Clear"
-      render={<InputGroupButton variant="ghost" size="icon-xs" />}
+      render={
+        <InputGroupButton
+          variant="ghost"
+          size="icon-xs"
+          data-combobox-clear=""
+        />
+      }
       className={cnState(className)}
       {...props}
     >
@@ -100,7 +106,7 @@ function ComboboxInput({
             render={<InputGroupButton size="icon-xs" variant="ghost" />}
             aria-label={triggerLabel}
             data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-open:bg-transparent"
+            className="group-has-data-combobox-clear/input-group:hidden data-open:bg-transparent"
             disabled={disabled}
           />
         )}
