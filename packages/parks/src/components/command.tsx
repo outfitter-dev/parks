@@ -75,6 +75,7 @@ function CommandInput({
       <InputGroup className="bg-fill-subtle h-(--control-h)! rounded-lg! border-transparent shadow-none! *:data-[slot=input-group-addon]:pl-2!">
         <CommandPrimitive.Input
           data-slot="command-input"
+          data-input-group-control=""
           className={cnState(
             "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
             className

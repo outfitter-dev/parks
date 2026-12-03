@@ -111,7 +111,14 @@ function InputGroupAddon({
           "button, a[href], input, textarea, select, label, [role=button], [tabindex], [contenteditable]"
         );
         if (!action || !e.currentTarget.contains(action)) {
-          control?.current?.focus();
+          const input =
+            control?.current ??
+            e.currentTarget
+              .closest('[data-slot="input-group"]')
+              ?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+                ":scope > [data-input-group-control]"
+              );
+          input?.focus();
         }
       }}
       {...props}

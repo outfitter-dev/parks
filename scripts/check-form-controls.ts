@@ -233,6 +233,18 @@ async function formExamples(page: Page) {
   assert.equal(await agent.inputValue(), "Mardy");
 }
 
+async function commandPalette(page: Page, url: string) {
+  await page.goto(`${url}/components/overlays`);
+  await page.getByRole("button", { name: "Open palette" }).click();
+  const dialog = page.getByRole("dialog", { name: "Command Palette" });
+  const search = dialog.getByPlaceholder("Search or jump to…");
+  await search.evaluate((input) => input.blur());
+  await dialog.locator("[data-slot=input-group-addon]").click();
+  await assertFocus(search, "command magnifier focuses the search input");
+  await page.keyboard.type("Routing");
+  await dialog.getByRole("option", { name: "Routing", exact: true }).waitFor();
+}
+
 let url = process.argv.at(2);
 if (!url) {
   server.listen(0, "127.0.0.1");
@@ -255,6 +267,7 @@ try {
     await notes(page);
     await otp(page);
     await formExamples(page);
+    await commandPalette(page, url);
     assert.deepEqual(errors, []);
     console.log(
       "Form controls: native values and reset, addon focus, switch and toggle keyboard behavior, OTP paste and simulated replacement passed"
