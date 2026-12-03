@@ -1,6 +1,7 @@
 name: CI
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 permissions:
@@ -19,6 +20,22 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      # A version PR can wait behind a new changeset after it was checked. Reject that
+      # stale bump so Release can refresh it to include every changeset on main.
+      - name: Check the queued version includes all changesets
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          base_version=$(gh api "repos/$GITHUB_REPOSITORY/contents/packages/parks/package.json?ref=$BASE_SHA" --jq .content | base64 --decode | jq -er .version)
+          version=$(jq -er .version packages/parks/package.json)
+          pending=$(find .changeset -name '*.md' ! -name README.md | wc -l)
+          if [ "$version" != "$base_version" ] && [ "$pending" -ne 0 ]; then
+            echo "::error::The queued version bump leaves $pending changesets. Wait for the refreshed version PR."
+            exit 1
+          fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
