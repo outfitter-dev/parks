@@ -23,7 +23,23 @@ bun run ui:add <component> [<component>...]
 
 The CLI has no Solar support. Because `components.json` sets `iconLibrary` to `solar`, it leaves each icon as an `<IconPlaceholder lucide="…" …/>`. The script replaces each placeholder with the Solar icon that `packages/parks/icons.json` maps that Lucide name to, adds the per-icon import, and removes the placeholder import. If a name has no mapping it stops and lists it: add the name to `icons.json` and run `bun run ui:add --fix-only`.
 
-The script also fixes a CLI 4.23.0 bug that writes the `#lib/utils` import as `from "cn"` and adds the unrelated npm package `cn`. Review the result before committing: Base UI `className` callbacks still need `cnState`, which `test/ui-boundary.test.ts` checks.
+The script also repairs generated `from "cn"` imports to use `#lib/utils` and drops the unrelated npm package `cn`. Review the result before committing: Base UI `className` callbacks still need `cnState`, which `test/ui-boundary.test.ts` checks.
+
+For a UI SDK migration, generate the upstream recipe in an isolated worktree. For example:
+
+```sh
+bun run ui:add https://ui.shadcn.com/r/styles/ui-sdk-nova/select.json --yes --overwrite
+bun install
+```
+
+Use the recipe for its interaction parts, not its styling defaults. Keep Parks’ visual recipes and Solar icons. Keep `@ui-sdk/core` and `@ui-sdk/react` on the same tested version in Parks: the Nova recipe imports the SDK but may not declare it. The public Parks stylesheet declares the SDK layer before Tailwind; apps do not import an extra stylesheet or register an agent bridge to use ordinary controls.
+
+### Shared controls
+
+- Use `Field` with `FieldLabel`, `FieldDescription` and `FieldError` to describe one control. SDK-backed controls join their nearest Field; compose native controls with `FieldControl render={<Input />}` to get the same labeling and description. Standalone `Label` remains a native label; connect existing controls with `htmlFor`. Set `invalid` on Field for application validation.
+- Use `Button` for ordinary actions and pass an explicit `type` for submit and reset. Render an anchor with `render={<a href="…" />}` for navigation. Button actions can read `details.source` from the second `onClick` argument.
+- Use `Checkbox` with `checked` or `defaultChecked`, including `"indeterminate"`. Use `RadioGroup` with string values and `null` for no selection. Both use native form names and values; their change details distinguish user interaction from reset. Keep controlled state and persistence in the app.
+- For radio cards that wrap a `Field` in a `FieldLabel`, keep `htmlFor` for click and focus behavior and set the radio’s `aria-labelledby` to the card title’s ID. Let `FieldDescription` supply the description, not the name.
 
 Re-adding a component that already exists overwrites the file. Badge, Button, Alert and DropdownMenuItem carry the Parks tone model (below), so diff a re-added copy against git and keep the `tone` handling.
 
@@ -99,6 +115,7 @@ A chip is a `Badge`: `size` (`xs`, `sm`, `default`, `lg`) and `mono` for code, p
 These come from shadcn as is, tuned to the tokens above. The workbench shows each one under Components: Forms, Overlays and toasts, Disclosure, and Groups and pages.
 
 - **Forms.** `Field` wraps a label, control, description and `FieldError`. Over a text control (Input, Textarea, InputGroup, Select, Combobox chips) the label and hint start at `ps-field`, where the control's text starts. Only `FieldError` turns red; the label and input text stay neutral. A radio choice with a description is a choice card, and the checked card takes the brand ring. `InputGroup`, `InputOTP` and `Combobox` draw at `--control-h` on the `field` fill.
+- **Select and Dialog.** Parks styles these UI SDK controls. Name a Select with `FieldLabel` inside a `Field`, or with `SelectLabel` or `aria-label` when standalone. Use `SelectGroupLabel` for headings inside the list. For object options use `itemToValue` to submit a stable ID; handle changes in the app using the SDK's `reason` and `source`. `SelectContent` owns the scroll affordances and aligns the selected row on pointer and keyboard when there is room. `DialogContent` owns the backdrop and mounting; nest a second `Dialog` in the first one's content so dismissal and focus return follow the interaction order.
 - **Overlays.** `AlertDialog` confirms what can't be undone; its Cancel is a secondary button and it has no close button. `Sheet` slides in from an edge for the small-screen nav overlay or a detail panel. `HoverCard` previews an agent, person or PR.
 - **Palette and toasts.** `Command` (cmdk) is the command palette and quick switcher; `CommandDialog` opens it in a dialog. `Toaster` and `toast` come from `#components/toast`, built on Base UI's Toast (Sonner is gone). Call `toast.add({ type, title, description, actionProps })` or `toast.promise(p, { loading, success, error })`; like Alert only the glyph takes the tone. cmdk brings in a few Radix packages as its own dependencies; nothing else in `packages/parks` uses Radix.
 - **Rows in popups.** Combobox and Command rows use `popupRow` from `lib/row.ts`, the same shape as menu rows, with their own state classes: `comboboxRowState` keys on `data-highlighted`, and `commandRowState` on `data-[selected=true]`, because cmdk always sets `data-selected`.

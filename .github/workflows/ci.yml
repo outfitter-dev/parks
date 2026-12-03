@@ -54,6 +54,7 @@ jobs:
         run: bun run deploy:check
       - name: Install Chromium for rendered checks
         run: bunx playwright-core install --with-deps chromium-headless-shell
+      - run: bun scripts/check-questionnaire.ts
       # Measures rendered buttons and badges against the optical spacing model.
       - run: bun run check:spacing
       # Fails when the generated glyph offsets no longer match the Solar glyphs.

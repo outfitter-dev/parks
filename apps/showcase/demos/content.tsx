@@ -14,18 +14,9 @@ import { Message } from "@outfitter/parks/components/message";
 import { Prose } from "@outfitter/parks/components/prose";
 import {
   Questionnaire,
-  QuestionnaireActions,
   QuestionnaireChoice,
-  QuestionnaireChoiceDescription,
   QuestionnaireChoices,
-  QuestionnaireDescription,
-  QuestionnaireInput,
   QuestionnaireItem,
-  QuestionnaireNext,
-  QuestionnairePrevious,
-  QuestionnaireProgress,
-  QuestionnaireSkip,
-  QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@outfitter/parks/components/questionnaire";
 import {
@@ -44,9 +35,9 @@ import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon } from "@solar-icons/react/linear/refresh";
 import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
-import { useState } from "react";
 
 import { Specimen } from "./kit";
+import { QuestionnaireWalkthrough } from "./questionnaire-walkthrough";
 
 export function AttachmentDemo() {
   return (
@@ -235,26 +226,7 @@ export function ResizableDemo() {
   );
 }
 
-const channelChoices = [
-  {
-    value: "outfitter",
-    label: "#outfitter",
-    description: "Everything, for anyone following along.",
-  },
-  {
-    value: "toolkit",
-    label: "#toolkit",
-    description: "Shared trails: Zion, Denali, Acadia.",
-  },
-  {
-    value: "signals",
-    label: "#signals",
-    description: "Alerts and automated notices only.",
-  },
-];
-
 export function QuestionnaireDemo() {
-  const [submitted, setSubmitted] = useState<string | null>(null);
   return (
     <>
       <Specimen
@@ -262,69 +234,7 @@ export function QuestionnaireDemo() {
         note="One question at a time. Press a letter to pick a choice, Enter to move on, and the arrow keys to move between choices."
         className="block max-w-lg"
       >
-        <Questionnaire
-          shortcuts="letters"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            setSubmitted(
-              [...data.entries()]
-                .map(([key, value]) => `${key}=${String(value)}`)
-                .join(", ")
-            );
-          }}
-        >
-          <QuestionnaireProgress />
-          <QuestionnaireItem name="channel" required>
-            <QuestionnaireTitle>
-              Where should Bartram post its run summaries?
-            </QuestionnaireTitle>
-            <QuestionnaireChoices>
-              {channelChoices.map((choice) => (
-                <QuestionnaireChoice key={choice.value} value={choice.value}>
-                  {choice.label}
-                  <QuestionnaireChoiceDescription>
-                    {choice.description}
-                  </QuestionnaireChoiceDescription>
-                </QuestionnaireChoice>
-              ))}
-            </QuestionnaireChoices>
-          </QuestionnaireItem>
-          <QuestionnaireItem name="events" multiple>
-            <QuestionnaireTitle>
-              Which events should wake it?
-            </QuestionnaireTitle>
-            <QuestionnaireDescription>
-              Pick any that apply.
-            </QuestionnaireDescription>
-            <QuestionnaireChoices>
-              <QuestionnaireChoice value="pr-review">
-                A review on its pull request
-              </QuestionnaireChoice>
-              <QuestionnaireChoice value="ci-failed">
-                A failed check
-              </QuestionnaireChoice>
-              <QuestionnaireChoice value="mention">
-                A mention in a thread
-              </QuestionnaireChoice>
-            </QuestionnaireChoices>
-          </QuestionnaireItem>
-          <QuestionnaireItem name="note">
-            <QuestionnaireTitle>Anything it should know?</QuestionnaireTitle>
-            <QuestionnaireInput placeholder="Optional" />
-          </QuestionnaireItem>
-          <QuestionnaireActions>
-            <QuestionnairePrevious />
-            <QuestionnaireSkip />
-            <QuestionnaireNext />
-            <QuestionnaireSubmit>Save</QuestionnaireSubmit>
-          </QuestionnaireActions>
-        </Questionnaire>
-        {submitted ? (
-          <p className="text-muted-foreground mt-3 font-mono text-xs">
-            {submitted}
-          </p>
-        ) : null}
+        <QuestionnaireWalkthrough />
       </Specimen>
       <Specimen
         title="Indicators"

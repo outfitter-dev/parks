@@ -129,18 +129,20 @@ function dataTableSelectColumn<TData extends RowData>() {
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
-          table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
         }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(value)}
+        onCheckedChange={(value) =>
+          table.toggleAllPageRowsSelected(value === true)
+        }
         aria-label="Select all rows on this page"
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(value)}
+        onCheckedChange={(value) => row.toggleSelected(value === true)}
         aria-label="Select row"
       />
     ),
@@ -304,7 +306,9 @@ function DataTableViewOptions<TData extends RowData>({
               <DropdownMenuCheckboxItem
                 key={column.id}
                 checked={column.getIsVisible()}
-                onCheckedChange={(value) => column.toggleVisibility(value)}
+                onCheckedChange={(value) =>
+                  column.toggleVisibility(value === true)
+                }
               >
                 {labels?.[column.id] ?? column.id}
               </DropdownMenuCheckboxItem>
@@ -396,7 +400,11 @@ function DataTablePagination<TData extends RowData>({
         <Select
           items={sizes}
           value={String(pageSize)}
-          onValueChange={(value) => table.setPageSize(Number(value))}
+          onValueChange={(value) => {
+            if (value !== null) {
+              table.setPageSize(Number(value));
+            }
+          }}
         >
           <SelectTrigger size="sm" className="w-16" aria-label="Rows per page">
             <SelectValue />

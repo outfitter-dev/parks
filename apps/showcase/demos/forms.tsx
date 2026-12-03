@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@outfitter/parks/components/button";
 import { Checkbox } from "@outfitter/parks/components/checkbox";
 import {
   Combobox,
@@ -17,6 +18,7 @@ import {
 import {
   Field,
   FieldContent,
+  FieldControl,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -63,6 +65,65 @@ const channels = [
   "test-routing",
 ];
 
+function ParkVisitForm() {
+  const [summary, setSummary] = useState("");
+
+  return (
+    <form
+      aria-label="Park visit"
+      className="flex max-w-md flex-col gap-4"
+      onReset={() => setSummary("")}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const route = data.get("route");
+        const choices = [
+          route === "summit" ? "Summit" : "Meadow",
+          data.has("map") ? "map included" : "no map",
+          ...(data.has("permit") ? ["overnight permit"] : []),
+        ];
+        setSummary(choices.join(" · "));
+      }}
+    >
+      <Field orientation="horizontal">
+        <Checkbox defaultChecked="indeterminate" name="map" value="yes" />
+        <FieldContent>
+          <FieldLabel>Include a map</FieldLabel>
+          <FieldDescription>Save a trail map with the route.</FieldDescription>
+        </FieldContent>
+      </Field>
+      <Field disabled orientation="horizontal">
+        <Checkbox defaultChecked name="permit" />
+        <FieldLabel>Overnight permit</FieldLabel>
+      </Field>
+      <FieldSet>
+        <FieldLegend variant="label">Route</FieldLegend>
+        <RadioGroup aria-label="Route" defaultValue="meadow" name="route">
+          <Field orientation="horizontal">
+            <RadioGroupItem value="meadow" />
+            <FieldLabel>Meadow</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <RadioGroupItem disabled value="ridge" />
+            <FieldLabel>Ridge</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <RadioGroupItem value="summit" />
+            <FieldLabel>Summit</FieldLabel>
+          </Field>
+        </RadioGroup>
+      </FieldSet>
+      <div className="flex gap-2">
+        <Button type="submit">Save visit</Button>
+        <Button type="reset" variant="secondary">
+          Reset visit
+        </Button>
+      </div>
+      <output aria-label="Saved visit">{summary}</output>
+    </form>
+  );
+}
+
 export function FormsDemo() {
   return (
     <>
@@ -73,22 +134,23 @@ export function FormsDemo() {
       >
         <FieldGroup className="max-w-md">
           <Field>
-            <FieldLabel htmlFor="field-agent">Agent name</FieldLabel>
-            <Input id="field-agent" placeholder="mardy" />
+            <FieldLabel>Agent name</FieldLabel>
+            <FieldControl render={<Input placeholder="mardy" />} />
             <FieldDescription>Lowercase, used in mentions.</FieldDescription>
           </Field>
-          <Field data-invalid>
-            <FieldLabel htmlFor="field-url">Webhook URL</FieldLabel>
-            <Input
-              id="field-url"
-              aria-invalid
+          <Field invalid>
+            <FieldLabel>Webhook URL</FieldLabel>
+            <FieldControl
               defaultValue="http://not-https.example"
+              render={<Input />}
             />
             <FieldError>Use an https URL.</FieldError>
           </Field>
           <Field>
-            <FieldLabel htmlFor="field-note">Note</FieldLabel>
-            <Textarea id="field-note" placeholder="What this agent is for" />
+            <FieldLabel>Note</FieldLabel>
+            <FieldControl
+              render={<Textarea placeholder="What this agent is for" />}
+            />
           </Field>
           <Field orientation="horizontal">
             <Checkbox id="field-digest" />
@@ -100,6 +162,14 @@ export function FormsDemo() {
             </FieldContent>
           </Field>
         </FieldGroup>
+      </Specimen>
+
+      <Specimen
+        title="Native form"
+        note="The form reads named values; reset restores default choices."
+        className="block"
+      >
+        <ParkVisitForm />
       </Specimen>
 
       <Specimen
@@ -152,10 +222,13 @@ export function FormsDemo() {
                 >
                   <Field orientation="horizontal">
                     <FieldContent>
-                      <FieldTitle>{option.label}</FieldTitle>
+                      <FieldTitle id={`delivery-title-${option.value}`}>
+                        {option.label}
+                      </FieldTitle>
                       <FieldDescription>{option.detail}</FieldDescription>
                     </FieldContent>
                     <RadioGroupItem
+                      aria-labelledby={`delivery-title-${option.value}`}
                       id={`delivery-${option.value}`}
                       value={option.value}
                     />

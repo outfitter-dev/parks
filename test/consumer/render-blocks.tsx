@@ -8,8 +8,6 @@ import {
   SidebarRail,
 } from "./components/parks/app-shell/app-sidebar";
 import type { AppNavigation } from "./components/parks/app-shell/app-sidebar";
-import { AskQueue } from "./components/parks/ask-queue/ask-queue";
-import { Ask } from "./components/parks/ask/ask";
 import { CodeBlock } from "./components/parks/code-block/code-block";
 import { QuestionnaireQueue } from "./components/parks/questionnaire-queue/questionnaire-queue";
 import { QuestionnaireForm } from "./components/parks/questionnaire/questionnaire";
@@ -58,9 +56,11 @@ const renders: [string, string, string[], string[]?][] = [
         name="canonical"
         question="Which trail?"
         options={options}
+        layout="tray"
+        shortcuts="letters"
       />
     ),
-    ["Which trail?", "Recommended"],
+    ["Which trail?", "Recommended", 'data-slot="card"'],
   ],
   [
     "questionnaire-queue",
@@ -68,23 +68,11 @@ const renders: [string, string, string[], string[]?][] = [
     ["Questions", "Nothing waiting"],
   ],
   [
-    "ask",
+    "questionnaire-queue with answers",
     renderToStaticMarkup(
-      <Ask
-        name="merge"
-        question="Merge sequoia#47 once checks pass?"
-        options={options}
-        layout="tray"
-        shortcuts="letters"
-      />
-    ),
-    ["Merge sequoia#47", "Recommended", 'data-slot="card"'],
-  ],
-  [
-    "ask-queue",
-    renderToStaticMarkup(
-      <AskQueue
+      <QuestionnaireQueue
         title="Needs you"
+        answers={{ a1: ["Approve"] }}
         asks={[
           {
             id: "a1",
@@ -103,7 +91,7 @@ const renders: [string, string, string[], string[]?][] = [
         ]}
       />
     ),
-    ["Needs you", "Mardy", "Bartram", "Answered"],
+    ["Needs you", "Mardy", "Bartram", "Answered", 'data-checked=""'],
   ],
   [
     "code-block",
