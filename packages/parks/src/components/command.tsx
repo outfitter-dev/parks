@@ -16,6 +16,7 @@ import { InputGroup, InputGroupAddon } from "#components/input-group";
 import { commandRowState, popupRow } from "#lib/row";
 import { cnState } from "#lib/utils";
 
+// Keep cmdk's ranking and custom filters until the SDK can preserve its force-mounted items.
 function Command({
   className,
   ...props

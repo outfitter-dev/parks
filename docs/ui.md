@@ -67,6 +67,8 @@ Disclosure rows that open in place, such as a `TraceStep` with output, stay on C
 
 Menu, select and nav rows share one recipe in `packages/parks/src/lib/row.ts`, so weight, padding, icon size and the highlighted state match. Use `NavItem` for a nav link (`current` sets `aria-current="page"` and the same fill as a selected Item; `size="sm"` for dense lists). Menu items, labels and sub-menu triggers take `indent` to line up past an icon column; shadcn's `inset` still works as an alias, but it is not the `--inset` text padding.
 
+For actions in Breadcrumb overflow and Data Table, use the same `DropdownMenu` parts. Use `onSelect` for action items so keyboard and pointer selection both run the action, or `render` to give a navigation item its own link. Items close the menu by default; checkbox and radio items keep it open unless they set `closeOnSelect`. Combobox shares the row recipe, but keeps focus in the input; its chip list anchors to `ComboboxChips` and each chip gets the selected item's `value`.
+
 ## Cards and headers
 
 `CardFooter` aligns actions to the end by default. Use `align="start"` for leading actions or `align="between"` to place actions at opposite edges. A full-width action can use `className="w-full"` on the button.
@@ -76,6 +78,10 @@ Every card-like box is a `Card`. `variant` sets the look: `raised` (the default)
 Keep the frame noninteractive. Place a `CardTarget` (a native button by default, or a link with `render`) in the title and keep independent controls in `CardAction`, `CardFooter` or the content. As with `ItemTarget`, `stretch` is only for cards with a single action and no selectable text. Disable a button on the target itself; display text instead of rendering a destination that cannot be followed.
 
 Use `PopoverContent variant="frame"` for a floating panel that shares the surrounding shell’s typography, corners and shadow. The shell owns the anchor, dimensions and positioning.
+
+Hover timing belongs on `Popover`; pass the anchor element to `PopoverContent` when positioning against something other than the trigger. Popup parts portal themselves; set `container` when the portal needs a different host. Give an icon-only tooltip trigger its own accessible name.
+
+`AlertDialog` uses the Dialog frame and initially focuses `AlertDialogCancel`. The application owns the consequential action and decides when it closes. `Sheet` uses SDK Dialog so its edge stays on `SheetContent`; it supports touch controls and outside taps, not swipe dismissal. `Command` keeps cmdk for its ranking and force-mounted items and uses the SDK-backed Dialog frame when opened as a palette.
 
 Card, Dialog, Popover and Alert headers share one grid (`packages/parks/src/lib/header.ts`): lead, title, description, meta, then actions. Meta and actions take their own columns, so an Alert with both a time and an action does not overlap. `CardLead` takes an icon, Mark or Avatar; `CardMeta` a time or count; `CardAction` any number of buttons. The lead and actions are boxes in the frame's corners, so they sit at its even padding with no text inset: a lead as far from the top as from the side, and its corner concentric with the card's. Only the title, description and meta add `--inset`; the `inset-on-corner-slot` source rule keeps it that way. Titles are `font-semibold` on frames (Card, Dialog) and `font-medium` on rows and popovers (Item, Popover, Alert). `GroupLabel` is the one overline style for a group of rows; menu and select labels use the same style.
 

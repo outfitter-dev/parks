@@ -26,11 +26,24 @@ import {
   CommandShortcut,
 } from "@outfitter/parks/components/command";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@outfitter/parks/components/dropdown-menu";
+import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@outfitter/parks/components/hover-card";
 import { Kbd } from "@outfitter/parks/components/kbd";
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@outfitter/parks/components/popover";
 import {
   Sheet,
   SheetClose,
@@ -161,6 +174,34 @@ export function OverlaysDemo() {
             </SheetContent>
           </Sheet>
         ))}
+      </Specimen>
+
+      <Specimen
+        title="Popover"
+        note="A floating panel can hold an action menu."
+      >
+        <Popover>
+          <PopoverTrigger render={<Button variant="secondary" />}>
+            Delivery details
+          </PopoverTrigger>
+          <PopoverContent>
+            <PopoverHeader>
+              <PopoverTitle>Failed delivery</PopoverTitle>
+            </PopoverHeader>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="secondary" />}>
+                Delivery actions
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem
+                  onSelect={() => toast.add({ title: "Retry queued" })}
+                >
+                  Retry delivery
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </PopoverContent>
+        </Popover>
       </Specimen>
 
       <Specimen

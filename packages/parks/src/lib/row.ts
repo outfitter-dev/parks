@@ -8,7 +8,7 @@
 /**
  * The shape of a row in a popup list, without its highlighted or disabled
  * state. Lists mark those states differently, so each list adds its own:
- * `menuRow` for menus and selects (focus), `comboboxRowState` for Base UI
+ * `menuRow` for menus and selects (focus), `comboboxRowState` for SDK
  * Combobox (data-highlighted), `commandRowState` for cmdk (data-selected).
  */
 export const popupRow =

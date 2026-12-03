@@ -844,6 +844,7 @@ export function MenusDemo() {
                 <BellOffIcon /> Mute for
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-40">
+                <DropdownMenuItem disabled>15 minutes</DropdownMenuItem>
                 <DropdownMenuItem>1 hour</DropdownMenuItem>
                 <DropdownMenuItem>Until tomorrow</DropdownMenuItem>
                 <DropdownMenuItem>Until I unmute</DropdownMenuItem>

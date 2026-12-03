@@ -25,7 +25,7 @@ import { PanelLeftCloseIcon } from "@solar-icons/react/linear/panel-left-close";
 import { PanelLeftOpenIcon } from "@solar-icons/react/linear/panel-left-open";
 import { SettingsIcon } from "@solar-icons/react/linear/settings";
 import { useState } from "react";
-import type { ComponentProps, ComponentType, RefObject } from "react";
+import type { ComponentProps, ComponentType } from "react";
 
 type NavIcon = ComponentType<{ className?: string }>;
 
@@ -219,7 +219,7 @@ export function SidebarRail({
   /** The container's gutter in px. */
   gutter: number;
   /** The rail column, which spans the frame's height. */
-  anchor: RefObject<HTMLDivElement | null>;
+  anchor: HTMLDivElement | null;
   onDock: () => void;
 }) {
   const {
@@ -237,11 +237,27 @@ export function SidebarRail({
     "relative grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-fill-subtle hover:text-foreground";
   return (
     <>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover
+        open={open}
+        onOpenChange={(next, details) => {
+          // Dismissing the overlapping panel exposes the rail trigger under a stationary pointer.
+          if (
+            next &&
+            details.reason === "trigger-hover" &&
+            details.event instanceof PointerEvent &&
+            details.event.relatedTarget instanceof Element &&
+            details.event.relatedTarget.closest("[data-sidebar-rail-panel]")
+          ) {
+            details.cancel();
+            return;
+          }
+          setOpen(next);
+        }}
+        openOnHover
+        delay={0}
+        closeDelay={200}
+      >
         <PopoverTrigger
-          openOnHover
-          delay={0}
-          closeDelay={200}
           render={
             <Button
               variant="ghost"
@@ -255,6 +271,7 @@ export function SidebarRail({
         </PopoverTrigger>
         <PopoverContent
           variant="frame"
+          data-sidebar-rail-panel=""
           anchor={anchor}
           side="right"
           align="start"

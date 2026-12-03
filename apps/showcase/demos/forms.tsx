@@ -12,8 +12,6 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
 } from "@outfitter/parks/components/combobox";
 import {
   Field,
@@ -437,16 +435,16 @@ export function FormsDemo() {
         note="Pick from a long list by typing. Rows share the menu row recipe; chips are Badge-sized."
         className="grid max-w-md grid-cols-1 items-stretch"
       >
-        <Combobox items={agentNames}>
+        <Combobox>
           <ComboboxInput placeholder="Choose an agent" aria-label="Agent" />
           <ComboboxContent>
             <ComboboxEmpty>No agent by that name.</ComboboxEmpty>
             <ComboboxList>
-              {(item: string) => (
+              {agentNames.map((item) => (
                 <ComboboxItem key={item} value={item}>
                   {item}
                 </ComboboxItem>
-              )}
+              ))}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
@@ -457,28 +455,23 @@ export function FormsDemo() {
 }
 
 function ChannelPicker() {
-  const anchor = useComboboxAnchor();
   const [value, setValue] = useState<string[]>(["outfitter", "signals"]);
   return (
-    <Combobox items={channels} multiple value={value} onValueChange={setValue}>
-      <ComboboxChips ref={anchor}>
-        <ComboboxValue>
-          {(selected: string[]) =>
-            selected.map((channel) => (
-              <ComboboxChip key={channel}>{channel}</ComboboxChip>
-            ))
-          }
-        </ComboboxValue>
+    <Combobox multiple value={value} onValueChange={setValue}>
+      <ComboboxChips>
+        {value.map((channel) => (
+          <ComboboxChip key={channel} value={channel} />
+        ))}
         <ComboboxChipsInput placeholder="Add a channel" aria-label="Channels" />
       </ComboboxChips>
-      <ComboboxContent anchor={anchor}>
+      <ComboboxContent>
         <ComboboxEmpty>No channel by that name.</ComboboxEmpty>
         <ComboboxList>
-          {(item: string) => (
+          {channels.map((item) => (
             <ComboboxItem key={item} value={item}>
               {item}
             </ComboboxItem>
-          )}
+          ))}
         </ComboboxList>
       </ComboboxContent>
     </Combobox>
