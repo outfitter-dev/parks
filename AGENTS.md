@@ -12,6 +12,7 @@ Read `README.md` and `docs/ui.md` before changing components or tokens. `docs/ui
 
 ## Rules
 
+- Read [Building UI with Parks](docs/authoring.md) before building or reviewing a screen. Compose existing primitives, and treat a second independent implementation of the same affordance as a review blocker.
 - This repository is public. Fixtures only: no real people, customer or product data, credentials or internal links. Fixture names come from National Parks and famous explorers and naturalists.
 - `packages/parks` imports only its own files and the packages it declares, and never names a product that uses it. Components use colour roles and the Tailwind scale: no literal colours or palette steps, no `/NN` opacity, no `dark:` overrides, no lengths beyond 1px and 2px hairlines. `bun run lint:ui-source` enforces theme usage, and `test/ui-boundary.test.ts` checks package boundaries.
 - Run the Parks linter on registry code to verify component usage. Reserve tests for behavior the linter cannot verify, such as rendering, interactions and package loading.

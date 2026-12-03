@@ -10,6 +10,8 @@ bun add @outfitter/parks
 
 React 19 and Tailwind CSS 4 are peer dependencies.
 
+Read [Building UI with Parks](https://github.com/outfitter-dev/parks/blob/main/docs/authoring.md) for composing screens from shared primitives and verifying their behavior.
+
 ## Use
 
 Import the stylesheet once from your app's root CSS. It brings in Tailwind, the Parks tokens and Outfitter's default theme, and tells Tailwind to scan the package's components.
