@@ -29,7 +29,7 @@ Re-adding a component that already exists overwrites the file. Badge, Button, Al
 
 ## Tone and emphasis
 
-Colour and emphasis are separate props. `tone` is the colour role: `neutral`, `info`, `success`, `warning`, `destructive`, `brand` or `merged` (`packages/parks/src/lib/tone.ts`). `variant` is emphasis only: Badge takes `tint` (default), `solid`, `outline`, `plain`; Button takes `solid` (default), `tint`, `secondary`, `outline`, `ghost`, `link`. Any tone works with any emphasis variant. A full-surface dismiss target uses `Button variant="backdrop"`; the caller places it over the region it dismisses and supplies the accessible action name. Never leave an `outline` button on its own: a lone secondary action is `secondary` (grey); outline pairs with a solid button.
+Colour and emphasis are separate props. `tone` is the colour role: `neutral`, `info`, `success`, `warning`, `destructive`, `brand` or `merged` (`packages/parks/src/lib/tone.ts`). `variant` is emphasis only: Badge takes `tint` (default), `solid`, `outline`, `plain`; Button takes `solid` (default), `tint`, `secondary`, `outline`, `ghost`, `link`. Any tone works with any emphasis variant. A full-surface dismiss target uses `Button variant="backdrop"`; the caller places it over the region it dismisses and supplies the accessible action name. Never leave an `outline` button on its own: a lone secondary action is `secondary` (grey); outline pairs with a solid button. Joined controls such as quantity steppers may use outline buttons inside a `ButtonGroup`.
 
 A component sets `data-tone` and its classes read the `--tone-*` roles from `globals.css` (`bg-tone-fill`, `text-tone-foreground`, `ring-tone-border`, `bg-tone-mark` and so on), so there is no compound class per tone and variant. Use the same utilities to give a custom element a tone: set `data-tone` on it.
 
@@ -48,6 +48,8 @@ Disclosure rows that open in place, such as a `TraceStep` with output, stay on C
 Menu, select and nav rows share one recipe in `packages/parks/src/lib/row.ts`, so weight, padding, icon size and the highlighted state match. Use `NavItem` for a nav link (`current` sets `aria-current="page"` and the same fill as a selected Item; `size="sm"` for dense lists). Menu items, labels and sub-menu triggers take `indent` to line up past an icon column; shadcn's `inset` still works as an alias, but it is not the `--inset` text padding.
 
 ## Cards and headers
+
+`CardFooter` aligns actions to the end by default. Use `align="start"` for leading actions or `align="between"` to place actions at opposite edges. A full-width action can use `className="w-full"` on the button.
 
 Every card-like box is a `Card`. `variant` sets the look: `raised` (the default), `outline` (an edge, no shadow, for dense cards in a list), `filled` (a panel fill, for stat tiles) and `tray` (a muted well that holds other cards, which take its concentric radius). `size` is `sm`, `default` or `lg`, and the radius follows the padding. `selected` is the one selected look, a brand ring; rendering a card as a link or button (`render`) makes it `interactive`. A card with no header, content or footer pads evenly, so a bare card needs no padding classes. Card content keeps the title's text column: `CardContent` insets fields, choice cards, progress bars and bare inputs, textareas, selects and input groups so their edge sits under the title, and an `Item size="xs"` row placed straight in the card lines up with it too. Bare text takes `ps-text` and other rows take `px-text`.
 

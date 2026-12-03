@@ -6,6 +6,8 @@
  * with a reason after the rule name.
  */
 
+import { buttonGroups } from "#rules/button-groups";
+
 type Rule = {
   id: string;
   message: string;
@@ -72,17 +74,21 @@ const partners = new Set([
 ]);
 
 /**
- * An outline Button with no solid or secondary Button near it.
+ * An outline Button outside a ButtonGroup with no solid or secondary Button near it.
  * @yields {{ index: number; match: string }} each lone outline Button tag
  */
 function* loneOutlineButtons(text: string) {
+  const groups = buttonGroups(text);
   const tags = Array.from(text.matchAll(buttonTag), (found) => ({
     index: found.index,
     tag: found[0],
     variant: variantOf(found[0]),
   }));
   for (const { index, tag, variant } of tags) {
-    if (variant !== "outline") {
+    if (
+      variant !== "outline" ||
+      groups.some((group) => index > group.start && index < group.end)
+    ) {
       continue;
     }
     const paired = tags.some(
@@ -200,7 +206,7 @@ const rules: readonly Rule[] = [
   {
     id: "lone-outline-button",
     message:
-      'Pair an outline Button with a solid one, or use variant="secondary" on its own.',
+      'Pair an outline Button with a solid one, place it in a ButtonGroup, or use variant="secondary" on its own.',
     find: loneOutlineButtons,
   },
   {

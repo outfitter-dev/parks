@@ -206,12 +206,26 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+const cardFooterAlignment = {
+  start: "justify-start",
+  end: "justify-end",
+  between: "justify-between",
+};
+
+function CardFooter({
+  className,
+  align = "end",
+  ...props
+}: React.ComponentProps<"div"> & {
+  align?: "start" | "end" | "between";
+}) {
   return (
     <div
       data-slot="card-footer"
+      data-align={align}
       className={cnState(
-        "mt-auto flex items-end justify-end gap-2 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat)",
+        "mt-auto flex items-end gap-2 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat)",
+        cardFooterAlignment[align],
         className
       )}
       {...props}
