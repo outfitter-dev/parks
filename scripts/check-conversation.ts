@@ -71,15 +71,26 @@ async function checkTrace(page: Page, baseUrl: URL) {
     exact: true,
   });
   const status = step.getByRole("status");
+  const liveRegion = await status.elementHandle();
+  const chevron = await trigger.locator(":scope > svg").elementHandle();
+  const waitForRotation = async (rotation: string) => {
+    await page.waitForFunction(
+      ({ icon, expected }) => getComputedStyle(icon).rotate === expected,
+      { icon: chevron, expected: rotation }
+    );
+  };
   assert.equal(await status.count(), 1);
+  assert.equal(await status.getAttribute("aria-atomic"), "true");
   assert.equal(
     await status.textContent(),
     "Adding the deprecation header: Running"
   );
+  await waitForRotation("none");
 
   await trigger.press("Enter");
   await step.getByText("Waiting for the route update.").waitFor();
   assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+  await waitForRotation("90deg");
 
   await page.getByRole("button", { name: "Finish trace update" }).click();
   await step
@@ -90,7 +101,11 @@ async function checkTrace(page: Page, baseUrl: URL) {
     exact: true,
   });
   assert.equal(await updatedTrigger.getAttribute("aria-expanded"), "true");
+  await waitForRotation("90deg");
   assert.equal(await status.count(), 1);
+  assert.ok(
+    await status.evaluate((node, initial) => node === initial, liveRegion)
+  );
   assert.equal(
     await status.textContent(),
     "Adding the deprecation header: Completed"
@@ -100,14 +115,25 @@ async function checkTrace(page: Page, baseUrl: URL) {
     .getByText("Added the deprecation header to the old route.")
     .waitFor({ state: "hidden" });
   assert.equal(await updatedTrigger.getAttribute("aria-expanded"), "false");
+  await waitForRotation("none");
   assert.equal(
     await updatedTrigger.evaluate(
       (button) => button === document.activeElement
     ),
     true
   );
+  await page.getByRole("button", { name: "Reset trace update" }).click();
+  await trigger.and(step.locator('[aria-expanded="false"]')).waitFor();
+  assert.equal(
+    await status.textContent(),
+    "Adding the deprecation header: Running"
+  );
+  assert.equal(
+    await step.getByText("Waiting for the route update.").isVisible(),
+    false
+  );
   console.log(
-    "Trace: keyboard disclosure stays open across running-to-completed output, one live status"
+    "Trace: keyboard disclosure and chevron stay open through an update; one live status"
   );
 }
 
@@ -115,6 +141,7 @@ const baseUrl = new URL(process.argv[2] ?? "http://localhost:3100");
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({
+    reducedMotion: "reduce",
     viewport: { width: 1440, height: 900 },
   });
   await checkMessage(page, baseUrl);
