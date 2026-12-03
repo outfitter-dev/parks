@@ -36,18 +36,28 @@ async function walkthrough(
   page: Page,
   url: string,
   keyboard: boolean,
-  note: string
+  note: string,
+  agentFixture = false
 ) {
-  await page.goto(`${url}/components/questionnaire`);
+  await (agentFixture
+    ? enableAgentFixture(page, url)
+    : page.goto(`${url}/components/questionnaire`));
   const form = page.locator("[data-slot=questionnaire]").filter({
     has: page.getByRole("progressbar", { name: "Questionnaire progress" }),
   });
   const progress = form.getByRole("progressbar");
   const result = page.getByRole("status").filter({ hasText: "channel=" });
-  const next = form.getByRole("button", { name: "Next", exact: true });
+  const action = (name: string) =>
+    form.getByRole("button", {
+      name: agentFixture ? `Fixture ${name}` : name,
+      exact: true,
+    });
+  const activate = (name: string) =>
+    keyboard ? action(name).press("Enter") : action(name).click();
+  const next = action("Next");
   const channel = (name: string) => form.getByRole("radio", { name });
   await progress.filter({ hasText: "Question 1 of 3" }).waitFor();
-  await next.click();
+  await activate("Next");
   await form
     .getByRole("group", { name: /Where should Bartram/u })
     .and(form.locator('[aria-invalid="true"]'))
@@ -66,11 +76,11 @@ async function walkthrough(
     await next.click();
   }
   await progress.filter({ hasText: "Question 2 of 3" }).waitFor();
-  await form.getByRole("button", { name: "Skip", exact: true }).click();
+  await activate("Skip");
   const input = form.getByRole("textbox", { name: "Optional note" });
   await input.waitFor();
-  await form.getByRole("button", { name: "Previous", exact: true }).click();
-  await form.getByRole("button", { name: "Previous", exact: true }).click();
+  await activate("Previous");
+  await activate("Previous");
 
   assert.equal(
     await channel("#outfitter").isChecked(),
@@ -95,8 +105,41 @@ async function walkthrough(
   if (note) {
     await input.fill(note);
   }
-  const save = form.getByRole("button", { name: "Save", exact: true });
-  await (keyboard ? save.press("Enter") : save.click());
+  await activate("Save");
+  await result.waitFor();
+  return result.textContent();
+}
+
+async function enableAgentFixture(page: Page, url: string) {
+  await page.goto(`${url}/fixtures/questionnaire-agent`);
+  const run = page.getByRole("button", { name: "Run SDK agent walkthrough" });
+  assert.equal(await run.count(), 0, "fixture is bridge-off by default");
+  await page
+    .getByRole("button", { name: "Enable SDK agent for this fixture" })
+    .click();
+  await run.waitFor();
+  return run;
+}
+
+async function agentWalkthrough(page: Page, url: string) {
+  const run = await enableAgentFixture(page, url);
+  await page.getByRole("button", { name: "Try a restricted choice" }).click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "SDK agent was refused the restricted choice." })
+    .waitFor();
+  assert.equal(
+    await page.getByRole("radio", { name: "#signals" }).isChecked(),
+    false
+  );
+  const result = page.getByRole("status").filter({ hasText: "channel=" });
+  assert.equal(await result.count(), 0, "refused action did not submit");
+
+  await run.click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "SDK agent actions completed." })
+    .waitFor();
   await result.waitFor();
   return result.textContent();
 }
@@ -160,9 +203,12 @@ try {
       await walkthrough(page, url, false, "Keep this note"),
       `${blank}, note=Keep this note`
     );
+    const keyboardFixturePayload = await walkthrough(page, url, true, "", true);
+    assert.equal(keyboardFixturePayload, blank);
+    assert.equal(await agentWalkthrough(page, url), keyboardFixturePayload);
     await queueAnswers(page, url);
     console.log(
-      "Questionnaire: required-answer validation, blank and filled submissions, and scoped queue answers passed"
+      "Questionnaire: validation, optional notes, scoped queue answers, and keyboard/SDK agent parity passed"
     );
   } finally {
     await browser.close();
