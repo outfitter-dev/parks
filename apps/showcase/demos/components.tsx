@@ -704,12 +704,15 @@ export function TabsDemo() {
         </Tabs>
       </Specimen>
       <Specimen title="Line tabs" className="block">
-        <Tabs defaultValue="overview">
-          <TabsList variant="line">
+        <Tabs defaultValue="overview" activation="automatic">
+          <TabsList variant="line" aria-label="Routing sections">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="routing">Routing</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
           </TabsList>
+          <TabsContent value="overview">Routing overview.</TabsContent>
+          <TabsContent value="routing">Active routes.</TabsContent>
+          <TabsContent value="history">Previous route versions.</TabsContent>
         </Tabs>
       </Specimen>
       <Specimen

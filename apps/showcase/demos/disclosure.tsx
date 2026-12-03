@@ -3,6 +3,7 @@
 import {
   Accordion,
   AccordionContent,
+  AccordionHeader,
   AccordionItem,
   AccordionTrigger,
 } from "@outfitter/parks/components/accordion";
@@ -34,6 +35,8 @@ import {
   PaginationPrevious,
 } from "@outfitter/parks/components/pagination";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import { versions } from "#lib/fixtures";
 
@@ -56,7 +59,7 @@ export function DisclosureDemo() {
             Older routing versions
             <AltArrowDownIcon
               data-icon="inline-end"
-              className="transition-transform group-data-panel-open/trigger:rotate-180"
+              className="transition-transform group-aria-expanded/trigger:rotate-180"
             />
           </CollapsibleTrigger>
           <CollapsibleContent>
@@ -78,12 +81,14 @@ export function DisclosureDemo() {
 
       <Specimen
         title="Accordion"
-        note="A stack of sections where one opens at a time: settings, help."
+        note="A stack of disclosure sections. These sections can open independently."
         className="block"
       >
-        <Accordion className="max-w-md" defaultValue={["wake"]}>
+        <Accordion className="max-w-md" defaultValue={["wake"]} multiple>
           <AccordionItem value="wake">
-            <AccordionTrigger>When does an agent wake?</AccordionTrigger>
+            <AccordionHeader>
+              <AccordionTrigger>When does an agent wake?</AccordionTrigger>
+            </AccordionHeader>
             <AccordionContent>
               <p>
                 On every message in a channel it follows, or only when
@@ -92,7 +97,9 @@ export function DisclosureDemo() {
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="dry-run">
-            <AccordionTrigger>What does dry run do?</AccordionTrigger>
+            <AccordionHeader>
+              <AccordionTrigger>What does dry run do?</AccordionTrigger>
+            </AccordionHeader>
             <AccordionContent>
               <p>
                 Deliveries are recorded in the outbox but not sent, so you can
@@ -101,7 +108,9 @@ export function DisclosureDemo() {
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="elevate">
-            <AccordionTrigger>Why does admin expire?</AccordionTrigger>
+            <AccordionHeader>
+              <AccordionTrigger>Why does admin expire?</AccordionTrigger>
+            </AccordionHeader>
             <AccordionContent>
               <p>
                 Elevation lasts 15 minutes so a forgotten session can&rsquo;t
@@ -112,6 +121,47 @@ export function DisclosureDemo() {
         </Accordion>
       </Specimen>
     </>
+  );
+}
+
+function AuditLogPagination() {
+  const params = useSearchParams();
+  const page = Number(params.get("page") ?? "1");
+
+  return (
+    <Pagination
+      aria-label="Audit log pages"
+      className="mx-0 w-auto"
+      page={page}
+      pageCount={12}
+      getHref={(target) => {
+        const next = new URLSearchParams(params);
+        next.set("page", String(target));
+        return `?${next}#audit-log-pages`;
+      }}
+    >
+      <PaginationContent>
+        {({ items }) => (
+          <>
+            <PaginationItem>
+              <PaginationPrevious />
+            </PaginationItem>
+            {items.map((item) => (
+              <PaginationItem key={item}>
+                {typeof item === "number" ? (
+                  <PaginationLink page={item} aria-label={`Page ${item}`} />
+                ) : (
+                  <PaginationEllipsis />
+                )}
+              </PaginationItem>
+            ))}
+            <PaginationItem>
+              <PaginationNext />
+            </PaginationItem>
+          </>
+        )}
+      </PaginationContent>
+    </Pagination>
   );
 }
 
@@ -145,38 +195,16 @@ export function GroupsDemo() {
         </ButtonGroup>
       </Specimen>
 
-      <Specimen
-        title="Pagination"
-        note="For the audit log and other long lists. The current page is a secondary button."
-      >
-        <Pagination className="mx-0 w-auto">
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious href="#" />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">1</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#" isActive>
-                2
-              </PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">3</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">12</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext href="#" />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      </Specimen>
+      <div id="audit-log-pages">
+        <Specimen
+          title="Pagination"
+          note="These links keep the audit log page in the URL."
+        >
+          <Suspense fallback={null}>
+            <AuditLogPagination />
+          </Suspense>
+        </Specimen>
+      </div>
     </>
   );
 }

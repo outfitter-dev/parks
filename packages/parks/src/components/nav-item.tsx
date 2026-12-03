@@ -1,9 +1,10 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { RenderProp } from "@ui-sdk/react/primitive";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
 import { navRow } from "#lib/row";
 import { cnState } from "#lib/utils";
@@ -26,8 +27,14 @@ const navItemVariants = cva(navRow, {
   },
 });
 
-type NavItemProps = useRender.ComponentProps<"a"> &
-  VariantProps<typeof navItemVariants> & {
+type NavItemVariants = VariantProps<typeof navItemVariants>;
+type NavItemProps = ComponentProps<"a"> &
+  NavItemVariants & {
+    render?: RenderProp<{
+      slot: "nav-item";
+      size: NavItemVariants["size"];
+      current: boolean;
+    }>;
     /** The page the user is on. Sets aria-current="page". */
     current?: boolean;
   };
@@ -47,22 +54,19 @@ function NavItem({
   render,
   ...props
 }: NavItemProps) {
-  return useRender({
-    defaultTagName: "a",
-    props: mergeProps<"a">(
-      {
-        className: cnState(navItemVariants({ size }), className),
-        "aria-current": current ? "page" : undefined,
-      },
-      props
-    ),
-    render,
-    state: {
-      slot: "nav-item",
-      size,
-      current,
+  return renderElement(
+    "a",
+    {
+      "data-slot": "nav-item",
+      "data-size": size,
+      "data-current": current ? "" : undefined,
+      "aria-current": current ? "page" : undefined,
+      className: cnState(navItemVariants({ size }), className),
+      ...props,
     },
-  });
+    render,
+    { slot: "nav-item", size, current }
+  );
 }
 
 export { NavItem, navItemVariants, type NavItemProps };

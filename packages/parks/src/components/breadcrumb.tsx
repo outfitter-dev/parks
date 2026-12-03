@@ -1,8 +1,8 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { renderElement } from "@ui-sdk/react/primitive";
+import type { RenderProp } from "@ui-sdk/react/primitive";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -64,22 +64,21 @@ function BreadcrumbLink({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"a">) {
-  return useRender({
-    defaultTagName: "a",
-    props: mergeProps<"a">(
-      {
-        className: cnState(
-          crumb,
-          "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          className
-        ),
-      },
-      props
-    ),
+}: ComponentProps<"a"> & { render?: RenderProp<{ slot: "breadcrumb-link" }> }) {
+  return renderElement(
+    "a",
+    {
+      "data-slot": "breadcrumb-link",
+      className: cnState(
+        crumb,
+        "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        className
+      ),
+      ...props,
+    },
     render,
-    state: { slot: "breadcrumb-link" },
-  });
+    { slot: "breadcrumb-link" }
+  );
 }
 
 function BreadcrumbPage({ className, ...props }: ComponentProps<"span">) {

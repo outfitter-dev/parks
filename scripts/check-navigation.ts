@@ -1,0 +1,314 @@
+import { strict as assert } from "node:assert";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import path from "node:path";
+import process from "node:process";
+
+import { chromium } from "playwright-core";
+import type { Page } from "playwright-core";
+
+// Run after bun run build, or pass the URL of an integrated preview.
+const exportDir = path.join(import.meta.dirname, "../apps/showcase/out");
+const mime: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+};
+const server = createServer(async (request, response) => {
+  const route = new URL(request.url ?? "/", "http://localhost").pathname;
+  const file = path.join(
+    exportDir,
+    path.extname(route) ? route : `${route}.html`
+  );
+  try {
+    const body = await readFile(file);
+    response
+      .setHeader(
+        "Content-Type",
+        mime[path.extname(file)] ?? "application/octet-stream"
+      )
+      .end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+async function disclosure(page: Page, url: string) {
+  await page.goto(`${url}/components/disclosure`);
+  const trigger = page.getByRole("button", { name: "Older routing versions" });
+  await trigger.press("Enter");
+  await trigger.and(page.locator('[aria-expanded="true"]')).waitFor();
+  const panelId = await trigger.getAttribute("aria-controls");
+  assert.ok(panelId);
+  await page.locator(`[id="${panelId}"]`).waitFor();
+  await trigger.press("Space");
+  await trigger.and(page.locator('[aria-expanded="false"]:focus')).waitFor();
+  await page.locator(`[id="${panelId}"]`).waitFor({ state: "hidden" });
+
+  const heading = page.getByRole("heading", {
+    level: 3,
+    name: "When does an agent wake?",
+  });
+  const first = heading.getByRole("button");
+  const second = page.getByRole("button", { name: "What does dry run do?" });
+  await first.press("ArrowDown");
+  await second.and(page.locator(":focus")).waitFor();
+  await second.press("Enter");
+  await first.and(page.locator('[aria-expanded="true"]')).waitFor();
+  await page.getByRole("region", { name: "What does dry run do?" }).waitFor();
+  await second.press("Home");
+  await first.and(page.locator(":focus")).waitFor();
+  await first.press("ArrowUp");
+  const last = page.getByRole("button", { name: "Why does admin expire?" });
+  await last.and(page.locator(":focus")).waitFor();
+  await last.press("ArrowDown");
+  await first.and(page.locator(":focus")).waitFor();
+  await first.press("End");
+  await last.and(page.locator(":focus")).waitFor();
+  console.log(
+    "Disclosure: trigger/panel wiring, headings, roving focus and multiple open passed."
+  );
+}
+
+async function tabs(page: Page, url: string) {
+  await page.goto(`${url}/components/tabs`);
+  const asks = page.getByRole("tab", { name: "Asks", exact: true });
+  const inbox = page.getByRole("tab", { name: "Inbox", exact: true });
+  await asks.press("ArrowRight");
+  await inbox.and(page.locator(':focus[aria-selected="false"]')).waitFor();
+  await page.getByRole("tabpanel", { name: "Asks" }).waitFor();
+  await inbox.press("Space");
+  await page.getByRole("tabpanel", { name: "Inbox" }).waitFor();
+  await inbox.and(page.locator('[aria-selected="true"]')).waitFor();
+
+  const routing = page.getByRole("tab", { name: "Routing", exact: true });
+  await page
+    .getByRole("tab", { name: "Overview", exact: true })
+    .press("ArrowRight");
+  await routing.and(page.locator(':focus[aria-selected="true"]')).waitFor();
+  await page.getByRole("tabpanel", { name: "Routing" }).waitFor();
+  await page
+    .locator("html")
+    .evaluate((element) => element.setAttribute("dir", "rtl"));
+  await routing.press("ArrowLeft");
+  await page
+    .getByRole("tab", { name: "History", selected: true })
+    .and(page.locator(":focus"))
+    .waitFor();
+  await page.getByRole("tabpanel", { name: "History" }).waitFor();
+  console.log(
+    "Tabs: manual and automatic activation, panel labels and RTL arrows passed."
+  );
+}
+
+async function pagination(page: Page, url: string) {
+  await page.goto(`${url}/components/groups?page=1`);
+  const navigation = page.getByRole("navigation", { name: "Audit log pages" });
+  const previous = navigation.getByRole("link", {
+    name: "Go to previous page",
+  });
+  await previous.and(page.locator('[aria-disabled="true"]')).waitFor();
+  assert.equal(await previous.getAttribute("href"), null);
+  const next = navigation.getByRole("link", { name: "Go to next page" });
+  assert.equal(await next.getAttribute("href"), "?page=2#audit-log-pages");
+  await next.press("Enter");
+  await page.waitForURL("**/groups?page=2#*");
+  await navigation
+    .getByRole("link", { name: "Page 2" })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
+
+  const lastLink = navigation.getByRole("link", { name: "Page 12" });
+  const tabPromise = page.context().waitForEvent("page");
+  await lastLink.click({ modifiers: ["Control"] });
+  const tab = await tabPromise;
+  await tab.waitForURL("**/groups?page=12#*");
+  await tab
+    .getByRole("link", { name: "Go to next page" })
+    .and(tab.locator('[aria-disabled="true"]'))
+    .waitFor();
+  await tab.close();
+  assert.equal(new URL(page.url()).searchParams.get("page"), "2");
+  await page.goBack();
+  await navigation
+    .getByRole("link", { name: "Page 1" })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
+
+  const group = page
+    .getByRole("group")
+    .filter({ has: page.getByRole("button", { name: "Week" }) });
+  await group.getByRole("button", { name: "Day" }).focus();
+  await page.keyboard.press("Tab");
+  await group
+    .getByRole("button", { name: "Week" })
+    .and(page.locator(":focus"))
+    .waitFor();
+  console.log(
+    "Pagination and groups: native URL, new tab, Back, boundaries and button focus passed."
+  );
+}
+
+async function shell(page: Page, url: string) {
+  await page.goto(`${url}/components/breadcrumb`);
+  const crumbs = page
+    .getByRole("navigation", { name: "Breadcrumb", exact: true })
+    .first();
+  assert.equal(
+    await crumbs.getByRole("link", { name: "Skillset" }).getAttribute("href"),
+    "/surfaces/skillset"
+  );
+  await crumbs
+    .getByRole("link", { name: "Landing", exact: true })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
+
+  const nav = page.getByRole("navigation", { name: "Workbench" });
+  await nav
+    .getByRole("link", { name: "Breadcrumb" })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nav.waitFor({ state: "hidden" });
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.press("Enter");
+  const disclosureLink = nav.getByRole("link", {
+    name: "Disclosure",
+    exact: true,
+  });
+  assert.equal(
+    await disclosureLink.getAttribute("href"),
+    "/components/disclosure"
+  );
+  await disclosureLink.press("Enter");
+  await page.waitForURL("**/components/disclosure");
+  await nav.waitFor({ state: "hidden" });
+  await menu.click();
+  await nav
+    .getByRole("link", { name: "Disclosure" })
+    .and(page.locator('[aria-current="page"]'))
+    .waitFor();
+  await page.goBack();
+  await nav.waitFor({ state: "hidden" });
+  console.log(
+    "Navigation: plain Breadcrumb links, current Nav Item and responsive workbench passed (overflow excluded)."
+  );
+}
+
+async function layout(page: Page, url: string) {
+  await page.goto(`${url}/components/layout`);
+  const separators = page.getByRole("separator");
+  assert.equal(await separators.count(), 3);
+  assert.equal(
+    await separators.nth(1).getAttribute("aria-orientation"),
+    "vertical"
+  );
+  const view = "[data-slot=scroll-area-viewport]";
+  const viewport = page.locator(view);
+  await viewport.hover();
+  await page.mouse.wheel(0, 180);
+  await page.waitForFunction(
+    (selector) => (document.querySelector(selector)?.scrollTop ?? 0) > 20,
+    view
+  );
+
+  await page.goto(`${url}/components/resizable`);
+  const split = page.getByRole("separator").first();
+  const panel = page.locator("[data-slot=resizable-panel]").first();
+  const box = await split.boundingBox();
+  assert.ok(box);
+  const width = () =>
+    panel.evaluate((element) => element.getBoundingClientRect().width);
+  const initial = await width();
+  await split.press("ArrowRight");
+  assert.ok((await width()) > initial, "Arrow Right grows the panel");
+  await split.scrollIntoViewIfNeeded();
+  const handle = await split.boundingBox();
+  assert.ok(handle);
+  const center = handle.y + handle.height / 2;
+  await page.mouse.move(handle.x, center);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 220, center, { steps: 6 });
+  await page.mouse.up();
+  const groupWidth = await page
+    .locator("[data-slot=resizable-panel-group]")
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().width);
+  assert.ok((await width()) < initial, "Dragging the handle shrinks the panel");
+  assert.ok(
+    (await width()) >= groupWidth * 0.2 - 2,
+    "The minimum panel size holds"
+  );
+  console.log(
+    "Layout: separator semantics, wheel scrolling, resize keyboard/pointer and minimum size passed."
+  );
+}
+
+async function touch(page: Page, url: string) {
+  await page.goto(`${url}/components/layout`);
+  const view = "[data-slot=scroll-area-viewport]";
+  const viewport = page.locator(view);
+  await viewport.scrollIntoViewIfNeeded();
+  const box = await viewport.boundingBox();
+  assert.ok(box);
+  const cdp = await page.context().newCDPSession(page);
+  const x = box.x + box.width / 2;
+  const start = box.y + box.height * 0.8;
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y: start }],
+  });
+  for (let step = 1; step <= 8; step += 1) {
+    // The next move must not run until the browser receives the previous one.
+    // oxlint-disable-next-line no-await-in-loop
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: start - step * 14 }],
+    });
+  }
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await page.waitForFunction(
+    (selector) => (document.querySelector(selector)?.scrollTop ?? 0) > 20,
+    view
+  );
+  console.log("Layout: touch swipe scrolled the native viewport.");
+}
+
+let [url] = process.argv.slice(2);
+if (!url) {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const bound = server.address();
+  assert.ok(bound && typeof bound === "object");
+  url = `http://127.0.0.1:${bound.port}`;
+}
+url = url.replace(/\/$/u, "");
+try {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(7000);
+    await disclosure(page, url);
+    await tabs(page, url);
+    await pagination(page, url);
+    await layout(page, url);
+    await shell(page, url);
+    const mobile = await browser.newPage({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    });
+    mobile.setDefaultTimeout(7000);
+    await touch(mobile, url);
+  } finally {
+    await browser.close();
+  }
+} finally {
+  server.close();
+}
