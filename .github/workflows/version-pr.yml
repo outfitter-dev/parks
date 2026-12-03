@@ -1,4 +1,4 @@
-name: Merge version PR
+name: Queue version PR
 on:
   # Runs from main's copy of this file after CI finishes. It never checks out or runs the
   # pull request's code; it reads the diff through the API.
@@ -32,8 +32,7 @@ jobs:
             echo "::error::Set the OUTFITTER_APP_ID and OUTFITTER_APP_PRIVATE_KEY repository secrets."
             exit 1
           fi
-      # A merge made with GITHUB_TOKEN doesn't trigger the Release workflow; one made with
-      # the app's token does, and that push is what stages the version on npm.
+      # Use the app's token so queue and release workflows can run after this operation.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
@@ -41,10 +40,10 @@ jobs:
           private-key: ${{ secrets.OUTFITTER_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      # Merges only the app's own version PR, only at the commit CI tested, and only when
+      # Queues only the app's own version PR, only at the commit CI tested, and only when
       # the diff is a version bump: removed changesets, the changelog, and the version
       # lines in package.json and bun.lock. Anything else stops the run for a person.
-      - name: Check and merge the version PR
+      - name: Check and queue the version PR
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
@@ -104,14 +103,22 @@ jobs:
             exit 0
           fi
 
-          echo "#$number is a clean version bump at $SHA. Merging."
+          node_id=$(jq -r '.[0].node_id' <<< "$prs")
+          queued=$(gh api graphql -f id="$node_id" \
+            -f query='query($id: ID!) { node(id: $id) { ... on PullRequest { mergeQueueEntry { id } } } }' \
+            --jq '.data.node.mergeQueueEntry != null')
+          if [ "$queued" = true ]; then
+            echo "#$number is already queued."
+            exit 0
+          fi
+
+          echo "#$number is a clean version bump at $SHA. Queuing."
           if [ "$(jq -r '.[0].draft' <<< "$prs")" = true ]; then
-            node_id=$(jq -r '.[0].node_id' <<< "$prs")
             gh api graphql -f id="$node_id" \
               -f query='mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { clientMutationId } }' >/dev/null
           fi
-          # `sha` makes GitHub refuse the merge if the branch moved after these checks.
-          gh api -X PUT "repos/$repo/pulls/$number/merge" \
-            -f sha="$SHA" -f merge_method=squash \
-            -f commit_title="chore: version packages (#$number)" >/dev/null
-          echo "Merged #$number. The Release workflow now stages it on npm for 2FA approval." >> "$GITHUB_STEP_SUMMARY"
+          # GitHub refuses to enqueue a branch that moved after these checks. The queue
+          # runs CI on its proposed merge before squash-merging under the main ruleset.
+          gh api graphql -f id="$node_id" -f sha="$SHA" \
+            -f query='mutation($id: ID!, $sha: GitObjectID!) { enqueuePullRequest(input: {pullRequestId: $id, expectedHeadOid: $sha}) { mergeQueueEntry { id } } }' >/dev/null
+          echo "Queued #$number at $SHA. After queue CI and merge, Release stages it on npm for 2FA approval." >> "$GITHUB_STEP_SUMMARY"
