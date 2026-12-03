@@ -61,6 +61,56 @@ async function checkCodeRef(page: Page, baseUrl: URL) {
   );
 }
 
+async function checkTrace(page: Page, baseUrl: URL) {
+  await page.goto(new URL("/components/trace", baseUrl).href);
+  const step = page.locator('[data-slot="trace-step"]').filter({
+    hasText: "Adding the deprecation header",
+  });
+  const trigger = step.getByRole("button", {
+    name: "Adding the deprecation header",
+    exact: true,
+  });
+  const status = step.getByRole("status");
+  assert.equal(await status.count(), 1);
+  assert.equal(
+    await status.textContent(),
+    "Adding the deprecation header: Running"
+  );
+
+  await trigger.press("Enter");
+  await step.getByText("Waiting for the route update.").waitFor();
+  assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+
+  await page.getByRole("button", { name: "Finish trace update" }).click();
+  await step
+    .getByText("Added the deprecation header to the old route.")
+    .waitFor();
+  const updatedTrigger = step.getByRole("button", {
+    name: "Adding the deprecation header 1 route updated",
+    exact: true,
+  });
+  assert.equal(await updatedTrigger.getAttribute("aria-expanded"), "true");
+  assert.equal(await status.count(), 1);
+  assert.equal(
+    await status.textContent(),
+    "Adding the deprecation header: Completed"
+  );
+  await updatedTrigger.press("Space");
+  await step
+    .getByText("Added the deprecation header to the old route.")
+    .waitFor({ state: "hidden" });
+  assert.equal(await updatedTrigger.getAttribute("aria-expanded"), "false");
+  assert.equal(
+    await updatedTrigger.evaluate(
+      (button) => button === document.activeElement
+    ),
+    true
+  );
+  console.log(
+    "Trace: keyboard disclosure stays open across running-to-completed output, one live status"
+  );
+}
+
 const baseUrl = new URL(process.argv[2] ?? "http://localhost:3100");
 const browser = await chromium.launch();
 try {
@@ -69,6 +119,7 @@ try {
   });
   await checkMessage(page, baseUrl);
   await checkCodeRef(page, baseUrl);
+  await checkTrace(page, baseUrl);
 } finally {
   await browser.close();
 }

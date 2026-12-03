@@ -11,6 +11,7 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "@outfitter/parks/components/attachment";
+import { Button } from "@outfitter/parks/components/button";
 import { Message } from "@outfitter/parks/components/message";
 import { Prose } from "@outfitter/parks/components/prose";
 import {
@@ -157,6 +158,7 @@ export function AttachmentDemo() {
 }
 
 export function TraceDemo() {
+  const [finished, setFinished] = useState(false);
   return (
     <Specimen
       title="Tool steps in a thread"
@@ -191,10 +193,22 @@ export function TraceDemo() {
             <TraceStep
               icon={<PenIcon />}
               title="Adding the deprecation header"
-              status="running"
-            />
+              detail={finished ? "1 route updated" : undefined}
+              status={finished ? "done" : "running"}
+            >
+              {finished
+                ? "Added the deprecation header to the old route."
+                : "Waiting for the route update."}
+            </TraceStep>
           </Trace>
         </Message>
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => setFinished(!finished)}
+        >
+          {finished ? "Reset trace update" : "Finish trace update"}
+        </Button>
       </div>
     </Specimen>
   );

@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@outfitter/parks/components/select";
+import { Trace, TraceStep } from "@outfitter/parks/components/trace";
 import { defaultTheme } from "@outfitter/parks/lib/theme";
 import { cn } from "@outfitter/parks/lib/utils";
 // Runs inside a throwaway app that installed the packed @outfitter/parks.
@@ -110,6 +111,19 @@ const html = renderToStaticMarkup(
             "aria-label": "Trails pull request 47 (merged)",
           },
           h(CodeRef, { kind: "pr", state: "merged" }, "trails#47")
+        ),
+        h(
+          Trace,
+          null,
+          h(
+            TraceStep,
+            {
+              title: "Check route markers",
+              status: "running",
+              defaultOpen: true,
+            },
+            "The junction marker is in place."
+          )
         )
       )
     )
@@ -167,6 +181,15 @@ const expectations = [
     ) &&
       html.includes('data-slot="code-ref" data-state="merged"') &&
       html.includes('trails#47<span class="sr-only"> (merged)</span>'),
+  ],
+  [
+    "Trace renders its open disclosure and one explicit step announcement",
+    html.includes('aria-expanded="true"') &&
+      html.includes("The junction marker is in place.") &&
+      html.includes(
+        'role="status" aria-atomic="true" class="sr-only">Check route markers: Running'
+      ) &&
+      html.includes('data-slot="trace-step-icon" aria-hidden="true"'),
   ],
   ["cn merges", cn("p-2", "p-4") === "p-4"],
   ["default theme", defaultTheme.color.brand === "orange"],
