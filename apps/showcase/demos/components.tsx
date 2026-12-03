@@ -377,6 +377,11 @@ export function BadgeDemo() {
 }
 
 export function CardDemo() {
+  const alignments: ("end" | "start" | "between")[] = [
+    "end",
+    "start",
+    "between",
+  ];
   return (
     <>
       <Specimen
@@ -407,6 +412,27 @@ export function CardDemo() {
             <Button>Open</Button>
           </CardFooter>
         </Card>
+      </Specimen>
+      <Specimen
+        title="Footer alignment"
+        note="Actions align to the end by default. Use start for leading actions or between to spread them across the card."
+        className="block"
+      >
+        <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
+          {alignments.map((align) => (
+            <Card key={align} size="sm">
+              <CardHeader>
+                <CardTitle>{align}</CardTitle>
+              </CardHeader>
+              <CardFooter align={align}>
+                <Button variant="ghost" size="sm">
+                  Back
+                </Button>
+                <Button size="sm">Save</Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
       </Specimen>
       <Specimen
         title="Header slots"
