@@ -2,34 +2,30 @@
 
 import { Button } from "@outfitter/parks/components/button";
 import { QuestionnaireChoice } from "@outfitter/parks/components/questionnaire";
-import { definePrimitive, dispatch } from "@ui-sdk/core";
-import type { ChangeDetails } from "@ui-sdk/core";
+import { definePrimitive } from "@ui-sdk/core";
 import { createAgent } from "@ui-sdk/react/agent";
 import type { AgentStep } from "@ui-sdk/react/agent";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import type { ComponentPropsWithRef } from "react";
 
 import { QuestionnaireWalkthrough } from "../../../demos/questionnaire-walkthrough";
 import type { WalkthroughChoiceProps } from "../../../demos/questionnaire-walkthrough";
 
 type Agent = ReturnType<typeof createAgent>;
-type Choose = (
-  group: WalkthroughChoiceProps["group"],
-  value: string,
-  checked: boolean
-) => void;
-type FixtureChoiceOptions = {
-  onChoose: (value: undefined, details: ChangeDetails<"choose">) => void;
-};
-
 const choicePrimitive = definePrimitive({
   name: "questionnaire-fixture-choice",
-  options: { onChoose: "callback" },
-  state: (_options: FixtureChoiceOptions) => ({}),
+  state: () => ({}),
   api: (context) => ({
-    choose: () =>
-      dispatch(context, "onChoose", undefined, { reason: "choose" }),
+    choose: () => {
+      const label = context.element("root");
+      const input = label instanceof HTMLLabelElement ? label.control : null;
+      if (input instanceof HTMLInputElement && !input.checked) {
+        // Use the real input so the Questionnaire engine owns answer updates,
+        // including what gets cleared when someone skips and goes back.
+        input.click();
+      }
+    },
   }),
   slots: (slot) => ({ root: slot({}) }),
   agent: { actions: ["choose"] },
@@ -81,45 +77,16 @@ function createFixtureAgent() {
   });
 }
 
-const FixtureChoiceContext = createContext<{
-  answers: Record<WalkthroughChoiceProps["group"], readonly string[]>;
-  choose: Choose;
-} | null>(null);
-
-function AgentChoiceLabel({
-  onChoose,
-  ...props
-}: FixtureChoiceOptions & ComponentPropsWithRef<"label">) {
-  const handle = usePrimitive(choicePrimitive, { onChoose });
+function AgentChoiceLabel(props: ComponentPropsWithRef<"label">) {
+  const handle = usePrimitive(choicePrimitive, {});
   return usePart(handle, "root", {}, props, "label");
 }
 
-function AgentChoice({
-  group,
-  value,
-  label,
-  children,
-}: WalkthroughChoiceProps) {
-  const state = useContext(FixtureChoiceContext);
-  if (!state) {
-    throw new Error("Agent choice must be inside the questionnaire fixture");
-  }
+function AgentChoice({ value, label, children }: WalkthroughChoiceProps) {
   return (
     <QuestionnaireChoice
       value={value}
-      checked={state.answers[group].includes(value)}
-      onChange={(event) => state.choose(group, value, event.target.checked)}
-      render={(props) => (
-        <AgentChoiceLabel
-          {...props}
-          aria-label={label}
-          onChoose={(_, details) => {
-            if (details.source === "agent") {
-              state.choose(group, value, true);
-            }
-          }}
-        />
-      )}
+      render={(props) => <AgentChoiceLabel {...props} aria-label={label} />}
     >
       {label}
       {children}
@@ -128,32 +95,8 @@ function AgentChoice({
 }
 
 function EnabledFixture({ agent }: { agent: Agent }) {
-  const [answers, setAnswers] = useState<
-    Record<WalkthroughChoiceProps["group"], readonly string[]>
-  >({ channel: [], events: [] });
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState("");
-
-  // Both inputs control the same choice state. The Questionnaire still owns
-  // step changes, validation, and form submission.
-  function updateChoice(
-    group: WalkthroughChoiceProps["group"],
-    value: string,
-    checked: boolean
-  ) {
-    setAnswers((previous) => {
-      const selection = new Set(previous[group]);
-      if (checked) {
-        if (group === "channel") {
-          selection.clear();
-        }
-        selection.add(value);
-      } else {
-        selection.delete(value);
-      }
-      return { ...previous, [group]: [...selection] };
-    });
-  }
 
   async function run(denied: boolean) {
     setPending(true);
@@ -180,7 +123,7 @@ function EnabledFixture({ agent }: { agent: Agent }) {
   }
 
   return (
-    <FixtureChoiceContext.Provider value={{ answers, choose: updateChoice }}>
+    <>
       <div className="flex flex-wrap gap-2" data-agent-hidden>
         <Button
           disabled={pending}
@@ -201,7 +144,7 @@ function EnabledFixture({ agent }: { agent: Agent }) {
         Choice={AgentChoice}
         actionPrefix={actionPrefix}
       />
-    </FixtureChoiceContext.Provider>
+    </>
   );
 }
 

@@ -44,7 +44,6 @@ const eventChoices = [
 ];
 
 type WalkthroughChoiceProps = {
-  group: "channel" | "events";
   value: string;
   label: string;
   children?: ReactNode;
@@ -91,7 +90,7 @@ function QuestionnaireWalkthrough({
           </QuestionnaireTitle>
           <QuestionnaireChoices>
             {channelChoices.map(({ value, label, description }) => (
-              <Choice key={value} group="channel" value={value} label={label}>
+              <Choice key={value} value={value} label={label}>
                 <QuestionnaireChoiceDescription>
                   {description}
                 </QuestionnaireChoiceDescription>
@@ -106,7 +105,7 @@ function QuestionnaireWalkthrough({
           </QuestionnaireDescription>
           <QuestionnaireChoices>
             {eventChoices.map(({ value, label }) => (
-              <Choice key={value} group="events" value={value} label={label} />
+              <Choice key={value} value={value} label={label} />
             ))}
           </QuestionnaireChoices>
         </QuestionnaireItem>

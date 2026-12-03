@@ -144,6 +144,29 @@ async function agentWalkthrough(page: Page, url: string) {
   return result.textContent();
 }
 
+async function skippedFixtureChoices(page: Page, url: string) {
+  await enableAgentFixture(page, url);
+  const action = (label: string) =>
+    page.getByRole("button", { name: `Fixture ${label}`, exact: true });
+  await page.getByRole("radio", { name: "#toolkit" }).check();
+  await action("Next").click();
+  const review = page.getByRole("checkbox", { name: /A review/u });
+  await review.check();
+  await action("Skip").click();
+  await action("Previous").click();
+  assert.equal(
+    await review.isChecked(),
+    false,
+    "Skip clears the old selection"
+  );
+  await page.getByRole("checkbox", { name: "A failed check" }).check();
+  await action("Next").click();
+  await action("Save").click();
+  const result = page.getByRole("status").filter({ hasText: "channel=" });
+  await result.waitFor();
+  assert.equal(await result.textContent(), "channel=toolkit, events=ci-failed");
+}
+
 async function queueAnswers(page: Page, url: string) {
   await page.setViewportSize({ width: 1440, height: 950 });
   await page.goto(`${url}/start/registry`);
@@ -206,6 +229,7 @@ try {
     const keyboardFixturePayload = await walkthrough(page, url, true, "", true);
     assert.equal(keyboardFixturePayload, blank);
     assert.equal(await agentWalkthrough(page, url), keyboardFixturePayload);
+    await skippedFixtureChoices(page, url);
     await queueAnswers(page, url);
     console.log(
       "Questionnaire: validation, optional notes, scoped queue answers, and keyboard/SDK agent parity passed"
