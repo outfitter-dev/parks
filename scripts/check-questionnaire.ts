@@ -114,6 +114,13 @@ async function enableAgentFixture(page: Page, url: string) {
   await page.goto(`${url}/fixtures/questionnaire-agent`);
   const run = page.getByRole("button", { name: "Run SDK agent walkthrough" });
   assert.equal(await run.count(), 0, "fixture is bridge-off by default");
+  assert.equal(
+    await page
+      .getByRole("progressbar", { name: "Questionnaire progress" })
+      .count(),
+    0,
+    "no draft can be entered before agent opt-in"
+  );
   await page
     .getByRole("button", { name: "Enable SDK agent for this fixture" })
     .click();

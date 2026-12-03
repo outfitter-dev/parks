@@ -153,17 +153,18 @@ function QuestionnaireAgentFixture() {
   return agent ? (
     <EnabledFixture agent={agent} />
   ) : (
-    <>
-      <div>
-        <Button
-          onClick={() => setAgent(createFixtureAgent())}
-          variant="secondary"
-        >
-          Enable SDK agent for this fixture
-        </Button>
-      </div>
-      <QuestionnaireWalkthrough />
-    </>
+    <div className="grid justify-items-start gap-3">
+      <p className="text-muted-foreground text-sm">
+        Enable the fixture to try the same questionnaire by keyboard or SDK
+        agent.
+      </p>
+      <Button
+        onClick={() => setAgent(createFixtureAgent())}
+        variant="secondary"
+      >
+        Enable SDK agent for this fixture
+      </Button>
+    </div>
   );
 }
 
