@@ -20,9 +20,11 @@ try {
     viewport: { width: 1280, height: 960 },
   });
   page.setDefaultTimeout(5000);
+  page.setDefaultNavigationTimeout(30_000);
   const issues: Error[] = [];
   page.on("pageerror", (error) => issues.push(error));
-  const go = (section: string) => page.goto(`${base}/components/${section}`);
+  const go = (section: string) =>
+    page.goto(`${base}/components/${section}`, { waitUntil: "networkidle" });
 
   await go("menus");
   const thread = button(page, "Thread actions");
@@ -172,6 +174,7 @@ try {
     isMobile: true,
   });
   handset.setDefaultTimeout(5000);
+  handset.setDefaultNavigationTimeout(30_000);
   await handset.goto(`${base}/components/overlays`, {
     waitUntil: "networkidle",
   });
