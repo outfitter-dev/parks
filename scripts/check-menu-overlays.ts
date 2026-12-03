@@ -247,7 +247,9 @@ try {
   });
   console.log("Breadcrumb and Data Table use the same Menu contract.");
 
-  await page.goto(`${base}/surfaces/skillset`);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${base}/surfaces/skillset`, { waitUntil: "networkidle" });
   const dockedSidebar = page.getByRole("complementary", { name: "Sidebar" });
   const hideSidebar = dockedSidebar.getByRole("button", {
     name: "Hide sidebar",
@@ -269,6 +271,16 @@ try {
     railHeight > 100,
     "the rail is anchored by its column, not the button"
   );
+  await page.keyboard.press("Escape");
+  await railPanel.waitFor({ state: "hidden" });
+  await assert.rejects(
+    railPanel.waitFor({ state: "visible", timeout: 500 }),
+    { name: "TimeoutError" },
+    "the stationary pointer must not reopen the rail after Escape"
+  );
+  await page.mouse.move(1000, 300);
+  await railTrigger.hover();
+  await railPanel.waitFor();
   await page.keyboard.press("Escape");
   await railPanel.waitFor({ state: "hidden" });
   await railTrigger.press("Enter");
