@@ -1,11 +1,11 @@
-import { Input as InputPrimitive } from "@base-ui/react/input";
-import * as React from "react";
+import { Input as InputPrimitive } from "@ui-sdk/react/input";
+import type { ComponentProps } from "react";
 
 import { controlSize } from "#lib/size";
 import type { ControlSize } from "#lib/size";
 import { cnState } from "#lib/utils";
 
-type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
+type InputProps = Omit<ComponentProps<typeof InputPrimitive>, "size"> & {
   /** The control scale: xs, sm, default, lg or xl (see #lib/size). */
   size?: ControlSize;
 };

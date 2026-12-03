@@ -18,11 +18,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@outfitter/parks/components/empty";
-import {
-  Field,
-  FieldControl,
-  FieldLabel,
-} from "@outfitter/parks/components/field";
+import { Field, FieldLabel } from "@outfitter/parks/components/field";
 import {
   Item,
   ItemDescription,
@@ -181,11 +177,7 @@ function WrittenReply({
     <div className="mt-5 grid gap-2">
       <Field>
         <FieldLabel>Your reply</FieldLabel>
-        <FieldControl
-          render={<Textarea />}
-          value={text}
-          onChange={(event) => setDraft(event.target.value)}
-        />
+        <Textarea value={text} onValueChange={setDraft} />
       </Field>
       <div className="flex items-center justify-end gap-3">
         {answer.length > 0 ? (
@@ -314,6 +306,7 @@ export function QuestionnaireQueue({
             <ToggleGroup
               aria-label="Show"
               className="ms-auto"
+              deselectable={false}
               value={[view]}
               onValueChange={(next) => {
                 if (next[0] === "open" || next[0] === "answered") {

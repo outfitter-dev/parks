@@ -18,7 +18,6 @@ import {
 import {
   Field,
   FieldContent,
-  FieldControl,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -33,6 +32,7 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
+  InputGroupTextarea,
   InputGroupText,
 } from "@outfitter/parks/components/input-group";
 import {
@@ -46,7 +46,13 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@outfitter/parks/components/radio-group";
+import { Switch } from "@outfitter/parks/components/switch";
 import { Textarea } from "@outfitter/parks/components/textarea";
+import { Toggle } from "@outfitter/parks/components/toggle";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@outfitter/parks/components/toggle-group";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
 import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { useState } from "react";
@@ -124,6 +130,140 @@ function ParkVisitForm() {
   );
 }
 
+function TrailNotesForm() {
+  const [summary, setSummary] = useState("");
+  const [preview, setPreview] = useState(false);
+  const [view, setView] = useState(["daily"]);
+
+  return (
+    <form
+      aria-label="Trail notes"
+      className="flex max-w-md flex-col gap-4"
+      onReset={() => setSummary("")}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSummary(
+          JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))
+        );
+      }}
+    >
+      <Field name="trail">
+        <FieldLabel>Trail name</FieldLabel>
+        <Input id="notes-trail" defaultValue="Meadow" />
+        <FieldDescription>Use the name from the map.</FieldDescription>
+      </Field>
+      <Field name="note">
+        <FieldLabel>Trail note</FieldLabel>
+        <InputGroup>
+          <InputGroupTextarea defaultValue="Stay on the trail." />
+          <InputGroupAddon align="block-end">
+            <InputGroupText>Write a short update</InputGroupText>
+            <InputGroupButton type="button" onClick={() => setPreview(true)}>
+              Preview note
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+        <FieldDescription>Line breaks are kept.</FieldDescription>
+      </Field>
+      <Field name="code" invalid>
+        <FieldLabel>Guide code</FieldLabel>
+        <Input defaultValue="ZION" readOnly />
+        <FieldDescription>Set by the guide.</FieldDescription>
+        <FieldError>This code is expired.</FieldError>
+      </Field>
+      <Field name="archive" disabled>
+        <FieldLabel>Archive tag</FieldLabel>
+        <Input defaultValue="Locked" />
+      </Field>
+      <Field name="alerts" orientation="horizontal">
+        <Switch defaultChecked value="on" />
+        <FieldLabel>Trail alerts</FieldLabel>
+      </Field>
+      <Field name="guide-alerts" orientation="horizontal">
+        <Switch checked readOnly value="on" />
+        <FieldLabel>Guide alerts</FieldLabel>
+      </Field>
+      <Field name="archive-alerts" disabled orientation="horizontal">
+        <Switch defaultChecked />
+        <FieldLabel>Archive alerts</FieldLabel>
+      </Field>
+      <div className="flex flex-wrap items-center gap-2">
+        <Toggle pressed={preview} onPressedChange={setPreview}>
+          Preview
+        </Toggle>
+        <ToggleGroup
+          aria-label="Note frequency"
+          deselectable={false}
+          value={view}
+          onValueChange={setView}
+        >
+          <ToggleGroupItem value="daily">Daily</ToggleGroupItem>
+          <ToggleGroupItem value="weekly" disabled>
+            Weekly
+          </ToggleGroupItem>
+          <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
+        </ToggleGroup>
+        <ToggleGroup aria-label="Visible details" multiple variant="outline">
+          <ToggleGroupItem value="map">Map</ToggleGroupItem>
+          <ToggleGroupItem value="hours">Hours</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit">Save notes</Button>
+        <Button type="reset" variant="secondary">
+          Reset notes
+        </Button>
+      </div>
+      <output aria-label="Saved notes">{summary}</output>
+    </form>
+  );
+}
+
+function DeviceCodeForm() {
+  const [code, setCode] = useState("");
+  return (
+    <form
+      aria-label="Device verification"
+      className="flex flex-col gap-2"
+      onReset={() => setCode("")}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = new FormData(event.currentTarget).get("device-code");
+        setCode(typeof value === "string" ? value : "");
+      }}
+    >
+      <Field name="device-code">
+        <FieldLabel>Device code</FieldLabel>
+        <InputOTP maxLength={8} required>
+          <InputOTPGroup>
+            <InputOTPSlot index={0} />
+            <InputOTPSlot index={1} />
+            <InputOTPSlot index={2} />
+            <InputOTPSlot index={3} />
+          </InputOTPGroup>
+          <InputOTPSeparator />
+          <InputOTPGroup>
+            <InputOTPSlot index={4} />
+            <InputOTPSlot index={5} />
+            <InputOTPSlot index={6} />
+            <InputOTPSlot index={7} />
+          </InputOTPGroup>
+        </InputOTP>
+        <FieldDescription>
+          Enter the eight digits shown on the device.
+        </FieldDescription>
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit">Verify code</Button>
+        <Button type="reset" variant="secondary">
+          Reset code
+        </Button>
+      </div>
+      <output aria-label="Submitted code">{code}</output>
+    </form>
+  );
+}
+
 export function FormsDemo() {
   return (
     <>
@@ -135,22 +275,17 @@ export function FormsDemo() {
         <FieldGroup className="max-w-md">
           <Field>
             <FieldLabel>Agent name</FieldLabel>
-            <FieldControl render={<Input placeholder="mardy" />} />
+            <Input placeholder="mardy" />
             <FieldDescription>Lowercase, used in mentions.</FieldDescription>
           </Field>
           <Field invalid>
             <FieldLabel>Webhook URL</FieldLabel>
-            <FieldControl
-              defaultValue="http://not-https.example"
-              render={<Input />}
-            />
+            <Input defaultValue="http://not-https.example" />
             <FieldError>Use an https URL.</FieldError>
           </Field>
           <Field>
             <FieldLabel>Note</FieldLabel>
-            <FieldControl
-              render={<Textarea placeholder="What this agent is for" />}
-            />
+            <Textarea placeholder="What this agent is for" />
           </Field>
           <Field orientation="horizontal">
             <Checkbox id="field-digest" />
@@ -170,6 +305,14 @@ export function FormsDemo() {
         className="block"
       >
         <ParkVisitForm />
+      </Specimen>
+
+      <Specimen
+        title="Trail notes"
+        note="This form posts its named controls; view choices stay with the app."
+        className="block"
+      >
+        <TrailNotesForm />
       </Specimen>
 
       <Specimen
@@ -273,7 +416,7 @@ export function FormsDemo() {
         <InputGroup>
           <InputGroupInput
             type="number"
-            defaultValue={15}
+            defaultValue="15"
             aria-label="Elevation window"
           />
           <InputGroupAddon align="inline-end">
@@ -286,21 +429,7 @@ export function FormsDemo() {
         title="Input OTP"
         note="Entering a device or verification code. Slots are one control high."
       >
-        <InputOTP maxLength={8} aria-label="Device code">
-          <InputOTPGroup>
-            <InputOTPSlot index={0} />
-            <InputOTPSlot index={1} />
-            <InputOTPSlot index={2} />
-            <InputOTPSlot index={3} />
-          </InputOTPGroup>
-          <InputOTPSeparator />
-          <InputOTPGroup>
-            <InputOTPSlot index={4} />
-            <InputOTPSlot index={5} />
-            <InputOTPSlot index={6} />
-            <InputOTPSlot index={7} />
-          </InputOTPGroup>
-        </InputOTP>
+        <DeviceCodeForm />
       </Specimen>
 
       <Specimen

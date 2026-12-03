@@ -1,18 +1,17 @@
 "use client";
 
-import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
+import { Switch as SwitchPrimitive, SwitchThumb } from "@ui-sdk/react/switch";
+import type { ComponentProps } from "react";
 
 import { cnState } from "#lib/utils";
 
-function Switch({
-  className,
-  size = "default",
-  ...props
-}: SwitchPrimitive.Root.Props & {
+type SwitchProps = ComponentProps<typeof SwitchPrimitive> & {
   size?: "sm" | "default";
-}) {
+};
+
+function Switch({ className, size = "default", ...props }: SwitchProps) {
   return (
-    <SwitchPrimitive.Root
+    <SwitchPrimitive
       data-slot="switch"
       data-size={size}
       className={cnState(
@@ -21,12 +20,13 @@ function Switch({
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb
+      <SwitchThumb
         data-slot="switch-thumb"
         className="bg-switch-thumb data-checked:bg-switch-thumb-on pointer-events-none mx-px block rounded-full ring-0 transition-transform group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-2.5 group-data-[size=default]/switch:data-checked:translate-x-full group-data-[size=sm]/switch:data-checked:translate-x-full group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0"
       />
-    </SwitchPrimitive.Root>
+    </SwitchPrimitive>
   );
 }
 
 export { Switch };
+export type { SwitchProps };

@@ -179,6 +179,9 @@ async function queueAnswers(page: Page, url: string) {
   await page.goto(`${url}/start/registry`);
   const queue = page.locator("[data-slot=questionnaire-queue]");
   const first = queue.getByRole("button", { name: /Mardy.*Merge sequoia/u });
+  const second = queue.getByRole("button", {
+    name: /Yosemite lead.*held-out/u,
+  });
   const third = queue.getByRole("button", { name: /Zion lead.*Which runner/u });
   const approve = queue.getByRole("radio", { name: /Approve/u });
   const hold = queue.getByRole("radio", { name: /Hold/u });
@@ -211,6 +214,22 @@ async function queueAnswers(page: Page, url: string) {
     true,
     "the revised choice replaces the original"
   );
+  const open = queue.getByRole("button", { name: "Open", exact: true });
+  const answered = queue.getByRole("button", { name: "Answered", exact: true });
+  await second.waitFor();
+  await open.press("ArrowRight");
+  assert.equal(await open.getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("Space");
+  assert.equal(await answered.getAttribute("aria-pressed"), "true");
+  await first.waitFor();
+  await third.waitFor();
+  assert.equal(
+    await second.count(),
+    0,
+    "unanswered questions are filtered out"
+  );
+  await open.click();
+  await second.waitFor();
 }
 
 let url = process.argv.at(2);

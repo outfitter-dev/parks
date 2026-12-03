@@ -36,7 +36,9 @@ Use the recipe for its interaction parts, not its styling defaults. Keep Parks�
 
 ### Shared controls
 
-- Use `Field` with `FieldLabel`, `FieldDescription` and `FieldError` to describe one control. SDK-backed controls join their nearest Field; compose native controls with `FieldControl render={<Input />}` to get the same labeling and description. Standalone `Label` remains a native label; connect existing controls with `htmlFor`. Set `invalid` on Field for application validation.
+- Use `Field` with `FieldLabel`, `FieldDescription` and `FieldError` to describe one control. SDK-backed controls, including Input, Textarea, Switch and InputOTP, join their nearest Field. Use `FieldControl` for an unstyled native control. Standalone `Label` remains a native label; connect existing controls with `htmlFor`. Set `invalid` on Field for application validation.
+- Input and Textarea keep their native elements. Use string values and `onValueChange(value, details)` for controlled text. Parks keeps its Input Group layout and uses one explicit `InputGroupInput` or `InputGroupTextarea` focus target instead of searching for the first input in the group. Clicking passive addon content focuses that target; nested actions keep their own focus.
+- Switch submits its named value when checked. Use `checked` and `onCheckedChange(checked, details)` for controlled switches. InputOTP uses one named text input with `autocomplete="one-time-code"`; keep the value a string to preserve leading zeroes, and style the root with `className`.
 - Use `Button` for ordinary actions and pass an explicit `type` for submit and reset. Render an anchor with `render={<a href="…" />}` for navigation. Button actions can read `details.source` from the second `onClick` argument.
 - Use `Checkbox` with `checked` or `defaultChecked`, including `"indeterminate"`. Use `RadioGroup` with string values and `null` for no selection. Both use native form names and values; their change details distinguish user interaction from reset. Keep controlled state and persistence in the app.
 - For radio cards that wrap a `Field` in a `FieldLabel`, keep `htmlFor` for click and focus behavior and set the radio’s `aria-labelledby` to the card title’s ID. Let `FieldDescription` supply the description, not the name.
@@ -100,7 +102,7 @@ The showcase page "Spacing: before and after" renders the old values beside thes
 
 `Toggle` is a Button that stays pressed. It takes Button's sizes, `shape` and the `ghost` (default), `outline` and `secondary` emphasis, and adds one pressed look: the `fill` background and full-strength text.
 
-There is one segmented control (`packages/parks/src/lib/segment.ts`): a muted track whose selected segment is raised. `ToggleGroup` draws it by default, and Tabs' default `TabsList` draws the same thing. Use Tabs when each choice shows its own panel; use `ToggleGroup` to switch a filter or a view with no panel. `ToggleGroup variant="ghost" | "outline" | "secondary"` is a row of separate, spaced Toggles for a toolbar.
+There is one segmented appearance (`packages/parks/src/lib/segment.ts`): a muted track whose selected segment is raised. `ToggleGroup` draws it by default, and Tabs' default `TabsList` draws the same thing. Use Tabs when each choice shows its own panel; use `ToggleGroup` to switch a filter or a view with no panel. It uses the stable SDK ToggleGroup for single and multiple selection, so arrow keys move focus without changing the filter until a toggle is pressed. This differs from the experimental SDK Segmented Control, whose radio-style arrows also select. Pass `deselectable={false}` when one filter should remain pressed, or `multiple` for independent choices. `ToggleGroup variant="ghost" | "outline" | "secondary"` is a row of separate, spaced Toggles for a toolbar.
 
 ## Empty states, progress and chips
 
