@@ -165,7 +165,7 @@ try {
   await page.keyboard.press("Escape");
   await palette.waitFor({ state: "hidden" });
   console.log(
-    "Alert Dialog, Popover with nested Menu and Base UI Toast, Hover Card, and Command keyboard/filter flows."
+    "Alert Dialog, Popover with nested Menu and SDK Toast, Hover Card, and Command keyboard/filter flows."
   );
 
   const handset = await browser.newPage({

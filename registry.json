@@ -27,7 +27,7 @@
       "type": "registry:block",
       "title": "App shell",
       "description": "The app frame: a sidebar that docks on wide frames and opens as a modal over the page on narrow ones, a page bar and a sidebar toggle, in inset (web) or floating (Apple) style.",
-      "dependencies": ["@outfitter/parks@>=0.2.0", "@solar-icons/react"],
+      "dependencies": ["@outfitter/parks@>=0.8.0", "@solar-icons/react"],
       "files": [
         {
           "path": "apps/showcase/registry/app-shell/app-shell.tsx",
