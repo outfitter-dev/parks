@@ -36,9 +36,9 @@ Use the recipe for its interaction parts, not its styling defaults. Keep Parksâ€
 
 ### Remaining Base UI composition
 
-Badge and Mark can render another element while keeping their styles and state attributes. Card and Item keep semantic frames, lists and explicit link or button targets. Empty and Section Header let callers choose the right title element. These six modules use only Base UI's `mergeProps` and `useRender` to compose props, refs and element overrides; Base UI does not manage their interactions.
+Badge and Mark can render another element while keeping their styles and state attributes. Card and Item keep semantic frames, lists and explicit link or button targets. Empty and Section Header let callers choose the right title element. Button Group Text lets callers render a label or link with the same joined styling. These modules use only Base UI's `mergeProps` and `useRender` to compose props, refs and element overrides; Base UI does not manage their interactions.
 
-Keep those helpers until the rendering contract can be preserved. For example, when a router link supplied to `ItemTarget` calls `preventDefault()` to handle navigation, Base UI still calls the target's `onClick`. The pinned SDK's `renderElement` skips it. Static parts use native elements. The showcase also has its own Base UI dependency for the vendored ReUI Icon Tile, Stepper and Timeline demos.
+Keep those helpers until the rendering contract can be preserved. For example, when a router link supplied to `ItemTarget` or `ButtonGroupText` calls `preventDefault()` to handle navigation, Base UI still calls the wrapper's `onClick`. The pinned SDK's `renderElement` skips it. Static parts use native elements. The showcase also has its own Base UI dependency for the vendored ReUI Icon Tile, Stepper and Timeline demos.
 
 ### Shared controls
 

@@ -1,6 +1,8 @@
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { ButtonGroupText } from "../packages/parks/src/components/button-group";
 import {
   Pagination,
   PaginationContent,
@@ -60,5 +62,45 @@ describe("Pagination native elements", () => {
       /<button (?=[^>]*aria-label="Go to previous page")[^>]*aria-disabled="true"/u
     );
     expect(html).toMatch(/<button [^>]*aria-current="page"/u);
+  });
+});
+
+describe("ButtonGroupText render composition", () => {
+  it("runs the wrapper click when the render target cancels navigation", () => {
+    const calls: string[] = [];
+    const captureClick =
+      vi.fn<(handler: ComponentProps<"a">["onClick"]) => void>();
+    function Link({ onClick, ...props }: ComponentProps<"a">) {
+      captureClick(onClick);
+      return <a {...props} onClick={onClick} />;
+    }
+
+    const html = renderToStaticMarkup(
+      <ButtonGroupText
+        onClick={() => calls.push("wrapper")}
+        render={
+          <Link
+            href="/audit"
+            onClick={(event) => {
+              calls.push("link");
+              event.preventDefault();
+            }}
+          />
+        }
+      >
+        Audit log
+      </ButtonGroupText>
+    );
+    expect(html).toMatch(/<a[^>]+href="\/audit"[^>]*>Audit log<\/a>/u);
+    const click = captureClick.mock.lastCall?.[0];
+    if (!click) {
+      throw new Error("The composed link has no click handler.");
+    }
+    const nativeEvent = new Event("click", { cancelable: true });
+    Reflect.apply(click, undefined, [
+      Object.assign(nativeEvent, { nativeEvent }),
+    ]);
+    expect(nativeEvent.defaultPrevented).toBe(true);
+    expect(calls).toEqual(["link", "wrapper"]);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import { renderElement } from "@ui-sdk/react/primitive";
-import type { RenderProp } from "@ui-sdk/react/primitive";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
@@ -45,22 +45,21 @@ function ButtonGroupText({
   className,
   render,
   ...props
-}: React.ComponentProps<"div"> & {
-  render?: RenderProp<{ slot: "button-group-text" }>;
-}) {
-  return renderElement(
-    "div",
-    {
-      "data-slot": "button-group-text",
-      className: cnState(
-        "flex items-center gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        className
-      ),
-      ...props,
-    },
+}: useRender.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        className: cnState(
+          "flex items-center gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+          className
+        ),
+      },
+      props
+    ),
     render,
-    { slot: "button-group-text" }
-  );
+    state: { slot: "button-group-text" },
+  });
 }
 
 function ButtonGroupSeparator({
