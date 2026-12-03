@@ -51,7 +51,6 @@ function PaginationLink({
       variant={isActive ? "secondary" : "ghost"}
       size={size}
       className={cnState(className)}
-      nativeButton={false}
       render={
         <a
           aria-current={isActive ? "page" : undefined}

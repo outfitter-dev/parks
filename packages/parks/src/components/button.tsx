@@ -1,4 +1,4 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
@@ -129,8 +129,12 @@ function resolveButton(
   return { tone: tone ?? "neutral", variant: value as Emphasis };
 }
 
-type ButtonProps = ButtonPrimitive.Props &
+type ButtonProps = Omit<
+  React.ComponentProps<typeof ButtonPrimitive>,
+  "children"
+> &
   Omit<VariantProps<typeof buttonVariants>, "variant"> & {
+    children?: React.ReactNode;
     /** The colour role. Defaults to neutral, or to the tone an alias names. */
     tone?: Tone;
     /** Emphasis, or backdrop for a full-surface dismiss target. */
