@@ -25,7 +25,7 @@ The ReUI pieces above are from the public, MIT-licensed ReUI repository.
 
 ## Runtime dependencies of `@outfitter/parks`
 
-All MIT unless noted: `@base-ui/react`, `@shadcn/react`, `@tanstack/react-table`, `@solar-icons/react` (icons CC BY 4.0, above), `class-variance-authority` (Apache-2.0), `clsx`, `cmdk`, `input-otp`, `react-resizable-panels`, `tailwind-merge`, `tw-animate-css`.
+All MIT unless noted: `@babel/parser`, `@babel/types`, `@base-ui/react`, `@shadcn/react`, `@tanstack/react-table`, `@solar-icons/react` (icons CC BY 4.0, above), `class-variance-authority` (Apache-2.0), `clsx`, `cmdk`, `input-otp`, `react-resizable-panels`, `tailwind-merge`, `tw-animate-css`.
 
 ## Showcase-only dependencies
 
