@@ -17,6 +17,7 @@ import { CheckIcon } from "@solar-icons/react/linear/check";
 import * as React from "react";
 
 import { Button } from "#components/button";
+import { Input } from "#components/input";
 import { Mark } from "#components/mark";
 import type { Tone } from "#lib/tone";
 import { cn, cnState } from "#lib/utils";
@@ -224,24 +225,14 @@ function QuestionnaireChoiceDescription({
 }
 
 function QuestionnaireInput({
-  className,
   ...props
-}: React.ComponentProps<typeof QuestionnairePrimitive.Input>) {
+}: Omit<React.ComponentProps<typeof QuestionnairePrimitive.Input>, "size">) {
   return (
-    <div
-      data-slot="questionnaire-input-wrapper"
-      className="group/questionnaire-input relative w-full min-w-0"
-    >
-      <QuestionnairePrimitive.Input
-        data-slot="questionnaire-input"
-        className={cnState(
-          "h-(--control-h) w-full min-w-0 rounded-lg border border-input bg-field px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-focus-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-field-disabled disabled:opacity-50 aria-invalid:border-invalid-border aria-invalid:ring-3 aria-invalid:ring-invalid-ring md:text-sm",
-          "selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground",
-          className
-        )}
-        {...props}
-      />
-    </div>
+    <QuestionnairePrimitive.Input
+      render={<Input />}
+      data-slot="questionnaire-input"
+      {...props}
+    />
   );
 }
 
@@ -353,21 +344,51 @@ function QuestionnaireSubmit({
   className,
   size = "default",
   variant = "default",
+  allowBlank = false,
+  render,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
-  QuestionnaireNavProps) {
+  QuestionnaireNavProps & {
+    /** Save an unanswered final optional item using the engine's skip action. */
+    allowBlank?: boolean;
+  }) {
+  const action = {
+    "data-slot": "questionnaire-submit",
+    className: cnState(
+      "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+      className
+    ),
+    children: children ?? "Submit",
+  };
+  const button = <Button size={size} variant={variant} />;
   return (
     <QuestionnairePrimitive.Submit
-      data-slot="questionnaire-submit"
-      render={<Button size={size} variant={variant} />}
-      className={cnState(
-        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
-        className
-      )}
+      {...action}
       {...props}
-    >
-      {children ?? "Submit"}
-    </QuestionnairePrimitive.Submit>
+      render={
+        render ??
+        (allowBlank
+          ? (submitProps, state) => {
+              const submit = React.cloneElement(button, submitProps);
+              if (!state.visible || state.status !== "unanswered") {
+                return submit;
+              }
+              return (
+                <QuestionnairePrimitive.Skip
+                  {...action}
+                  {...props}
+                  type="button"
+                  render={(skipProps, skipState) =>
+                    skipState.visible
+                      ? React.cloneElement(button, skipProps)
+                      : submit
+                  }
+                />
+              );
+            }
+          : button)
+      }
+    />
   );
 }
 

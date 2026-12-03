@@ -4,21 +4,6 @@
   "homepage": "https://parks.outfitter.dev",
   "items": [
     {
-      "name": "ask",
-      "type": "registry:block",
-      "title": "Ask",
-      "description": "Compatibility entry for the QuestionnaireForm component in @outfitter/parks.",
-      "dependencies": ["@outfitter/parks@>=0.2.0"],
-      "files": [
-        {
-          "path": "apps/showcase/registry/ask/ask.tsx",
-          "type": "registry:component",
-          "target": "components/parks/ask/ask.tsx"
-        }
-      ],
-      "docs": "Import @outfitter/parks/styles.css once from your root stylesheet before using Parks blocks."
-    },
-    {
       "name": "code-block",
       "type": "registry:block",
       "title": "Code block",
@@ -58,21 +43,6 @@
       "docs": "Import @outfitter/parks/styles.css once from your root stylesheet before using Parks blocks."
     },
     {
-      "name": "ask-queue",
-      "type": "registry:block",
-      "title": "Questionnaire queue (Ask compatibility)",
-      "description": "Compatibility entry for the QuestionnaireQueue block.",
-      "dependencies": ["@outfitter/parks@>=0.2.0", "@solar-icons/react"],
-      "files": [
-        {
-          "path": "apps/showcase/registry/ask-queue/ask-queue.tsx",
-          "type": "registry:component",
-          "target": "components/parks/ask-queue/ask-queue.tsx"
-        }
-      ],
-      "docs": "Import @outfitter/parks/styles.css once from your root stylesheet before using Parks blocks."
-    },
-    {
       "name": "questionnaire",
       "type": "registry:block",
       "title": "Questionnaire",
@@ -80,7 +50,7 @@
       "dependencies": ["@outfitter/parks@>=0.2.0"],
       "files": [
         {
-          "path": "apps/showcase/registry/ask/ask.tsx",
+          "path": "apps/showcase/registry/questionnaire/questionnaire.tsx",
           "type": "registry:component",
           "target": "components/parks/questionnaire/questionnaire.tsx"
         }
@@ -92,10 +62,10 @@
       "type": "registry:block",
       "title": "Questionnaire queue",
       "description": "A responsive queue of questions using QuestionnaireForm for choices and written replies for open questions.",
-      "dependencies": ["@outfitter/parks@>=0.2.0", "@solar-icons/react"],
+      "dependencies": ["@outfitter/parks@>=0.8.0", "@solar-icons/react"],
       "files": [
         {
-          "path": "apps/showcase/registry/ask-queue/ask-queue.tsx",
+          "path": "apps/showcase/registry/questionnaire-queue/questionnaire-queue.tsx",
           "type": "registry:component",
           "target": "components/parks/questionnaire-queue/questionnaire-queue.tsx"
         }

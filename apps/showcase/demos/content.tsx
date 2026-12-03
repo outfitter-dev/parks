@@ -311,17 +311,23 @@ export function QuestionnaireDemo() {
           </QuestionnaireItem>
           <QuestionnaireItem name="note">
             <QuestionnaireTitle>Anything it should know?</QuestionnaireTitle>
-            <QuestionnaireInput placeholder="Optional" />
+            <QuestionnaireInput
+              aria-label="Optional note"
+              placeholder="Optional"
+            />
           </QuestionnaireItem>
           <QuestionnaireActions>
             <QuestionnairePrevious />
             <QuestionnaireSkip />
             <QuestionnaireNext />
-            <QuestionnaireSubmit>Save</QuestionnaireSubmit>
+            <QuestionnaireSubmit allowBlank>Save</QuestionnaireSubmit>
           </QuestionnaireActions>
         </Questionnaire>
         {submitted ? (
-          <p className="text-muted-foreground mt-3 font-mono text-xs">
+          <p
+            role="status"
+            className="text-muted-foreground mt-3 font-mono text-xs"
+          >
             {submitted}
           </p>
         ) : null}
