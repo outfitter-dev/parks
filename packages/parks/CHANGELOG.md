@@ -1,5 +1,33 @@
 # @outfitter/parks
 
+## 0.8.0
+
+### Minor Changes
+
+- 87851e4: Move menus, comboboxes, popovers, hover cards, tooltips, sheets and alert dialogs to UI SDK interactions while keeping Parks styling and named controls. Command keeps cmdk ranking and force-mounted items.
+
+  Menu and Alert Dialog content portal automatically; use `container` instead of the standalone portal parts. Use `onSelect` instead of `onClick` for menu actions so they also run on keyboard selection, and use `closeOnSelect` instead of `closeOnClick` to override dismissal. Combobox list children use the SDK's list state instead of the old Collection part, and chips take an explicit `value`. The chip list anchors automatically. Move popover hover timing to the root and pass an anchor element rather than a ref. Remove `TooltipProvider` and set any custom timing on `Tooltip`.
+
+- 87851e4: Move Avatar and Progress to UI SDK. Progress uses SDK formatting for its visible and accessible values and shows an indeterminate state. Replace custom `showValue` nodes and Base UI formatting props with `format`, `getValueLabel`, or a `ProgressValue` part.
+
+  Use `tone` rather than `variant` on Alert, and opt into a live-region role when an announcement is needed. Skeleton, Spinner and unlabeled HaloSignal are decorative; give a standalone Spinner a `label` or name its owning status or action.
+
+- 87851e4: Use Parks Pagination in Data Table, including direct page selection, and expose the primary sort direction on the table header. TanStack remains the owner of sorting, filtering, visibility, selection and pagination state.
+- 87851e4: Move Select and Dialog to UI SDK while keeping Parks styling. Select now uses SDK value and change details; use `SelectGroupLabel` for option group headings and let `SelectContent` render scroll controls. Dialog uses SDK dismissal and focus options, and `DialogContent` manages its own backdrop and mounting.
+- 87851e4: Keep Card and Item as noninteractive frames. Move a frame's main link or button to CardTarget or ItemTarget and keep other controls independent. Compose native list elements and heading levels with render. A dismissible Badge is noninteractive outside its named remove button.
+- 87851e4: Use UI SDK for disclosure, tabs, pagination, scroll areas, and separators while keeping native navigation links. Wrap each accordion trigger in an `AccordionHeader`, set tab activation on the Tabs root, and use the one-based pagination state and optional `getHref` in place of per-link `href` and `isActive`.
+- 87851e4: Use UI SDK for Input, Textarea, Switch, Toggle, ToggleGroup, and InputOTP. Use string text values, SDK change callbacks, and one InputGroupInput or InputGroupTextarea as the addon focus target. For InputOTP, move root styles from `containerClassName` to `className`.
+- 87851e4: Use controlled selections in stacked and tray questionnaires, render freeform answers through the shared Input, and allow saving a blank final optional item without bypassing required-answer validation. In the registry, use `questionnaire` and `questionnaire-queue` instead of `ask` and `ask-queue`.
+- 87851e4: Use UI SDK for Button, Field, Checkbox, and RadioGroup while keeping Parks styling. Use `checked="indeterminate"` for mixed checkboxes and `Field invalid` for app-owned validation. When rendering Button as a link, pass the anchor with `render` and omit `nativeButton`.
+- 87851e4: Use UI SDK for the Toast queue and Attachment preview trigger. Mount one `Toaster` and use `toast(message, options)`, a shortcut such as `toast.success(message)`, or `toast.promise`. Replace Base UI's `actionProps` with `action: { label, onAction }` and its provider, portal and viewport with `ToastRegion` for custom composition. Use `createToaster()` with `toaster` for a scoped queue.
+
+### Patch Changes
+
+- 87851e4: Expose Code Ref state to assistive technology without changing its visible label.
+- 87851e4: Keep focus on a breadcrumb when it moves out of the overflow menu, and preserve native new-tab keyboard shortcuts for links in dropdown menus.
+- 87851e4: Declare the UI SDK cascade layer before Tailwind in the public Parks stylesheet. Apps still use the same stylesheet and component imports.
+- 87851e4: Keep Trace disclosure state during step updates and expose one accessible status per step.
+
 ## 0.7.2
 
 ### Patch Changes
