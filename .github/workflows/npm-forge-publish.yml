@@ -62,6 +62,12 @@ jobs:
           # This workflow publishes only this repository's packages.
           test "$repository" = "$GITHUB_REPOSITORY"
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          # npm provenance names the dispatched commit (GITHUB_SHA) as the source, so the
+          # authorized commit must be that commit, or the attestation would name another one.
+          if [ "$sha" != "$GITHUB_SHA" ]; then
+            echo "::error::The authorization names $sha, but this run was dispatched at $GITHUB_SHA. Start the release from a ref whose tip is the authorized commit."
+            exit 1
+          fi
           [[ "$tag" =~ ^[a-z]+(-[a-z]+)*$ ]]
           [[ "$PACKAGE_DIR" =~ ^[A-Za-z0-9._/-]+$ && "$PACKAGE_DIR" != *..* ]]
           {
