@@ -11,6 +11,8 @@ import {
   Avatar,
   AvatarFallback,
   AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
 } from "@outfitter/parks/components/avatar";
 import { Badge } from "@outfitter/parks/components/badge";
 import { Button } from "@outfitter/parks/components/button";
@@ -23,6 +25,7 @@ import {
   CardHeader,
   CardLead,
   CardMeta,
+  CardTarget,
   CardTitle,
 } from "@outfitter/parks/components/card";
 import { Checkbox } from "@outfitter/parks/components/checkbox";
@@ -64,9 +67,11 @@ import {
 import { Input } from "@outfitter/parks/components/input";
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemGroup,
   ItemMeta,
+  ItemTarget,
   ItemTitle,
 } from "@outfitter/parks/components/item";
 import { Kbd, KbdGroup } from "@outfitter/parks/components/kbd";
@@ -289,7 +294,7 @@ export function BadgeDemo() {
         <Badge tone="destructive" dot>
           Failing
         </Badge>
-        <Badge icon={<HaloSignal label="Working" />}>Working</Badge>
+        <Badge icon={<HaloSignal />}>Working</Badge>
       </Specimen>
       <Specimen
         title="Live"
@@ -376,7 +381,76 @@ export function BadgeDemo() {
   );
 }
 
+function FrameActions() {
+  const [saved, setSaved] = useState(false);
+  const [selected, setSelected] = useState(false);
+  const [tagged, setTagged] = useState(true);
+  const rowTarget = useRef<HTMLButtonElement>(null);
+
+  return (
+    <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+      <Card variant="outline" render={<article />}>
+        <CardHeader>
+          <CardTitle id="trail-filter-title" render={<h3 />}>
+            <CardTarget render={<a href="#trail-filter-row" />}>
+              Trail filters
+            </CardTarget>
+          </CardTitle>
+          <CardDescription>
+            See the filters applied to this map.
+          </CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-pressed={saved}
+            onClick={() => setSaved(!saved)}
+          >
+            Save filters
+          </Button>
+        </CardFooter>
+      </Card>
+      <ItemGroup
+        id="trail-filter-row"
+        render={<ul />}
+        aria-labelledby="trail-filter-title"
+        variant="bounded"
+      >
+        <Item render={<li />} selected={selected}>
+          <ItemContent>
+            <ItemTitle>
+              <ItemTarget
+                ref={rowTarget}
+                aria-pressed={selected}
+                onClick={() => setSelected(!selected)}
+              >
+                Riverside trail
+              </ItemTarget>
+            </ItemTitle>
+          </ItemContent>
+          {tagged && (
+            <ItemActions>
+              <Badge
+                dismissLabel="Remove Weekend filter"
+                onDismiss={() => {
+                  setTagged(false);
+                  rowTarget.current?.focus();
+                }}
+              >
+                Weekend
+              </Badge>
+            </ItemActions>
+          )}
+        </Item>
+      </ItemGroup>
+    </div>
+  );
+}
+
 export function CardDemo() {
+  const [selected, setSelected] = useState("Webhook");
+
   const alignments: ("end" | "start" | "between")[] = [
     "end",
     "start",
@@ -412,6 +486,13 @@ export function CardDemo() {
             <Button>Open</Button>
           </CardFooter>
         </Card>
+      </Specimen>
+      <Specimen
+        title="Independent actions"
+        note="The card link, save button, row selection and filter removal are independent targets."
+        className="block"
+      >
+        <FrameActions />
       </Specimen>
       <Specimen
         title="Footer alignment"
@@ -485,17 +566,20 @@ export function CardDemo() {
           variant="tray"
           className="mt-4 grid max-w-3xl gap-1.5 sm:grid-cols-3"
         >
-          {["Webhook", "Board thread", "MCP inbox"].map((label, index) => (
-            <Card
-              key={label}
-              size="sm"
-              render={<button type="button" />}
-              selected={index === 0}
-            >
+          {["Webhook", "Board thread", "MCP inbox"].map((label) => (
+            <Card key={label} size="sm" selected={selected === label}>
               <CardHeader>
-                <CardTitle>{label}</CardTitle>
+                <CardTitle>
+                  <CardTarget
+                    stretch
+                    aria-pressed={selected === label}
+                    onClick={() => setSelected(label)}
+                  >
+                    {label}
+                  </CardTarget>
+                </CardTitle>
                 <CardDescription>
-                  {index === 0 ? "Selected" : "Interactive"}
+                  {selected === label ? "Selected" : "Interactive"}
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -620,12 +704,15 @@ export function TabsDemo() {
         </Tabs>
       </Specimen>
       <Specimen title="Line tabs" className="block">
-        <Tabs defaultValue="overview">
-          <TabsList variant="line">
+        <Tabs defaultValue="overview" activation="automatic">
+          <TabsList variant="line" aria-label="Routing sections">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="routing">Routing</TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
           </TabsList>
+          <TabsContent value="overview">Routing overview.</TabsContent>
+          <TabsContent value="routing">Active routes.</TabsContent>
+          <TabsContent value="history">Previous route versions.</TabsContent>
         </Tabs>
       </Specimen>
       <Specimen
@@ -757,6 +844,7 @@ export function MenusDemo() {
                 <BellOffIcon /> Mute for
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-40">
+                <DropdownMenuItem disabled>15 minutes</DropdownMenuItem>
                 <DropdownMenuItem>1 hour</DropdownMenuItem>
                 <DropdownMenuItem>Until tomorrow</DropdownMenuItem>
                 <DropdownMenuItem>Until I unmute</DropdownMenuItem>
@@ -960,7 +1048,11 @@ export function TableDemo() {
 export function FeedbackDemo() {
   return (
     <>
-      <Specimen title="Alert" className="grid max-w-lg grid-cols-1">
+      <Specimen
+        title="Alert"
+        note="Tone is visual. Set a live-region role only if new content should be announced."
+        className="grid max-w-lg grid-cols-1"
+      >
         <Alert>
           <CheckCircleIcon />
           <AlertTitle>Routing saved</AlertTitle>
@@ -1065,14 +1157,14 @@ export function FeedbackDemo() {
         <CodeRef kind="commit">8203cae</CodeRef>
       </Specimen>
       <Specimen title="Spinner" className="flex flex-wrap items-center gap-4">
-        <Spinner />
-        <Spinner className="size-6" />
+        <Spinner label="Loading results" />
+        <Spinner className="size-6" label="Syncing files" />
         <Button disabled>
-          <Spinner data-icon="inline-start" aria-label="Approving" />
+          <Spinner data-icon="inline-start" />
           Approving
         </Button>
         <span className="text-muted-foreground inline-flex items-center gap-2">
-          <Spinner aria-label="Delivering" />
+          <Spinner />
           Delivering to Mardy
         </span>
       </Specimen>
@@ -1089,8 +1181,9 @@ export function FeedbackDemo() {
           segments
           showValue
           tone="brand"
-          aria-label="Step 3 of 5"
+          aria-label="Checklist"
         />
+        <Progress value={null} aria-label="Connecting" />
       </Specimen>
       <Specimen
         title="Empty"
@@ -1104,7 +1197,7 @@ export function FeedbackDemo() {
                 <InboxDuotone />
               </Mark>
             </EmptyMedia>
-            <EmptyTitle>No asks waiting</EmptyTitle>
+            <EmptyTitle render={<h3 />}>No asks waiting</EmptyTitle>
             <EmptyDescription>
               When an agent asks you something, it shows up here.
             </EmptyDescription>
@@ -1116,23 +1209,43 @@ export function FeedbackDemo() {
           </EmptyContent>
         </Empty>
       </Specimen>
-      <Specimen title="Skeleton" className="grid max-w-sm grid-cols-1">
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-16 w-full" />
+      <Specimen title="Skeleton">
+        <section
+          aria-label="Recent reviews"
+          aria-busy="true"
+          className="grid w-full max-w-sm gap-3"
+        >
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-16 w-full" />
+        </section>
       </Specimen>
       <Specimen title="Avatar and keys">
-        <AvatarGroup>
+        <AvatarGroup role="group" aria-label="Expedition members">
           {agents.slice(0, 4).map((agent) => (
-            <Avatar key={agent.name}>
-              <AvatarFallback>{agent.name.slice(0, 2)}</AvatarFallback>
+            <Avatar key={agent.name} role="img" aria-label={agent.name}>
+              <AvatarFallback aria-hidden>
+                {agent.name.slice(0, 2)}
+              </AvatarFallback>
             </Avatar>
           ))}
+          <AvatarGroupCount role="img" aria-label="2 more members">
+            +2
+          </AvatarGroupCount>
         </AvatarGroup>
         <KbdGroup>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>
         </KbdGroup>
+      </Specimen>
+      <Specimen title="Failed avatar image">
+        <Avatar>
+          <AvatarImage src="data:image/png;base64,AA==" alt="John Muir" />
+          <AvatarFallback>
+            <span aria-hidden>JM</span>
+            <span className="sr-only">John Muir</span>
+          </AvatarFallback>
+        </Avatar>
       </Specimen>
     </>
   );

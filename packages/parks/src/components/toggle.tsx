@@ -1,7 +1,8 @@
 "use client";
 
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
 import type { VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
 import { buttonVariants } from "#components/button";
 import { cnState } from "#lib/utils";
@@ -10,23 +11,17 @@ import { cnState } from "#lib/utils";
  * A Toggle is a Button that stays pressed. It takes Button's sizes
  * (including the icon sizes), `shape` and neutral emphasis variants, and
  * adds one pressed look: a filled background and full-strength text, the
- * same fill a selected row uses. Base UI marks the pressed state with
+ * same fill a selected row uses. The SDK marks the pressed state with
  * `data-pressed` and `aria-pressed`.
- *
- * `ghost` is the default, as shadcn's `default` toggle is; `default` stays
- * an alias for it.
  */
-type ToggleEmphasis = "ghost" | "outline" | "secondary";
+type ToggleVariant = "default" | "ghost" | "outline" | "secondary";
 
-const toggleAliases = { default: "ghost" } as const satisfies Record<
-  string,
-  ToggleEmphasis
->;
-
-type ToggleVariant = ToggleEmphasis | keyof typeof toggleAliases;
+function toggleEmphasis(variant: ToggleVariant | null | undefined) {
+  return !variant || variant === "default" ? "ghost" : variant;
+}
 
 const pressed =
-  "data-pressed:bg-fill data-pressed:text-foreground data-pressed:hover:bg-fill-strong data-[variant=outline]:data-pressed:border-border-strong";
+  "aria-disabled:opacity-50 data-pressed:bg-fill data-pressed:text-foreground data-pressed:hover:bg-fill-strong data-[variant=outline]:data-pressed:border-border-strong";
 
 function toggleVariants({
   variant,
@@ -39,24 +34,14 @@ function toggleVariants({
   shape?: VariantProps<typeof buttonVariants>["shape"];
   density?: VariantProps<typeof buttonVariants>["density"];
 } = {}) {
-  const emphasis = resolveToggle(variant);
   return cnState(
-    buttonVariants({ variant: emphasis, size, shape, density }),
+    buttonVariants({ variant: toggleEmphasis(variant), size, shape, density }),
     pressed,
     undefined
   );
 }
 
-function resolveToggle(
-  variant: ToggleVariant | null | undefined
-): ToggleEmphasis {
-  const value = variant ?? "ghost";
-  return value in toggleAliases
-    ? toggleAliases[value as keyof typeof toggleAliases]
-    : (value as ToggleEmphasis);
-}
-
-type ToggleProps = TogglePrimitive.Props &
+type ToggleProps = ComponentProps<typeof TogglePrimitive> &
   Omit<VariantProps<typeof buttonVariants>, "variant"> & {
     /** Emphasis: ghost (default), outline or secondary. */
     variant?: ToggleVariant | null;
@@ -64,7 +49,7 @@ type ToggleProps = TogglePrimitive.Props &
 
 function Toggle({
   className,
-  variant,
+  variant = "ghost",
   size = "default",
   shape = "pill",
   density = "default",
@@ -74,7 +59,7 @@ function Toggle({
     <TogglePrimitive
       data-slot="toggle"
       data-tone="neutral"
-      data-variant={resolveToggle(variant)}
+      data-variant={toggleEmphasis(variant)}
       className={cnState(
         toggleVariants({ variant, size, shape, density }),
         className

@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardLead,
   CardMeta,
+  CardTarget,
   CardTitle,
 } from "@outfitter/parks/components/card";
 import { InlineCode } from "@outfitter/parks/components/inline-code";
@@ -119,14 +120,17 @@ function AskCard() {
             key={option.label}
             variant="outline"
             size="sm"
-            render={<button type="button" />}
-            aria-pressed={picked === option.label}
-            onClick={() => setPicked(option.label)}
             selected={picked === option.label}
             className="*:px-inset gap-1"
           >
             <span className="flex items-center gap-2 font-medium">
-              {option.label}
+              <CardTarget
+                stretch
+                aria-pressed={picked === option.label}
+                onClick={() => setPicked(option.label)}
+              >
+                {option.label}
+              </CardTarget>
               {option.recommended ? (
                 <Badge className="ml-auto">Recommended</Badge>
               ) : null}

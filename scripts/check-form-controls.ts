@@ -1,0 +1,280 @@
+import { strict as assert } from "node:assert";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import path from "node:path";
+import process from "node:process";
+
+import { chromium } from "playwright-core";
+import type { Locator, Page } from "playwright-core";
+
+const exportDir = path.join(import.meta.dirname, "../apps/showcase/out");
+const mime: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+};
+const server = createServer(async (request, response) => {
+  const route = new URL(request.url ?? "/", "http://localhost").pathname;
+  const file = path.join(
+    exportDir,
+    path.extname(route) ? route : `${route}.html`
+  );
+  try {
+    const body = await readFile(file);
+    response.setHeader(
+      "Content-Type",
+      mime[path.extname(file)] ?? "application/octet-stream"
+    );
+    response.end(body);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+async function assertFocus(control: Locator, message?: string) {
+  assert.equal(
+    await control.evaluate((element) => element === document.activeElement),
+    true,
+    message ?? "control has focus"
+  );
+}
+
+function description(control: Locator) {
+  return control.evaluate((element) =>
+    (element.getAttribute("aria-describedby") ?? "")
+      .split(/\s+/u)
+      .map(
+        (id) => id && document.querySelector(`#${CSS.escape(id)}`)?.textContent
+      )
+      .join(" ")
+  );
+}
+
+async function notes(page: Page) {
+  const form = page.getByRole("form", { name: "Trail notes" });
+  const trail = form.getByRole("textbox", { name: "Trail name" });
+  const note = form.getByRole("textbox", { name: "Trail note" });
+  const code = form.getByRole("textbox", { name: "Guide code" });
+  const archive = form.getByRole("textbox", { name: "Archive tag" });
+  const alerts = form.getByRole("switch", { name: "Trail alerts" });
+  const guide = form.getByRole("switch", { name: "Guide alerts" });
+  const archiveAlerts = form.getByRole("switch", { name: "Archive alerts" });
+  const preview = form.getByRole("button", { name: "Preview", exact: true });
+  const previewNote = form.getByRole("button", { name: "Preview note" });
+  const saved = form.getByRole("status", { name: "Saved notes" });
+
+  assert.equal(await trail.getAttribute("id"), "notes-trail");
+  assert.equal(await description(trail), "Use the name from the map.");
+  assert.equal(await description(note), "Line breaks are kept.");
+  assert.equal(
+    await description(code),
+    "Set by the guide. This code is expired."
+  );
+  assert.equal(await code.getAttribute("aria-invalid"), "true");
+  assert.ok(await archive.isDisabled(), "Field disables its native control");
+
+  await form.getByText("Trail name", { exact: true }).click();
+  await assertFocus(trail, "explicit ID labels the input");
+  await trail.fill("Summit");
+  await form.getByText("Trail note", { exact: true }).click();
+  await assertFocus(note, "generated ID labels the textarea");
+  await trail.focus();
+  await form.getByText("Write a short update").click();
+  await assertFocus(note, "passive addon focuses the textarea");
+  await note.fill("Watch for ice.\nBring a map.");
+  await previewNote.click();
+  await assertFocus(previewNote, "addon action keeps its own focus");
+  assert.equal(await preview.getAttribute("aria-pressed"), "true");
+  await preview.press("Space");
+  assert.equal(await preview.getAttribute("aria-pressed"), "false");
+
+  await code.press("Backspace");
+  assert.equal(await code.inputValue(), "ZION");
+  assert.ok(await alerts.isChecked(), "switch starts checked");
+  await form.getByText("Trail alerts", { exact: true }).click();
+  await assertFocus(alerts, "the label focuses its SDK switch");
+  assert.equal(await alerts.isChecked(), false);
+  await guide.press("Space");
+  assert.ok(await guide.isChecked(), "read-only switch ignores interaction");
+  assert.ok(await archiveAlerts.isDisabled());
+
+  await form.getByRole("button", { name: "Save notes" }).click();
+  assert.deepEqual(JSON.parse((await saved.textContent()) ?? ""), {
+    trail: "Summit",
+    note: "Watch for ice.\nBring a map.",
+    code: "ZION",
+    "guide-alerts": "on",
+  });
+  await form.getByRole("button", { name: "Reset notes" }).click();
+  await alerts.and(form.locator('[aria-checked="true"]')).waitFor();
+  assert.equal(await trail.inputValue(), "Meadow");
+  assert.equal(await note.inputValue(), "Stay on the trail.");
+  await form.getByRole("button", { name: "Save notes" }).click();
+  assert.deepEqual(JSON.parse((await saved.textContent()) ?? ""), {
+    trail: "Meadow",
+    note: "Stay on the trail.",
+    code: "ZION",
+    alerts: "on",
+    "guide-alerts": "on",
+  });
+
+  const frequency = form.getByRole("group", { name: "Note frequency" });
+  const daily = frequency.getByRole("button", { name: "Daily" });
+  const weekly = frequency.getByRole("button", { name: "Weekly" });
+  const monthly = frequency.getByRole("button", { name: "Monthly" });
+  await daily.press("ArrowRight");
+  await assertFocus(weekly, "disabled SDK toggles remain discoverable");
+  assert.ok(await weekly.isDisabled());
+  await page.keyboard.press("Space");
+  assert.equal(await weekly.getAttribute("aria-pressed"), "false");
+  await page.keyboard.press("ArrowRight");
+  await assertFocus(monthly);
+  assert.equal(await daily.getAttribute("aria-pressed"), "true");
+  assert.equal(await monthly.getAttribute("aria-pressed"), "false");
+  await page.keyboard.press("Space");
+  assert.equal(await daily.getAttribute("aria-pressed"), "false");
+  assert.equal(await monthly.getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("Space");
+  assert.equal(await monthly.getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("Home");
+  await assertFocus(daily);
+
+  const details = form.getByRole("group", { name: "Visible details" });
+  const map = details.getByRole("button", { name: "Map" });
+  const hours = details.getByRole("button", { name: "Hours" });
+  await map.press("Space");
+  await map.press("ArrowRight");
+  await assertFocus(hours);
+  await page.keyboard.press("Space");
+  assert.equal(await map.getAttribute("aria-pressed"), "true");
+  assert.equal(await hours.getAttribute("aria-pressed"), "true");
+}
+
+async function otp(page: Page) {
+  const form = page.getByRole("form", { name: "Device verification" });
+  const code = form.getByRole("textbox", { name: "Device code" });
+  const slots = form.locator("[data-slot=otp-input-slot]");
+  const slotText = async () => {
+    const text = await slots.allTextContents();
+    return text.join("");
+  };
+  const submitted = form.getByRole("status", { name: "Submitted code" });
+  const verify = form.getByRole("button", { name: "Verify code" });
+  const reset = form.getByRole("button", { name: "Reset code" });
+  assert.equal(await form.locator("input").count(), 1);
+  assert.equal(
+    await description(code),
+    "Enter the eight digits shown on the device."
+  );
+  assert.equal(await code.getAttribute("autocomplete"), "one-time-code");
+  await verify.click();
+  assert.equal(await submitted.textContent(), "", "empty code does not submit");
+  await form.getByText("Device code", { exact: true }).click();
+  await assertFocus(code);
+  assert.equal(await slots.nth(0).getAttribute("data-active"), "");
+
+  await page.evaluate(() => navigator.clipboard.writeText("0012-3456"));
+  await code.press("Control+v");
+  assert.equal(await code.inputValue(), "00123456");
+  assert.equal(await slotText(), "00123456");
+  await verify.click();
+  assert.equal(await submitted.textContent(), "00123456");
+  await reset.click();
+  assert.equal(await code.inputValue(), "");
+  assert.equal(await slotText(), "");
+
+  // A platform OTP suggestion inserts a complete value through the native input.
+  await code.evaluate((element) => {
+    if (!(element instanceof HTMLInputElement)) {
+      throw new TypeError("Device code must use a native input");
+    }
+    element.value = "00006789";
+    element.dispatchEvent(
+      new InputEvent("input", {
+        bubbles: true,
+        data: "00006789",
+        inputType: "insertReplacementText",
+      })
+    );
+  });
+  assert.equal(await slotText(), "00006789");
+  await verify.click();
+  assert.equal(await submitted.textContent(), "00006789");
+}
+
+async function formExamples(page: Page) {
+  const visit = page.getByRole("form", { name: "Park visit" });
+  const map = visit.getByRole("checkbox", { name: "Include a map" });
+  assert.equal(await map.getAttribute("aria-checked"), "mixed");
+  await map.press("Space");
+  assert.ok(await map.isChecked());
+  await visit.getByRole("button", { name: "Reset visit" }).click();
+  await map.and(visit.locator('[aria-checked="mixed"]')).waitFor();
+
+  const search = page.getByRole("textbox", {
+    name: "Search agents",
+    exact: true,
+  });
+  const addon = page
+    .locator("[data-slot=input-group]")
+    .filter({ has: search })
+    .locator("[data-slot=input-group-addon]")
+    .first();
+  await addon.click();
+  await assertFocus(search, "passive addon focuses the input");
+  await search.fill("Mardy");
+  assert.equal(await search.inputValue(), "Mardy");
+  assert.ok((await search.getAttribute("data-input-group-control")) !== null);
+
+  const agent = page.getByRole("combobox", { name: "Agent", exact: true });
+  await agent.fill("Mardy");
+  await page.getByRole("option", { name: "Mardy", exact: true }).click();
+  assert.equal(await agent.inputValue(), "Mardy");
+}
+
+async function commandPalette(page: Page, url: string) {
+  await page.goto(`${url}/components/overlays`);
+  await page.getByRole("button", { name: "Open palette" }).click();
+  const dialog = page.getByRole("dialog", { name: "Command Palette" });
+  const search = dialog.getByPlaceholder("Search or jump to…");
+  await search.evaluate((input) => input.blur());
+  await dialog.locator("[data-slot=input-group-addon]").click();
+  await assertFocus(search, "command magnifier focuses the search input");
+  await page.keyboard.type("Routing");
+  await dialog.getByRole("option", { name: "Routing", exact: true }).waitFor();
+}
+
+let url = process.argv.at(2);
+if (!url) {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  url = `http://127.0.0.1:${address.port}`;
+}
+try {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({
+      permissions: ["clipboard-read", "clipboard-write"],
+    });
+    const page = await context.newPage();
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    page.setDefaultTimeout(5000);
+    await page.goto(`${url}/components/forms`);
+    await notes(page);
+    await otp(page);
+    await formExamples(page);
+    await commandPalette(page, url);
+    assert.deepEqual(errors, []);
+    console.log(
+      "Form controls: native values and reset, addon focus, switch and toggle keyboard behavior, OTP paste and simulated replacement passed"
+    );
+  } finally {
+    await browser.close();
+  }
+} finally {
+  server.close();
+}

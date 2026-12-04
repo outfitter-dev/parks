@@ -25,6 +25,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemMeta,
+  ItemTarget,
   ItemTitle,
 } from "@outfitter/parks/components/item";
 import { Prose } from "@outfitter/parks/components/prose";
@@ -185,14 +186,13 @@ function ThreadList({
         </InputGroupAddon>
         <InputGroupInput placeholder="Search mail" aria-label="Search mail" />
       </InputGroup>
-      <ItemGroup variant="list">
+      <ItemGroup variant="list" render={<ul />} aria-label="Threads">
         {threads.map((thread) => (
           <Item
             key={thread.id}
             size="sm"
             selected={thread.id === selected}
-            render={<button type="button" />}
-            onClick={() => onSelect(thread.id)}
+            render={<li />}
           >
             <ItemMedia>
               {thread.unread ? (
@@ -202,7 +202,16 @@ function ThreadList({
               )}
             </ItemMedia>
             <ItemContent>
-              <ItemTitle>{thread.from}</ItemTitle>
+              <ItemTitle>
+                <ItemTarget
+                  stretch
+                  aria-label={`${thread.from}: ${thread.subject}`}
+                  aria-pressed={thread.id === selected}
+                  onClick={() => onSelect(thread.id)}
+                >
+                  {thread.from}
+                </ItemTarget>
+              </ItemTitle>
               <ItemDescription emphasis={thread.unread ? "strong" : undefined}>
                 {thread.subject}
               </ItemDescription>

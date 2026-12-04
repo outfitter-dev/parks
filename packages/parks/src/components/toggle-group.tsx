@@ -1,7 +1,9 @@
 "use client";
 
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
-import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
+import {
+  Toggle as TogglePrimitive,
+  ToggleGroup as ToggleGroupPrimitive,
+} from "@ui-sdk/react/toggle";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
@@ -39,22 +41,29 @@ const ToggleGroupContext = React.createContext<ToggleGroupStyle>({
   size: "default",
 });
 
-function ToggleGroup({
+type ToggleGroupProps<T extends string = string> = React.ComponentProps<
+  typeof ToggleGroupPrimitive<T>
+> &
+  Partial<ToggleGroupStyle> & {
+    /** Gap between separate toggles, in spacing steps. The segmented look ignores it. */
+    spacing?: number;
+  };
+
+function ToggleGroup<T extends string>({
   className,
   variant = "segmented",
   size = "default",
   shape,
   spacing = 1,
   orientation = "horizontal",
+  style,
   children,
   ...props
-}: ToggleGroupPrimitive.Props &
-  Partial<ToggleGroupStyle> & {
-    /** Gap between separate toggles, in spacing steps. The segmented look ignores it. */
-    spacing?: number;
-    orientation?: "horizontal" | "vertical";
-  }) {
+}: ToggleGroupProps<T>) {
   const segmented = variant === "segmented";
+  const groupStyle: React.CSSProperties & { "--gap"?: number } = segmented
+    ? { ...style }
+    : { ...style, "--gap": spacing };
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
@@ -62,33 +71,39 @@ function ToggleGroup({
       data-size={size}
       data-orientation={orientation}
       orientation={orientation}
-      style={
-        segmented ? undefined : ({ "--gap": spacing } as React.CSSProperties)
-      }
+      style={groupStyle}
       className={cnState(
         segmented
-          ? segmentTrack
+          ? `${segmentTrack} data-[orientation=vertical]:h-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch`
           : "flex w-fit items-center gap-[--spacing(var(--gap))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
         className
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, shape }}>
-        {children}
-      </ToggleGroupContext.Provider>
+      {(state) => (
+        <ToggleGroupContext.Provider value={{ variant, size, shape }}>
+          {typeof children === "function" ? children(state) : children}
+        </ToggleGroupContext.Provider>
+      )}
     </ToggleGroupPrimitive>
   );
 }
 
-function ToggleGroupItem({ className, ...props }: TogglePrimitive.Props) {
+type ToggleGroupItemProps = Omit<
+  React.ComponentProps<typeof TogglePrimitive>,
+  "value" | "pressed" | "defaultPressed"
+> & { value: string };
+
+function ToggleGroupItem({ className, ...props }: ToggleGroupItemProps) {
   const { variant, size, shape } = React.useContext(ToggleGroupContext);
   const segmented = variant === "segmented";
   return (
     <TogglePrimitive
-      data-slot="toggle-group-item"
       data-variant={variant}
       className={cnState(
-        segmented ? segmentItem : toggleVariants({ variant, size, shape }),
+        segmented
+          ? `${segmentItem} data-[orientation=vertical]:h-[calc(var(--size-h)-2*var(--spacing)*0.75)] data-[orientation=vertical]:flex-none`
+          : toggleVariants({ variant, size, shape }),
         "focus-visible:z-10",
         className
       )}
@@ -98,4 +113,4 @@ function ToggleGroupItem({ className, ...props }: TogglePrimitive.Props) {
 }
 
 export { ToggleGroup, ToggleGroupItem };
-export type { ToggleGroupVariant };
+export type { ToggleGroupItemProps, ToggleGroupProps, ToggleGroupVariant };

@@ -9,17 +9,62 @@ import { Input } from "#components/input";
 import { Textarea } from "#components/textarea";
 import { cnState } from "#lib/utils";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+const InputGroupControlContext = React.createContext<React.RefObject<
+  HTMLInputElement | HTMLTextAreaElement | null
+> | null>(null);
+
+function useControlRef<T extends HTMLInputElement | HTMLTextAreaElement>(
+  ref: React.Ref<T> | undefined
+) {
+  const control = React.useContext(InputGroupControlContext);
+
+  return React.useCallback(
+    (element: T | null) => {
+      if (control) {
+        control.current = element;
+      }
+      const cleanup = typeof ref === "function" ? ref(element) : undefined;
+      if (ref && typeof ref !== "function") {
+        ref.current = element;
+      }
+      return () => {
+        if (control?.current === element) {
+          control.current = null;
+        }
+        if (typeof cleanup === "function") {
+          cleanup();
+        } else if (typeof ref === "function") {
+          ref(null);
+        } else if (ref) {
+          ref.current = null;
+        }
+      };
+    },
+    [control, ref]
+  );
+}
+
+function InputGroup({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const control = React.useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+
   return (
-    <div
-      data-slot="input-group"
-      role="group"
-      className={cnState(
-        "group/input-group relative flex h-(--control-h) w-full min-w-0 items-center rounded-lg border border-input bg-field transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-field-disabled has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-focus-ring has-[[data-slot][aria-invalid=true]]:border-invalid-border has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-invalid-ring has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
-        className
-      )}
-      {...props}
-    />
+    <InputGroupControlContext.Provider value={control}>
+      <div
+        data-slot="input-group"
+        role="group"
+        className={cnState(
+          "group/input-group relative flex h-(--control-h) w-full min-w-0 items-center rounded-lg border border-input bg-field transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-field-disabled has-disabled:opacity-50 has-[[data-input-group-control]:focus-visible]:border-ring has-[[data-input-group-control]:focus-visible]:ring-3 has-[[data-input-group-control]:focus-visible]:ring-focus-ring has-[[data-slot][aria-invalid=true]]:border-invalid-border has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-invalid-ring has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    </InputGroupControlContext.Provider>
   );
 }
 
@@ -46,8 +91,11 @@ const inputGroupAddonVariants = cva(
 function InputGroupAddon({
   className,
   align = "inline-start",
+  onClick,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+  const control = React.useContext(InputGroupControlContext);
+
   return (
     <div
       role="group"
@@ -55,10 +103,23 @@ function InputGroupAddon({
       data-align={align}
       className={cnState(inputGroupAddonVariants({ align }), className)}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
+        onClick?.(e);
+        if (e.defaultPrevented || !(e.target instanceof Element)) {
           return;
         }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
+        const action = e.target.closest(
+          "button, a[href], input, textarea, select, label, [role=button], [tabindex], [contenteditable]"
+        );
+        if (!action || !e.currentTarget.contains(action)) {
+          const input =
+            control?.current ??
+            e.currentTarget
+              .closest('[data-slot="input-group"]')
+              ?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+                ":scope > [data-input-group-control]"
+              );
+          input?.focus();
+        }
       }}
       {...props}
     />
@@ -118,11 +179,14 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 
 function InputGroupInput({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof Input>) {
+  const controlRef = useControlRef(ref);
   return (
     <Input
-      data-slot="input-group-control"
+      ref={controlRef}
+      data-input-group-control=""
       className={cnState(
         "h-full flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0",
         className
@@ -134,11 +198,14 @@ function InputGroupInput({
 
 function InputGroupTextarea({
   className,
+  ref,
   ...props
-}: React.ComponentProps<"textarea">) {
+}: React.ComponentProps<typeof Textarea>) {
+  const controlRef = useControlRef(ref);
   return (
     <Textarea
-      data-slot="input-group-control"
+      ref={controlRef}
+      data-input-group-control=""
       className={cnState(
         "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0",
         className

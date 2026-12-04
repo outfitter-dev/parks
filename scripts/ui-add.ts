@@ -13,9 +13,11 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
+import { devDependencies } from "../package.json";
+
 const repo = join(import.meta.dirname, "..");
 const ui = join(repo, "packages/parks");
-const shadcn = "shadcn@4.23.0";
+const shadcn = `shadcn@${devDependencies.shadcn}`;
 const iconLibraries = [
   "lucide",
   "tabler",

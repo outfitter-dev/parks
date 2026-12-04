@@ -165,7 +165,7 @@ export function AppFrame({
   children: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
+  const [railAnchor, setRailAnchor] = useState<HTMLDivElement | null>(null);
   const asideRef = useRef<HTMLElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const inset = shell.style === "inset";
@@ -315,7 +315,7 @@ export function AppFrame({
         {backdrop}
         {inset ? (
           <div
-            ref={railRef}
+            ref={setRailAnchor}
             inert={!rail || overlay}
             className={cn(
               "absolute inset-y-0 start-0 z-10 flex w-14 flex-col items-center pt-[calc(var(--g)+--spacing(2.5))] pb-(--g) transition-opacity",
@@ -327,7 +327,7 @@ export function AppFrame({
               navigation={navigation}
               place={place}
               gutter={shell.gutter}
-              anchor={railRef}
+              anchor={railAnchor}
               onDock={() => setExpanded(true)}
             />
           </div>

@@ -20,6 +20,12 @@ import { cnState } from "#lib/utils";
 
 type TraceStatus = "done" | "running" | "failed";
 
+const statusLabel: Record<TraceStatus, string> = {
+  done: "Completed",
+  running: "Running",
+  failed: "Failed",
+};
+
 function Trace({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
@@ -54,6 +60,7 @@ function TraceStepSummary({
     >
       <span
         data-slot="trace-step-icon"
+        aria-hidden
         className="flex size-4 shrink-0 items-center justify-center [&_svg]:size-4"
       >
         {status === "running" ? <Spinner /> : icon}
@@ -101,19 +108,29 @@ function TraceStep({
       )}
       {...props}
     >
-      {children ? (
-        <Collapsible defaultOpen={defaultOpen}>
-          <CollapsibleTrigger className="group/trace-trigger hover:text-foreground focus-visible:ring-focus-ring flex max-w-full min-w-0 items-center gap-1 rounded-md text-start outline-none focus-visible:ring-2">
-            {summary}
-            <AltArrowRightIcon className="text-fg-subtle size-3.5 shrink-0 transition-transform group-data-[panel-open]/trace-trigger:rotate-90" />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="text-foreground mt-2 ps-6">
-            {children}
-          </CollapsibleContent>
-        </Collapsible>
-      ) : (
-        summary
-      )}
+      <span role="status" aria-atomic="true" className="sr-only">
+        {typeof title === "string"
+          ? `${title}: ${statusLabel[status]}`
+          : statusLabel[status]}
+      </span>
+      <Collapsible defaultOpen={defaultOpen}>
+        {children ? (
+          <>
+            <CollapsibleTrigger className="group/trace-trigger hover:text-foreground focus-visible:ring-focus-ring flex max-w-full min-w-0 items-center gap-1 rounded-md text-start outline-none focus-visible:ring-2">
+              {summary}
+              <AltArrowRightIcon
+                aria-hidden
+                className="text-fg-subtle size-3.5 shrink-0 transition-transform group-aria-expanded/trace-trigger:rotate-90"
+              />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="text-foreground mt-2 ps-6">
+              {children}
+            </CollapsibleContent>
+          </>
+        ) : (
+          summary
+        )}
+      </Collapsible>
     </li>
   );
 }

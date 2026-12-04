@@ -1,6 +1,6 @@
 # Parks
 
-Parks is Outfitter's design system: **P**atterns · **A**ssets · **R**ules · **K**its · **S**tyles. It ships as one package, `@outfitter/parks` (tokens, theme CSS, React components on Base UI, helpers and the UI rules), plus a shadcn registry and a showcase at `parks.outfitter.dev`.
+Parks is Outfitter's design system: **P**atterns · **A**ssets · **R**ules · **K**its · **S**tyles. It ships as one package, `@outfitter/parks` (tokens, theme CSS, React components and UI rules), plus a shadcn registry and a showcase at `parks.outfitter.dev`. See [Parks UI](docs/ui.md) for UI SDK, generation and the remaining rendering dependencies.
 
 Read `README.md` and `docs/ui.md` before changing components or tokens. `docs/ui.md` governs how tones, sizes, rows, cards, headers and the theme fit together; when the work shows it is wrong, update it in the same pull request.
 

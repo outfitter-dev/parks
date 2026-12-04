@@ -1,23 +1,23 @@
 "use client";
 
-import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import * as TabsPrimitive from "@ui-sdk/react/tabs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
 import { segmentItem, segmentTrack } from "#lib/segment";
 import type { ControlSize } from "#lib/size";
 import { cnState } from "#lib/utils";
 
-function Tabs({
+function Tabs<Value extends string>({
   className,
-  orientation = "horizontal",
+  activation = "manual",
   ...props
-}: TabsPrimitive.Root.Props) {
+}: Parameters<typeof TabsPrimitive.Tabs<Value>>[0]) {
   return (
-    <TabsPrimitive.Root
+    <TabsPrimitive.Tabs
       data-slot="tabs"
-      data-orientation={orientation}
-      orientation={orientation}
+      activation={activation}
       className={cnState(
         "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
         className
@@ -53,10 +53,10 @@ function TabsList({
   variant = "default",
   size = "default",
   ...props
-}: TabsPrimitive.List.Props &
+}: ComponentProps<typeof TabsPrimitive.TabsList> &
   VariantProps<typeof tabsListVariants> & { size?: ControlSize }) {
   return (
-    <TabsPrimitive.List
+    <TabsPrimitive.TabsList
       data-slot="tabs-list"
       data-variant={variant}
       data-size={size}
@@ -66,15 +66,17 @@ function TabsList({
   );
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+function TabsTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof TabsPrimitive.TabsTab>) {
   return (
-    <TabsPrimitive.Tab
-      data-slot="tabs-trigger"
+    <TabsPrimitive.TabsTab
       className={cnState(
         segmentItem,
         "group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start focus-visible:outline-1 focus-visible:outline-ring",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:data-active:border-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:shadow-none",
-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-1.25 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:aria-selected:border-transparent group-data-[variant=line]/tabs-list:aria-selected:bg-transparent group-data-[variant=line]/tabs-list:aria-selected:shadow-none",
+        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-1.25 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:aria-selected:after:opacity-100",
         className
       )}
       {...props}
@@ -82,10 +84,12 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   );
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({
+  className,
+  ...props
+}: ComponentProps<typeof TabsPrimitive.TabsPanel>) {
   return (
-    <TabsPrimitive.Panel
-      data-slot="tabs-content"
+    <TabsPrimitive.TabsPanel
       className={cnState("flex-1 text-sm outline-none", className)}
       {...props}
     />
