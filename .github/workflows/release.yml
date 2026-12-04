@@ -1,10 +1,11 @@
 name: Release
 on:
   # Every push to main refreshes the version pull request. When the push is that pull
-  # request's merge, the new version is staged on npm for a maintainer to approve.
+  # request's merge, the new version is checked and gets its GitHub release. Nothing here
+  # writes to npm: Forge publishes through npm-forge-publish.yml (FOR-70).
   push:
     branches: [main]
-  # Re-stages main's version by hand when an automatic run failed.
+  # Re-runs the release checks for main's version by hand when an automatic run failed.
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -84,7 +85,7 @@ jobs:
             exit 0
           }
           if [ "$GITHUB_REF" != refs/heads/main ]; then
-            stop "Releases are staged only from main, not $GITHUB_REF."
+            stop "Releases run only from main, not $GITHUB_REF."
           fi
           pending=$(find .changeset -name '*.md' ! -name README.md | wc -l)
           if [ "$pending" -ne 0 ]; then
@@ -97,7 +98,7 @@ jobs:
           fi
           # A lookup error must not read as "no release yet".
           if found=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$(jq -rn --arg t "$tag" '$t|@uri')" --jq .tag_name 2>&1); then
-            stop "$tag already has a GitHub release, so it has been staged before."
+            stop "$tag already has a GitHub release."
           elif ! grep -q "(HTTP 404)" <<< "$found"; then
             echo "::error::Could not check for a $tag release: $found"
             exit 1
@@ -107,7 +108,7 @@ jobs:
   publish:
     needs: plan
     if: needs.plan.outputs.publish == 'true'
-    # One stage at a time. Only release pushes reach this group, and a newer queued job
+    # One release at a time. Only release pushes reach this group, and a newer queued job
     # replaces an older one for the same version.
     concurrency:
       group: release-publish
@@ -116,7 +117,6 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
-      id-token: write
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -126,45 +126,27 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
-      # Staged publishing through trusted publishing (OIDC) needs npm 11.15.0 or later.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24.22.3"
-          package-manager-cache: false
       - run: ./scripts/bootstrap.sh
-      - name: Check npm supports staged publishing
-        run: |
-          version=$(npm --version)
-          if [ "$(printf '%s\n' 11.15.0 "$version" | sort -V | head -1)" != 11.15.0 ]; then
-            echo "npm $version can't stage a publish; it needs 11.15.0 or later."
-            exit 1
-          fi
       - run: bun run check
       - run: bun run check:consumer
-      # Another run may have staged this version while this one waited in the queue.
-      - name: Check the version is still unstaged
-        id: unstaged
+      # Another run may have released this version while this one waited in the queue.
+      - name: Check the version has no release yet
+        id: unreleased
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
           if found=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$(jq -rn --arg t "$TAG" '$t|@uri')" --jq .tag_name 2>&1); then
-            echo "$TAG was staged by another run."
-            echo "stage=false" >> "$GITHUB_OUTPUT"
+            echo "$TAG was released by another run."
+            echo "release=false" >> "$GITHUB_OUTPUT"
           elif grep -q "(HTTP 404)" <<< "$found"; then
-            echo "stage=true" >> "$GITHUB_OUTPUT"
+            echo "release=true" >> "$GITHUB_OUTPUT"
           else
             echo "::error::Could not check for a $TAG release: $found"
             exit 1
           fi
-      # Stages the package for a maintainer to approve with 2FA; nothing is installable until then.
-      # `prepack` copies the notices and builds dist.
-      - name: Stage on npm
-        if: steps.unstaged.outputs.stage == 'true'
-        working-directory: packages/parks
-        run: npm stage publish --provenance --access public
       - name: Tag and create the GitHub release
-        if: steps.unstaged.outputs.stage == 'true'
+        if: steps.unreleased.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
@@ -176,16 +158,13 @@ jobs:
             found { print }
           ' packages/parks/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-      - name: Ask for approval
-        if: steps.unstaged.outputs.stage == 'true'
+      - name: Point to the Forge release
+        if: steps.unreleased.outputs.release == 'true'
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           {
-            echo "## Approve @outfitter/parks@$VERSION on npm"
+            echo "## @outfitter/parks@$VERSION is ready for Forge"
             echo
-            echo "It is staged, not published. Approve it with 2FA to make it installable:"
-            echo
-            echo "- on npmjs.com: https://www.npmjs.com/package/@outfitter/parks (staged versions), or"
-            echo "- from a terminal: \`npm stage list @outfitter/parks\`, then \`npm stage approve <stage-id>\`."
+            echo "Nothing was written to npm. Publish it with \`forge release start\`, which dispatches npm-forge-publish.yml."
           } >> "$GITHUB_STEP_SUMMARY"
