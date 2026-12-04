@@ -12,6 +12,23 @@ const iconMap: Record<string, string> = JSON.parse(
 const solarIcons = join(ui, "node_modules/@solar-icons/react/dist/icons");
 
 describe("ui:add icon rewrite", () => {
+  it("keeps the UI SDK import and rewrites Nova icons idempotently", () => {
+    const source = [
+      'import * as SelectPrimitive from "@ui-sdk/react/select"',
+      'import { cn } from "cn"',
+      'import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"',
+      "export const Select = SelectPrimitive.Select",
+      'export const Icon = () => <IconPlaceholder lucide="CheckIcon" />',
+    ].join("\n");
+    const result = rewrite(source);
+    expect(result.missing).toEqual([]);
+    expect(result.code).toContain('from "@ui-sdk/react/select"');
+    expect(result.code).toContain('from "#lib/utils"');
+    expect(result.code).toContain('from "@solar-icons/react/linear/check"');
+    expect(result.code).not.toContain("IconPlaceholder");
+    expect(rewrite(result.code)).toEqual(result);
+  });
+
   it("swaps a placeholder for its Solar icon and import", () => {
     const source = [
       'import { cn } from "cn"',
