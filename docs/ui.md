@@ -34,6 +34,13 @@ bun install
 
 Use the recipe for its interaction parts, not its styling defaults. Keep Parks’ visual recipes and Solar icons. Keep `@ui-sdk/core` and `@ui-sdk/react` on the same tested version in Parks: the Nova recipe imports the SDK but may not declare it. The public Parks stylesheet declares the SDK layer before Tailwind; apps do not import an extra stylesheet or register an agent bridge to use ordinary controls.
 
+### Shared controls
+
+- Use `Field` with `FieldLabel`, `FieldDescription` and `FieldError` to describe one control. SDK-backed controls join their nearest Field; compose native controls with `FieldControl render={<Input />}` to get the same labeling and description. Standalone `Label` remains a native label; connect existing controls with `htmlFor`. Set `invalid` on Field for application validation.
+- Use `Button` for ordinary actions and pass an explicit `type` for submit and reset. Render an anchor with `render={<a href="…" />}` for navigation. Button actions can read `details.source` from the second `onClick` argument.
+- Use `Checkbox` with `checked` or `defaultChecked`, including `"indeterminate"`. Use `RadioGroup` with string values and `null` for no selection. Both use native form names and values; their change details distinguish user interaction from reset. Keep controlled state and persistence in the app.
+- For radio cards that wrap a `Field` in a `FieldLabel`, keep `htmlFor` for click and focus behavior and set the radio’s `aria-labelledby` to the card title’s ID. Let `FieldDescription` supply the description, not the name.
+
 Re-adding a component that already exists overwrites the file. Badge, Button, Alert and DropdownMenuItem carry the Parks tone model (below), so diff a re-added copy against git and keep the `tone` handling.
 
 ## Tone and emphasis

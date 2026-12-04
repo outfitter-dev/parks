@@ -221,10 +221,13 @@ function Appearance() {
             <FieldLabel key={theme.value} htmlFor={`theme-${theme.value}`}>
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldTitle>{theme.label}</FieldTitle>
+                  <FieldTitle id={`theme-title-${theme.value}`}>
+                    {theme.label}
+                  </FieldTitle>
                   <FieldDescription>{theme.detail}</FieldDescription>
                 </FieldContent>
                 <RadioGroupItem
+                  aria-labelledby={`theme-title-${theme.value}`}
                   id={`theme-${theme.value}`}
                   value={theme.value}
                 />
