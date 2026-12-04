@@ -1,7 +1,6 @@
 # Publishes one Forge-authorized @outfitter/parks release to npm. Forge dispatches it with
-# `forge release start`; nothing else should. Not yet in use: npm's trusted publisher for
-# @outfitter/parks still names release.yml, and Forge's release public key is not committed,
-# so the publish check fails closed. See FOR-70.
+# `forge release start`; nothing else should. npm accepts its token only once the trusted
+# publisher for @outfitter/parks names this workflow and the npm-forge environment. See FOR-70.
 #
 # npm provenance must name this repository, so the publisher lives here rather than in Forge.
 # The pack job runs Parks' own build without an OIDC token; only the publish job, which runs
