@@ -35,7 +35,7 @@ env:
   # The Forge revision whose publish check and release public key this workflow trusts.
   # Moving it is a reviewed change to this file.
   FORGE_REPOSITORY: outfitter-dev/forge
-  FORGE_SHA: 2b7528fa8b82aa40b056644de412f117ad187278
+  FORGE_SHA: 84a5b1ff62d591ac20162010f0af190b95e63651
 jobs:
   pack:
     runs-on: ubuntu-latest
