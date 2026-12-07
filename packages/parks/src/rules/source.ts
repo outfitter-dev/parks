@@ -173,13 +173,13 @@ function* insetsOnCornerSlots(text: string) {
  * A brand or primary outline under a selected, checked, indeterminate or
  * pressed state. The state may sit behind other variants (`has-`, `group-`,
  * `peer-`), carry a group name (`group-data-checked/choice:`) or spell its
- * value out (`data-[selected=true]:`). A negated state (`not-data-checked:`)
- * is not a selection.
+ * value out (`data-[selected=true]:`, `data-[state=on]:`). A negated state
+ * (`not-data-checked:`, `not-has-data-checked:`) is not a selection.
  */
-const selectionState = String.raw`(?<!not-)(?:data-(?:selected|checked|indeterminate)|data-\[(?:state=)?(?:selected|checked|indeterminate)(?:=true)?\]|aria-(?:selected|checked|pressed)|aria-\[(?:selected|checked|pressed)=true\])(?:\/[\w-]+)?:`;
+const selectionState = String.raw`(?<!\bnot-(?:[a-z]+-)*)(?:data-(?:selected|checked|indeterminate|pressed)|data-\[(?:selected|checked|indeterminate|pressed)\]|data-\[(?:state=(?:selected|checked|indeterminate|on)|(?:selected|checked|pressed)=true)\]|aria-(?:selected|checked|pressed)|aria-\[(?:selected|checked|pressed)=true\])(?:\/[\w-]+)?:`;
 /** Any further variants, then the outline utility itself. */
 const selectionUtility =
-  /(?:[^\s"'`]*:)?(?:ring|border|outline)(?:-[trblxyse])?-(?:brand|primary)(?![\w-])/u;
+  /(?:[^\s"'`]*:)?(?:inset-ring|(?:ring|border|outline)(?:-(?:[trblxyse]|[bi][se]))?)-(?:brand|primary)(?![\w-])/u;
 const selectionOutline = new RegExp(
   String.raw`\b${selectionState}${selectionUtility.source}`,
   "gu"

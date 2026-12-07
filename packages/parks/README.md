@@ -65,6 +65,7 @@ It flags class names that drift off the theme:
 - `literal-colour` and `palette-colour`: a literal colour or a palette step such as `red-500`. Use a colour role.
 - `literal-length`: a bracketed length other than 1px or 2px. Use the Tailwind scale or a token.
 - `lone-outline-button`: an outline `Button` with no solid or secondary partner, outside a `ButtonGroup`. Use `variant="secondary"` on its own. Joined controls such as quantity steppers may use outline buttons inside a `ButtonGroup`.
+- `selection-colour`: a `brand` or `primary` ring, border or outline under a selected, checked or pressed state. Use `ring-selection` or `border-selection`, so every selected outline shares one role.
 - `inset-on-corner-slot`: `ps-`, `px-` or `pe-inset` on a lead or action slot. Frames pad evenly so a box in a corner shares its centre; only text takes the inset.
 
 To keep a deliberate exception, put `// parks-ignore <rule>: <reason>` on the line above or on the same line.

@@ -283,11 +283,14 @@ function ComboboxChip<T>({
     <ComboboxPrimitive.ComboboxChip
       data-slot="combobox-chip"
       data-tone="neutral"
+      data-variant="surface"
+      data-size="default"
       data-dismiss={showRemove ? "" : undefined}
       className={cnState(
         badgeVariants({ variant: "surface" }),
         showRemove && badgeDismiss.box,
-        "has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
+        // The Badge focus ring marks the highlighted chip, so the browser outline goes.
+        "outline-none has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
         className
       )}
       {...props}
