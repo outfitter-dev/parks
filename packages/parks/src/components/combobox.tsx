@@ -6,7 +6,11 @@ import { CloseIcon } from "@solar-icons/react/linear/close";
 import * as ComboboxPrimitive from "@ui-sdk/react/combobox";
 import type { ComponentProps, ReactNode } from "react";
 
-import { Button } from "#components/button";
+import {
+  badgeDismiss,
+  badgeLabelClass,
+  badgeVariants,
+} from "#components/badge";
 import {
   InputGroup,
   InputGroupAddon,
@@ -14,6 +18,7 @@ import {
   InputGroupInput,
 } from "#components/input-group";
 import { groupLabel } from "#lib/header";
+import { trimLabel } from "#lib/label";
 import {
   comboboxRowState,
   menuRowIndicator,
@@ -277,19 +282,25 @@ function ComboboxChip<T>({
   return (
     <ComboboxPrimitive.ComboboxChip
       data-slot="combobox-chip"
+      data-tone="neutral"
+      data-variant="surface"
+      data-size="default"
+      data-dismiss={showRemove ? "" : undefined}
       className={cnState(
-        "flex h-5 w-fit items-center justify-center gap-1 rounded-sm bg-chip px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        badgeVariants({ variant: "surface" }),
+        showRemove && badgeDismiss.box,
+        // The Badge focus ring marks the highlighted chip, so the browser outline goes.
+        "outline-none has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
         className
       )}
       {...props}
     >
       {({ label }) => (
         <>
-          {children ?? label}
+          {trimLabel(children ?? label, badgeLabelClass)}
           {showRemove && (
             <ComboboxPrimitive.ComboboxChipRemove
-              render={<Button variant="ghost" size="icon-xs" />}
-              className="-ml-1 opacity-50 hover:opacity-100"
+              className={badgeDismiss.button}
               aria-label={removeLabel ?? `Remove ${label}`}
               data-slot="combobox-chip-remove"
             >

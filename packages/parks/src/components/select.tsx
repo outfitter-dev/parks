@@ -26,7 +26,7 @@ function SelectGroup({
   return (
     <SelectPrimitive.SelectGroup
       data-slot="select-group"
-      className={cnState("scroll-my-1 py-1", className)}
+      className={cnState("scroll-my-1 py-1 first:pt-0 last:pb-0", className)}
       {...props}
     />
   );
@@ -105,7 +105,8 @@ function SelectContent({
         <AltArrowUpIcon aria-hidden="true" />
       </SelectPrimitive.SelectScrollUpArrow>
       {/* Scroll arrows overlay the list so showing them can't shift the aligned row. */}
-      <SelectPrimitive.SelectList className="max-h-(--select-list-height) overflow-x-hidden overflow-y-auto overscroll-contain px-[calc(var(--spacing)+1px)]">
+      {/* The list inset covers the trigger edge when an end option is aligned. */}
+      <SelectPrimitive.SelectList className="max-h-(--select-list-height) overflow-x-hidden overflow-y-auto overscroll-contain px-[calc(var(--spacing)+1px)] py-1.5">
         {children}
       </SelectPrimitive.SelectList>
       <SelectPrimitive.SelectScrollDownArrow

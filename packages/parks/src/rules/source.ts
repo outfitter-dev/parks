@@ -169,6 +169,22 @@ function* insetsOnCornerSlots(text: string) {
   }
 }
 
+/**
+ * A brand or primary outline under a selected, checked, indeterminate or
+ * pressed state. The state may sit behind other variants (`has-`, `group-`,
+ * `peer-`), carry a group name (`group-data-checked/choice:`) or spell its
+ * value out (`data-[selected=true]:`, `data-[state=on]:`). A negated state
+ * (`not-data-checked:`, `not-has-data-checked:`) is not a selection.
+ */
+const selectionState = String.raw`(?<!\bnot-(?:[a-z]+-)*)(?:data-(?:selected|checked|indeterminate|pressed)|data-\[(?:selected|checked|indeterminate|pressed)\]|data-\[(?:state=(?:selected|checked|indeterminate|on)|(?:selected|checked|pressed)=true)\]|aria-(?:selected|checked|pressed)|aria-\[(?:selected|checked|pressed)=true\])(?:\/[\w-]+)?:`;
+/** Any further variants, then the outline utility itself. */
+const selectionUtility =
+  /(?:[^\s"'`]*:)?(?:inset-ring|(?:ring|border|outline)(?:-(?:[trblxyse]|[bi][se]))?)-(?:brand|primary)(?![\w-])/u;
+const selectionOutline = new RegExp(
+  String.raw`\b${selectionState}${selectionUtility.source}`,
+  "gu"
+);
+
 const rules: readonly Rule[] = [
   {
     id: "colour-opacity",
@@ -181,6 +197,12 @@ const rules: readonly Rule[] = [
     message:
       "Put light and dark values in one token with light-dark(); don't restate colours under dark:.",
     find: matches(/\bdark:[^\s"'`]+/gu),
+  },
+  {
+    id: "selection-colour",
+    message:
+      "Use ring-selection or border-selection for a selected or checked outline.",
+    find: matches(selectionOutline),
   },
   {
     id: "literal-colour",

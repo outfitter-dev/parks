@@ -30,6 +30,32 @@ describe("parks source rules", () => {
     ]);
   });
 
+  it("uses the selection role for checked and selected outlines", () => {
+    expect(
+      rulesIn(
+        '<div className="has-data-checked:ring-brand data-selected:hover:border-primary data-[state=checked]:ring-primary" />'
+      )
+    ).toEqual(["selection-colour", "selection-colour", "selection-colour"]);
+    expect(
+      rulesIn(
+        '<div className="data-checked:ring-selection aria-selected:border-selection focus-visible:ring-focus-ring ring-brand" />'
+      )
+    ).toEqual([]);
+  });
+
+  it("follows selection states through named groups and explicit values", () => {
+    expect(
+      rulesIn(
+        '<div className="group-data-checked/questionnaire-choice:border-primary data-[selected=true]:ring-brand aria-[pressed=true]:border-primary peer-data-checked/option:has-[:focus-visible]:border-b-primary data-indeterminate:border-primary data-pressed:border-primary data-[state=on]:inset-ring-primary data-[state=checked]:border-is-brand" />'
+      )
+    ).toHaveLength(8);
+    expect(
+      rulesIn(
+        '<div className="group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:bg-primary data-checked:border-primary-foreground not-data-checked:border-primary not-has-data-checked:ring-brand not-group-data-checked/choice:ring-brand data-[selected=true]:bg-accent" />'
+      )
+    ).toEqual([]);
+  });
+
   it("allows text sizes with a line height", () => {
     expect(rulesIn(`<p className="text-xs/5" />`)).toEqual([]);
   });

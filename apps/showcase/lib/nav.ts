@@ -177,6 +177,12 @@ export const entries: Entry[] = [
   },
   {
     section: "components",
+    slug: "headers",
+    title: "Headers",
+    summary: "Section, detail, and card headers with their available slots.",
+  },
+  {
+    section: "components",
     slug: "inputs",
     title: "Inputs",
     summary: "Input, textarea, select, checkbox and switch.",

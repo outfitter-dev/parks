@@ -64,7 +64,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@outfitter/parks/components/empty";
-import { Input } from "@outfitter/parks/components/input";
 import {
   Item,
   ItemActions,
@@ -105,7 +104,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@outfitter/parks/components/tabs";
-import { Textarea } from "@outfitter/parks/components/textarea";
 import { Toggle } from "@outfitter/parks/components/toggle";
 import {
   ToggleGroup,
@@ -131,6 +129,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { agents } from "#lib/fixtures";
 
 import { AgentModeBadge, HaloSignal, Specimen } from "./kit";
+import { TextFieldExamples } from "./text-fields";
 
 const badgeEmphases = ["tint", "solid", "outline", "plain"] as const;
 
@@ -610,31 +609,9 @@ export function InputsDemo() {
       <Specimen
         title="Text fields"
         note="Labels and hints start where the input text starts."
-        className="grid max-w-md grid-cols-1 items-stretch"
+        className="block"
       >
-        <div className="grid gap-1.5">
-          <Label htmlFor="agent-name" className="ps-field">
-            Agent name
-          </Label>
-          <Input id="agent-name" placeholder="mardy" />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="agent-url" className="ps-field">
-            Webhook URL
-          </Label>
-          <Input
-            id="agent-url"
-            aria-invalid
-            defaultValue="http://not-https.example"
-          />
-          <p className="field-hint text-destructive">Use an https URL.</p>
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="agent-note" className="ps-field">
-            Note
-          </Label>
-          <Textarea id="agent-note" placeholder="What this agent is for" />
-        </div>
+        <TextFieldExamples />
       </Specimen>
       <Specimen title="Select">
         <Select items={destinations} defaultValue="webhook">
