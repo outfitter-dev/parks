@@ -101,7 +101,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-header"
       className={cnState(
         header,
-        "group/card-header @container/card-header card-header-compact rounded-t-frame px-(--frame-space) [.border-b]:pb-(--frame-space)",
+        "group/card-header @container/card-header card-header-layout rounded-t-frame px-(--frame-space) [.border-b]:pb-(--frame-space)",
         className
       )}
       {...props}
@@ -227,26 +227,19 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const cardFooterAlignment = {
-  start: "justify-start",
-  end: "justify-end",
-  between: "justify-between",
-};
-
 function CardFooter({
   className,
-  align = "end",
+  align: _align,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** @deprecated Card footer actions are grouped at the end. */
   align?: "start" | "end" | "between";
 }) {
   return (
     <div
       data-slot="card-footer"
-      data-align={align}
       className={cnState(
-        "mt-auto flex items-end gap-1 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat)",
-        cardFooterAlignment[align],
+        "mt-auto flex items-end justify-end gap-1 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat) [.border-t]:*:mt-(--seat)",
         className
       )}
       {...props}
