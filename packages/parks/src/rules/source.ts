@@ -203,7 +203,7 @@ const selectedFill = new RegExp(
 );
 
 /**
- * A hand-built keyboard focus indicator: a ring width, the ring or focus-ring
+ * A hand-built keyboard focus indicator: a ring (bare or with a width), the ring or focus-ring
  * colour, or an outline, under any variant that names focus
  * (`focus-visible:`, `focus-within:`, `has-[:focus-visible]:`). Turning one
  * off (`ring-0`, `outline-none`) and recolouring one for a tone
@@ -211,7 +211,7 @@ const selectedFill = new RegExp(
  * (`focus-visible:after:border-ring`) is left alone.
  */
 const focusIndicator =
-  /[^\s"'`]*focus[^\s"'`]*:(?<!(?:after|before):)(?:ring-[1-9]\d*|ring-(?:focus-)?ring|border-ring|outline-[1-9]\d*|outline-offset-\d+|outline-(?:focus-)?ring)(?![\w-])/gu;
+  /[^\s"'`]*focus[^\s"'`]*:(?<!(?:after|before):)(?:ring|ring-[1-9]\d*|ring-(?:focus-)?ring|border-ring|outline|outline-[1-9]\d*|outline-offset-\d+|outline-(?:focus-)?ring)(?![\w-])/gu;
 
 const rules: readonly Rule[] = [
   {

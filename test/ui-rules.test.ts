@@ -85,9 +85,9 @@ describe("parks source rules", () => {
   it("flags a hand-built focus indicator", () => {
     expect(
       rulesIn(
-        '<a className="focus-visible:ring-3 focus-visible:ring-focus-ring focus-visible:border-ring focus-within:ring-2 has-[:focus-visible]:outline-2 group-focus-visible/row:outline-offset-2 focus:outline-ring" />'
+        '<a className="focus-visible:ring-3 focus-visible:ring-focus-ring focus-visible:border-ring focus-within:ring-2 has-[:focus-visible]:outline-2 group-focus-visible/row:outline-offset-2 focus:outline-ring focus-visible:ring focus-visible:outline" />'
       )
-    ).toEqual(Array.from({ length: 7 }, () => "focus-indicator"));
+    ).toEqual(Array.from({ length: 9 }, () => "focus-indicator"));
     expect(
       rulesIn(
         '<a className="focus-visible:focus-ring focus-within:focus-ring-sm focus-visible:focus-outline focus-visible:ring-0 focus-visible:outline-none focus-visible:ring-invalid-ring focus-visible:after:border-ring ring-2 outline-ring" />'

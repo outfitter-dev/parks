@@ -144,7 +144,7 @@ function QuestionnaireChoice({
         "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border-muted bg-card px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-ghost-hover has-[>input:focus-visible]:focus-ring-sm data-invalid:border-invalid-border data-checked:border-selection data-checked:ring-1 data-checked:ring-selection",
         "group-data-[variant=list]/questionnaire-choices:rounded-none group-data-[variant=list]/questionnaire-choices:border-x-0 group-data-[variant=list]/questionnaire-choices:border-t-0 group-data-[variant=list]/questionnaire-choices:border-b-border-muted group-data-[variant=list]/questionnaire-choices:last:border-b-0 group-data-[variant=list]/questionnaire-choices:data-checked:border-b-border-muted group-data-[variant=list]/questionnaire-choices:data-checked:bg-brand-fill group-data-[variant=list]/questionnaire-choices:data-checked:ring-0 group-data-[variant=list]/questionnaire-choices:hover:data-checked:bg-brand-fill",
         // A list sits in a clipped box and turns the checked ring off, so its focus ring is drawn inside the row and outranks both.
-        "group-data-[variant=list]/questionnaire-choices:has-[>input:focus-visible]:ring-inset",
+        "group-data-[variant=list]/questionnaire-choices:has-[>input:focus-visible]:focus-ring-sm group-data-[variant=list]/questionnaire-choices:has-[>input:focus-visible]:ring-inset",
         "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
