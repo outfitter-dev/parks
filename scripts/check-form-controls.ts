@@ -67,10 +67,7 @@ async function notes(page: Page) {
   assert.equal(await trail.getAttribute("id"), "notes-trail");
   assert.equal(await description(trail), "Use the name from the map.");
   assert.equal(await description(note), "Line breaks are kept.");
-  assert.equal(
-    await description(code),
-    "Set by the guide. This code is expired."
-  );
+  assert.equal(await description(code), "This code is expired.");
   assert.equal(await code.getAttribute("aria-invalid"), "true");
   assert.ok(await archive.isDisabled(), "Field disables its native control");
 

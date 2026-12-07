@@ -5,7 +5,7 @@
  * at a time, with choices, keyboard shortcuts (A–Z or 1–9 with `shortcuts`
  * on the root), progress and previous / skip / next. Asks for a person's answer use it.
  *
- * A choice is a selectable card: the checked card takes the brand ring, like
+ * A choice is a selectable card: the checked card uses the shared selection outline, like
  * a selected Card. Its lead is one of three things, in this order: a `mark`
  * you pass (a glyph or letter on a tone), the shortcut letter when the root
  * has `shortcuts`, or a checkbox / radio indicator. Pass `indicator={false}`
@@ -141,7 +141,7 @@ function QuestionnaireChoice({
       data-slot="questionnaire-choice"
       data-tone={tone}
       className={cnState(
-        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border-muted bg-card px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-ghost-hover has-[>input:focus-visible]:ring-2 has-[>input:focus-visible]:ring-focus-ring data-invalid:border-invalid-border data-checked:border-brand data-checked:ring-1 data-checked:ring-brand",
+        "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-border-muted bg-card px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-ghost-hover has-[>input:focus-visible]:ring-2 has-[>input:focus-visible]:ring-focus-ring data-invalid:border-invalid-border data-checked:border-selection data-checked:ring-1 data-checked:ring-selection",
         "group-data-[variant=list]/questionnaire-choices:rounded-none group-data-[variant=list]/questionnaire-choices:border-x-0 group-data-[variant=list]/questionnaire-choices:border-t-0 group-data-[variant=list]/questionnaire-choices:border-b-border-muted group-data-[variant=list]/questionnaire-choices:last:border-b-0 group-data-[variant=list]/questionnaire-choices:data-checked:border-b-border-muted group-data-[variant=list]/questionnaire-choices:data-checked:bg-brand-fill group-data-[variant=list]/questionnaire-choices:data-checked:ring-0 group-data-[variant=list]/questionnaire-choices:hover:data-checked:bg-brand-fill",
         // A list sits in a clipped box and turns the checked ring off, so its focus ring is drawn inside the row and outranks both.
         "group-data-[variant=list]/questionnaire-choices:has-[>input:focus-visible]:ring-2 group-data-[variant=list]/questionnaire-choices:has-[>input:focus-visible]:ring-inset",
