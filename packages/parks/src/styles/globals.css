@@ -629,12 +629,14 @@
    focus: `focus-visible:focus-ring`, `has-focus-visible:focus-ring`.
    - focus-ring: a bordered control. --ring draws the edge, --focus-ring the halo.
    - focus-ring-sm: a row or small button inside a surface, with no border.
-   - focus-outline: text, such as a link or a title that is a target. */
+   - focus-outline: text, such as a link or a title that is a target.
+   The rings hide the outline with outline-hidden, which keeps a transparent
+   outline that forced-colors mode paints, where a box-shadow ring is dropped. */
 @utility focus-ring {
-  @apply border-ring ring-focus-ring ring-3 outline-none;
+  @apply border-ring ring-focus-ring ring-3 outline-hidden;
 }
 @utility focus-ring-sm {
-  @apply ring-focus-ring ring-2 outline-none;
+  @apply ring-focus-ring ring-2 outline-hidden;
 }
 /* An invalid control: put it under the variant that owns the state
    (`aria-invalid:invalid-ring`, `has-aria-invalid:invalid-ring`). The halo
