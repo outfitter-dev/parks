@@ -1,10 +1,10 @@
 "use client";
 
 /*
- * AskQueue, from the Parks registry: a queue of questions waiting on a
+ * QuestionnaireQueue, from the Parks registry: a queue of questions waiting on a
  * person. The list sits beside the open ask on a wide container; on a narrow
  * one the list and the ask are two screens, with a progress strip and
- * previous / next. Choice asks use the Ask block (stacked or tray, with
+ * previous / next. Choice asks use QuestionnaireForm (stacked or tray, with
  * shortcuts); input asks take a written reply. Open lists every ask, marking
  * the answered ones; Answered lists only those. Answers stay in the queue and
  * are reported through `onAnswer`.
@@ -18,14 +18,15 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@outfitter/parks/components/empty";
+import { Field, FieldLabel } from "@outfitter/parks/components/field";
 import {
   Item,
   ItemDescription,
   ItemHeader,
   ItemMeta,
+  ItemTarget,
   ItemTitle,
 } from "@outfitter/parks/components/item";
-import { Label } from "@outfitter/parks/components/label";
 import {
   QuestionnaireForm,
   QuestionnaireStep,
@@ -70,6 +71,8 @@ type QuestionnaireQueueProps = {
   start?: ReactNode;
   layout?: "stacked" | "tray";
   shortcuts?: "letters" | "numbers";
+  /** Current committed answers, if the caller owns them. */
+  answers?: Readonly<Record<string, readonly string[]>>;
   onAnswer?: (id: string, answer: string[]) => void;
   className?: string;
 };
@@ -86,17 +89,17 @@ function QueueRow({
   onSelect: () => void;
 }) {
   return (
-    <Item
-      render={<button type="button" />}
-      size="sm"
-      onClick={onSelect}
-      aria-pressed={active}
-      selected={active}
-      className="gap-y-1"
-    >
+    <Item size="sm" selected={active} className="gap-y-1">
       <ItemHeader>
         <ItemTitle className="gap-2">
-          {ask.from}
+          <ItemTarget
+            stretch
+            aria-label={`${ask.from}: ${ask.title}`}
+            aria-pressed={active}
+            onClick={onSelect}
+          >
+            {ask.from}
+          </ItemTarget>
           {ask.source ? (
             <span className="text-muted-foreground font-normal">
               {ask.source}
@@ -163,31 +166,30 @@ function QueueProgress({
 }
 
 function WrittenReply({
-  ask,
   answer,
   onAnswer,
 }: {
-  ask: QuestionnaireQuestion;
   answer: readonly string[];
   onAnswer: (answer: string[]) => void;
 }) {
-  const [text, setText] = useState(answer[0] ?? "");
-  const id = `reply-${ask.id}`;
+  const [draft, setDraft] = useState<string>();
+  const text = draft ?? answer[0] ?? "";
   return (
     <div className="mt-5 grid gap-2">
-      <Label htmlFor={id}>Your reply</Label>
-      <Textarea
-        id={id}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
+      <Field>
+        <FieldLabel>Your reply</FieldLabel>
+        <Textarea value={text} onValueChange={setDraft} />
+      </Field>
       <div className="flex items-center justify-end gap-3">
         {answer.length > 0 ? (
           <span className="text-muted-foreground">Sent</span>
         ) : null}
         <Button
           disabled={text.trim() === ""}
-          onClick={() => onAnswer([text.trim()])}
+          onClick={() => {
+            onAnswer([text.trim()]);
+            setDraft(undefined);
+          }}
         >
           Send reply
         </Button>
@@ -232,18 +234,13 @@ function QueueDetail({
           multiple={ask.multiple}
           layout={layout}
           shortcuts={shortcuts}
-          defaultValue={answer}
+          value={answer}
           onPick={onAnswer}
         />
       ) : (
         <>
           <p className="mt-3 text-base font-medium text-pretty">{ask.title}</p>
-          <WrittenReply
-            key={ask.id}
-            ask={ask}
-            answer={answer}
-            onAnswer={onAnswer}
-          />
+          <WrittenReply key={ask.id} answer={answer} onAnswer={onAnswer} />
         </>
       )}
     </div>
@@ -256,6 +253,7 @@ export function QuestionnaireQueue({
   start,
   layout = "stacked",
   shortcuts,
+  answers: controlledAnswers,
   onAnswer,
   className,
 }: QuestionnaireQueueProps) {
@@ -263,7 +261,8 @@ export function QuestionnaireQueue({
   const [selected, setSelected] = useState(asks[0]?.id);
   /** Which of the two narrow screens shows. Wide containers show both. */
   const [screen, setScreen] = useState<"list" | "ask">("list");
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [localAnswers, setAnswers] = useState<Record<string, string[]>>({});
+  const answers = controlledAnswers ?? localAnswers;
   const index = Math.max(
     0,
     asks.findIndex((item) => item.id === selected)
@@ -281,7 +280,9 @@ export function QuestionnaireQueue({
     }
   };
   const answer = (id: string, next: string[]) => {
-    setAnswers((current) => ({ ...current, [id]: next }));
+    if (controlledAnswers === undefined) {
+      setAnswers((current) => ({ ...current, [id]: next }));
+    }
     onAnswer?.(id, next);
   };
   const shown =
@@ -289,7 +290,10 @@ export function QuestionnaireQueue({
 
   return (
     // The query container wraps the grid: an element can't query its own width.
-    <div className={cn("@container h-full", className)}>
+    <div
+      data-slot="questionnaire-queue"
+      className={cn("@container h-full", className)}
+    >
       <div className="grid h-full @3xl:grid-cols-[minmax(--spacing(64),--spacing(88))_1fr]">
         <div
           className={cn(
@@ -303,6 +307,7 @@ export function QuestionnaireQueue({
             <ToggleGroup
               aria-label="Show"
               className="ms-auto"
+              deselectable={false}
               value={[view]}
               onValueChange={(next) => {
                 if (next[0] === "open" || next[0] === "answered") {
@@ -423,10 +428,4 @@ export function QuestionnaireQueue({
   );
 }
 
-export { QuestionnaireQueue as AskQueue };
-export type {
-  QuestionnaireQueueProps,
-  QuestionnaireQuestion,
-  QuestionnaireQueueProps as AskQueueProps,
-  QuestionnaireQuestion as QueueAsk,
-};
+export type { QuestionnaireQueueProps, QuestionnaireQuestion };

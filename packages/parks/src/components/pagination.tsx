@@ -1,15 +1,21 @@
+"use client";
+
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
+import * as PaginationPrimitive from "@ui-sdk/react/pagination";
 import * as React from "react";
 
-import { Button } from "#components/button";
+import { buttonVariants } from "#components/button";
+import type { ButtonProps } from "#components/button";
 import { cnState } from "#lib/utils";
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+function Pagination({
+  className,
+  ...props
+}: React.ComponentProps<typeof PaginationPrimitive.Pagination>) {
   return (
-    <nav
-      role="navigation"
+    <PaginationPrimitive.Pagination
       aria-label="pagination"
       data-slot="pagination"
       className={cnState("mx-auto flex w-full justify-center", className)}
@@ -21,92 +27,120 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
 function PaginationContent({
   className,
   ...props
-}: React.ComponentProps<"ul">) {
+}: React.ComponentProps<typeof PaginationPrimitive.PaginationList>) {
   return (
-    <ul
-      data-slot="pagination-content"
+    <PaginationPrimitive.PaginationList
       className={cnState("flex items-center gap-0.5", className)}
       {...props}
     />
   );
 }
 
-function PaginationItem({ ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="pagination-item" {...props} />;
+function PaginationItem({
+  ...props
+}: React.ComponentProps<typeof PaginationPrimitive.PaginationItem>) {
+  return (
+    <PaginationPrimitive.PaginationItem
+      data-slot="pagination-item"
+      {...props}
+    />
+  );
 }
 
-type PaginationLinkProps = {
-  isActive?: boolean;
-} & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">;
+const disabledPage =
+  "aria-disabled:pointer-events-none aria-disabled:opacity-50";
+
+type PaginationLinkProps = React.ComponentProps<
+  typeof PaginationPrimitive.PaginationLink
+> &
+  Pick<ButtonProps, "size">;
 
 function PaginationLink({
   className,
-  isActive,
   size = "icon",
   ...props
 }: PaginationLinkProps) {
   return (
-    <Button
-      variant={isActive ? "secondary" : "ghost"}
-      size={size}
-      className={cnState(className)}
-      nativeButton={false}
-      render={
-        <a
-          aria-current={isActive ? "page" : undefined}
-          data-slot="pagination-link"
-          data-active={isActive}
-          {...props}
-        />
+    <PaginationPrimitive.PaginationLink
+      data-slot="pagination-link"
+      data-tone="neutral"
+      className={(state) =>
+        cnState(
+          buttonVariants({
+            variant: state.current ? "secondary" : "ghost",
+            size,
+          }),
+          disabledPage,
+          typeof className === "function" ? className(state) : className
+        )
       }
+      {...props}
     />
   );
 }
 
 function PaginationPrevious({
   className,
+  size = "default",
   text = "Previous",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationPrimitive.PaginationPrevious> &
+  Pick<ButtonProps, "size"> & {
+    text?: string;
+  }) {
   return (
-    <PaginationLink
+    <PaginationPrimitive.PaginationPrevious
       aria-label="Go to previous page"
-      size="default"
-      className={cnState("pl-1.5!", className)}
+      data-slot="pagination-previous"
+      data-tone="neutral"
+      className={cnState(
+        buttonVariants({ variant: "ghost", size }),
+        disabledPage,
+        "ps-1.5!",
+        className
+      )}
       {...props}
     >
-      <AltArrowLeftIcon data-icon="inline-start" />
+      <AltArrowLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
       <span className="hidden sm:block">{text}</span>
-    </PaginationLink>
+    </PaginationPrimitive.PaginationPrevious>
   );
 }
 
 function PaginationNext({
   className,
+  size = "default",
   text = "Next",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationPrimitive.PaginationNext> &
+  Pick<ButtonProps, "size"> & {
+    text?: string;
+  }) {
   return (
-    <PaginationLink
+    <PaginationPrimitive.PaginationNext
       aria-label="Go to next page"
-      size="default"
-      className={cnState("pr-1.5!", className)}
+      data-slot="pagination-next"
+      data-tone="neutral"
+      className={cnState(
+        buttonVariants({ variant: "ghost", size }),
+        disabledPage,
+        "pe-1.5!",
+        className
+      )}
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
-      <AltArrowRightIcon data-icon="inline-end" />
-    </PaginationLink>
+      <AltArrowRightIcon data-icon="inline-end" className="rtl:rotate-180" />
+    </PaginationPrimitive.PaginationNext>
   );
 }
 
 function PaginationEllipsis({
   className,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<typeof PaginationPrimitive.PaginationEllipsis>) {
   return (
-    <span
-      aria-hidden
+    <PaginationPrimitive.PaginationEllipsis
       data-slot="pagination-ellipsis"
       className={cnState(
         "flex size-(--control-h) items-center justify-center [&_svg:not([class*='size-'])]:size-4",
@@ -115,8 +149,7 @@ function PaginationEllipsis({
       {...props}
     >
       <MenuDotsIcon />
-      <span className="sr-only">More pages</span>
-    </span>
+    </PaginationPrimitive.PaginationEllipsis>
   );
 }
 

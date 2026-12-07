@@ -16,11 +16,7 @@
  */
 
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
-import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
-import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { AltArrowUpIcon } from "@solar-icons/react/linear/alt-arrow-up";
-import { DoubleAltArrowLeftIcon } from "@solar-icons/react/linear/double-alt-arrow-left";
-import { DoubleAltArrowRightIcon } from "@solar-icons/react/linear/double-alt-arrow-right";
 import { EyeClosedIcon } from "@solar-icons/react/linear/eye-closed";
 import { SortVerticalIcon } from "@solar-icons/react/linear/sort-vertical";
 import { Tuning2Icon } from "@solar-icons/react/linear/tuning-2";
@@ -63,6 +59,15 @@ import {
   DropdownMenuTrigger,
 } from "#components/dropdown-menu";
 import { Input } from "#components/input";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "#components/pagination";
 import {
   Select,
   SelectContent,
@@ -129,18 +134,20 @@ function dataTableSelectColumn<TData extends RowData>() {
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
-          table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
         }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(value)}
+        onCheckedChange={(value) =>
+          table.toggleAllPageRowsSelected(value === true)
+        }
         aria-label="Select all rows on this page"
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(value)}
+        onCheckedChange={(value) => row.toggleSelected(value === true)}
         aria-label="Select row"
       />
     ),
@@ -163,18 +170,31 @@ function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   const { rows } = table.getRowModel();
   const columnCount = table.getVisibleLeafColumns().length;
+  const primarySort = table.state.sorting[0];
   return (
     <Table data-slot="data-table" className={cnState(className)}>
       <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead key={header.id} colSpan={header.colSpan}>
-                {header.isPlaceholder ? null : (
-                  <table.FlexRender header={header} />
-                )}
-              </TableHead>
-            ))}
+            {headerGroup.headers.map((header) => {
+              const sort =
+                !header.isPlaceholder && primarySort?.id === header.column.id
+                  ? primarySort
+                  : undefined;
+              return (
+                <TableHead
+                  key={header.id}
+                  colSpan={header.colSpan}
+                  aria-sort={
+                    sort ? (sort.desc ? "descending" : "ascending") : undefined
+                  }
+                >
+                  {header.isPlaceholder ? null : (
+                    <table.FlexRender header={header} />
+                  )}
+                </TableHead>
+              );
+            })}
           </TableRow>
         ))}
       </TableHeader>
@@ -240,7 +260,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
             <Button
               variant="ghost"
               size="sm"
-              className="data-popup-open:bg-ghost-hover -ml-2"
+              className="data-open:bg-ghost-hover -ml-2"
             />
           }
         >
@@ -253,10 +273,10 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
         <DropdownMenuContent align="start" className="w-36">
           {column.getCanSort() ? (
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
+              <DropdownMenuItem onSelect={() => column.toggleSorting(false)}>
                 <AltArrowUpIcon /> Ascending
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
+              <DropdownMenuItem onSelect={() => column.toggleSorting(true)}>
                 <AltArrowDownIcon /> Descending
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -265,7 +285,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
             <DropdownMenuSeparator />
           ) : null}
           {column.getCanHide() ? (
-            <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+            <DropdownMenuItem onSelect={() => column.toggleVisibility(false)}>
               <EyeClosedIcon /> Hide
             </DropdownMenuItem>
           ) : null}
@@ -304,7 +324,9 @@ function DataTableViewOptions<TData extends RowData>({
               <DropdownMenuCheckboxItem
                 key={column.id}
                 checked={column.getIsVisible()}
-                onCheckedChange={(value) => column.toggleVisibility(value)}
+                onCheckedChange={(value) =>
+                  column.toggleVisibility(value === true)
+                }
               >
                 {labels?.[column.id] ?? column.id}
               </DropdownMenuCheckboxItem>
@@ -374,6 +396,11 @@ function DataTablePagination<TData extends RowData>({
   className,
 }: DataTablePaginationProps<TData>) {
   const { pageIndex, pageSize } = table.state.pagination;
+  const totalPages = table.getPageCount();
+  const unknownTotal = totalPages === -1;
+  // TanStack permits advancing when the total is unknown; expose only the steps.
+  const pageCount = unknownTotal ? pageIndex + 2 : Math.max(totalPages, 1);
+  const page = Math.min(pageIndex + 1, pageCount);
   const sizes = pageSizes.map((size) => ({
     value: String(size),
     label: String(size),
@@ -396,7 +423,11 @@ function DataTablePagination<TData extends RowData>({
         <Select
           items={sizes}
           value={String(pageSize)}
-          onValueChange={(value) => table.setPageSize(Number(value))}
+          onValueChange={(value) => {
+            if (value !== null) {
+              table.setPageSize(Number(value));
+            }
+          }}
         >
           <SelectTrigger size="sm" className="w-16" aria-label="Rows per page">
             <SelectValue />
@@ -411,49 +442,48 @@ function DataTablePagination<TData extends RowData>({
         </Select>
       </div>
       <div className="flex items-center gap-2">
-        <span className="font-medium tabular-nums">
-          Page {pageIndex + 1} of {Math.max(table.getPageCount(), 1)}
+        <span
+          role="status"
+          className="font-medium whitespace-nowrap tabular-nums"
+        >
+          Page {page}
+          {unknownTotal ? null : ` of ${pageCount}`}
         </span>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            className="hidden sm:inline-flex"
-            aria-label="First page"
-            onClick={() => table.firstPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <DoubleAltArrowLeftIcon />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            aria-label="Previous page"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            <AltArrowLeftIcon />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            aria-label="Next page"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            <AltArrowRightIcon />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            className="hidden sm:inline-flex"
-            aria-label="Last page"
-            onClick={() => table.lastPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            <DoubleAltArrowRightIcon />
-          </Button>
-        </div>
+        <Pagination
+          aria-label="Table pages"
+          className="mx-0 w-auto"
+          page={page}
+          pageCount={pageCount}
+          siblings={0}
+          onPageChange={(nextPage) => table.setPageIndex(nextPage - 1)}
+        >
+          <PaginationContent>
+            {({ items }) => (
+              <>
+                <PaginationItem>
+                  <PaginationPrevious size="sm" />
+                </PaginationItem>
+                {!unknownTotal &&
+                  items.map((item) => (
+                    <PaginationItem key={item}>
+                      {typeof item === "number" ? (
+                        <PaginationLink
+                          size="icon-sm"
+                          page={item}
+                          aria-label={`Page ${item}`}
+                        />
+                      ) : (
+                        <PaginationEllipsis />
+                      )}
+                    </PaginationItem>
+                  ))}
+                <PaginationItem>
+                  <PaginationNext size="sm" />
+                </PaginationItem>
+              </>
+            )}
+          </PaginationContent>
+        </Pagination>
       </div>
     </div>
   );

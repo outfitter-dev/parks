@@ -14,9 +14,8 @@ import { cnState } from "#lib/utils";
 
 /*
  * `tone` colours only the glyph and title. The description stays muted, so a
- * red or amber alert reads at a glance without shouting. `variant` keeps
- * shadcn's names (`default`, `destructive`) and the older tone names as
- * aliases for `tone`.
+ * red or amber alert reads at a glance without shouting. Announcements
+ * are independent of tone: the caller can set a live-region role.
  *
  * The alert lays out on the shared header grid (#lib/header): the glyph in
  * the lead slot, then title and description, then AlertMeta and AlertAction
@@ -41,26 +40,17 @@ const alertVariants = cva(
   }
 );
 
-type AlertVariant = "default" | Exclude<Tone, "neutral" | "brand" | "merged">;
-
 type AlertProps = React.ComponentProps<"div"> & {
   /** The colour of the glyph and title. Defaults to neutral. */
   tone?: Tone;
-  /** shadcn's `default`/`destructive`, or an older tone name: an alias for `tone`. */
-  variant?: AlertVariant | null;
 };
 
-function Alert({ className, variant, tone: toneProp, ...props }: AlertProps) {
-  const tone: Tone = isTone(toneProp)
-    ? toneProp
-    : variant && variant !== "default"
-      ? variant
-      : "neutral";
+function Alert({ className, tone: toneProp, ...props }: AlertProps) {
+  const tone = isTone(toneProp) ? toneProp : "neutral";
   return (
     <div
       data-slot="alert"
       data-tone={tone}
-      role="alert"
       className={cnState(
         alertVariants({ toned: tone !== "neutral" }),
         alertGlyph,
@@ -137,4 +127,4 @@ export {
   AlertMeta,
   alertVariants,
 };
-export type { AlertProps, AlertVariant };
+export type { AlertProps };

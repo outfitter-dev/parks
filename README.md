@@ -2,7 +2,7 @@
 
 Outfitter's design system: **P**atterns · **A**ssets · **R**ules · **K**its · **S**tyles.
 
-Parks ships as one package, `@outfitter/parks`: tokens and theme CSS, React components on Base UI, helpers, and the UI rules as a `parks` command. A shadcn registry of copy-in blocks and a showcase of everything live at `parks.outfitter.dev`. Nothing is published yet.
+Parks ships as one package, `@outfitter/parks`: tokens and theme CSS, React components, helpers, and the UI rules as a `parks` command. UI SDK powers the shared interactions; some frames still use Base UI's rendering helpers. The showcase and shadcn registry live at `parks.outfitter.dev`.
 
 ## Use it in an app
 
@@ -20,6 +20,8 @@ import { Button } from "@outfitter/parks/components/button";
 ```
 
 See [`packages/parks/README.md`](packages/parks/README.md) for theming, the Parks Oxlint plugin, `parks check` and `parks contrast`.
+
+Read [Building UI with Parks](docs/authoring.md) for composing screens from shared primitives and verifying their behavior. Consumer agent instructions can reference this guide.
 
 ## Registry
 
@@ -43,6 +45,8 @@ bun run check            # lint, format, typecheck and tests
 bun run lint:ui-source   # package and registry theme rules, plus showcase opacity and dark-mode rules
 bun run check:consumer   # install the packed package into a throwaway app
 ```
+
+Production deploys check every block in the built registry with `shadcn add` in a clean app against public npm. If any install fails, the deploy stops and the current showcase and registry stay live. To check without deploying, run `bun run build`, then `bun run check:registry-npm`. The packed consumer check is separate and does not prove an npm release is available.
 
 See `AGENTS.md` for the rules of the repo.
 

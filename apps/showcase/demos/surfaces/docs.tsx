@@ -6,7 +6,7 @@ import {
   AlertTitle,
 } from "@outfitter/parks/components/alert";
 import { Button } from "@outfitter/parks/components/button";
-import { Card } from "@outfitter/parks/components/card";
+import { Card, CardTarget } from "@outfitter/parks/components/card";
 import { GroupLabel } from "@outfitter/parks/components/group-label";
 import { Kbd } from "@outfitter/parks/components/kbd";
 import { Mark } from "@outfitter/parks/components/mark";
@@ -198,29 +198,27 @@ export function DocsSurface() {
               aria-label="Pages"
               className="mt-12 grid max-w-prose grid-cols-2 gap-3"
             >
-              <Card
-                variant="outline"
-                size="sm"
-                render={<a href="#" />}
-                className="*:px-inset gap-0.5"
-              >
+              <Card variant="outline" size="sm" className="*:px-inset gap-0.5">
                 <span className="text-muted-foreground flex items-center gap-1 text-xs">
                   <AltArrowLeftIcon className="size-3" />
                   Previous
                 </span>
-                Introduction
+                <CardTarget stretch render={<a href="#" />}>
+                  Introduction
+                </CardTarget>
               </Card>
               <Card
                 variant="outline"
                 size="sm"
-                render={<a href="#" />}
                 className="*:px-inset items-end gap-0.5"
               >
                 <span className="text-muted-foreground flex items-center gap-1 text-xs">
                   Next
                   <AltArrowRightIcon className="size-3" />
                 </span>
-                Concepts
+                <CardTarget stretch render={<a href="#" />}>
+                  Concepts
+                </CardTarget>
               </Card>
             </nav>
           </article>

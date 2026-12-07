@@ -15,8 +15,8 @@ type HaloSignalProps = Omit<React.ComponentProps<"svg">, "children"> & {
   tone?: Tone;
   /** Rendered size in pixels. */
   size?: number;
-  /** What is happening, for assistive tech: "Working", "Syncing". */
-  label: string;
+  /** What is happening; leave unset if the parent already names the state. */
+  label?: string;
 };
 
 function HaloSignal({
@@ -30,8 +30,9 @@ function HaloSignal({
     <svg
       {...props}
       data-slot="halo-signal"
-      role="img"
-      aria-label={label}
+      {...(label
+        ? { role: "img", "aria-label": label }
+        : { "aria-hidden": true })}
       width={size}
       height={size}
       viewBox="0 0 16 16"

@@ -13,4 +13,5 @@ Install `@outfitter/parks`, import `@outfitter/parks/styles.css` once, and impor
 ## Registry
 
 - [registry.json](https://parks.outfitter.dev/r/registry.json): every item
-- [ask](https://parks.outfitter.dev/r/ask.json): a question with stacked choices, keyboard shortcuts and an optional tray
+- [questionnaire](https://parks.outfitter.dev/r/questionnaire.json): a question with stacked choices, keyboard shortcuts and an optional tray
+- [questionnaire-queue](https://parks.outfitter.dev/r/questionnaire-queue.json): a responsive queue of choice and free-text questions

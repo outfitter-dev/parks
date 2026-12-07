@@ -1,6 +1,6 @@
 # @outfitter/parks
 
-Outfitter's design system for React and Tailwind CSS v4: tokens, the theme stylesheet, components on Base UI, and the helpers they share. See the [showcase](https://parks.outfitter.dev) and the [repository](https://github.com/outfitter-dev/parks).
+Outfitter's design system for React and Tailwind CSS v4: tokens, the theme stylesheet, UI SDK-backed controls, and React compositions. Some frames still use Base UI's rendering helpers. See the [showcase](https://parks.outfitter.dev) and the [repository](https://github.com/outfitter-dev/parks).
 
 ## Install
 
@@ -9,6 +9,8 @@ bun add @outfitter/parks
 ```
 
 React 19 and Tailwind CSS 4 are peer dependencies.
+
+Read [Building UI with Parks](https://github.com/outfitter-dev/parks/blob/main/docs/authoring.md) for composing screens from shared primitives and verifying their behavior.
 
 ## Use
 
@@ -62,7 +64,7 @@ It flags class names that drift off the theme:
 - `dark-variant`: a colour restated under `dark:`. Roles already carry light and dark values through `light-dark()`.
 - `literal-colour` and `palette-colour`: a literal colour or a palette step such as `red-500`. Use a colour role.
 - `literal-length`: a bracketed length other than 1px or 2px. Use the Tailwind scale or a token.
-- `lone-outline-button`: an outline `Button` with no solid partner. Use `variant="secondary"` on its own.
+- `lone-outline-button`: an outline `Button` with no solid or secondary partner, outside a `ButtonGroup`. Use `variant="secondary"` on its own. Joined controls such as quantity steppers may use outline buttons inside a `ButtonGroup`.
 - `inset-on-corner-slot`: `ps-`, `px-` or `pe-inset` on a lead or action slot. Frames pad evenly so a box in a corner shares its centre; only text takes the inset.
 
 To keep a deliberate exception, put `// parks-ignore <rule>: <reason>` on the line above or on the same line.
@@ -96,7 +98,7 @@ Load the Parks plugin in an app that uses the component package. This example us
 ```
 
 - `layout-only-classname` checks styling on imported Parks components. Use classes for placement, such as `mt-2` or `w-full`, and component props such as `tone`, `variant` and `size` for appearance.
-- `no-rebuilt-primitives` points native controls to their Parks equivalents. Hidden, file and range inputs can use native elements. Native elements supplied directly or conditionally through a Base UI `render` prop are supported. Before adding an exception, check whether a Parks component or a variant can express the interaction.
+- `no-rebuilt-primitives` points native controls to their Parks equivalents. Hidden, file and range inputs can use native elements. Native elements supplied directly or conditionally through a Parks `render` prop are supported. Before adding an exception, check whether a Parks component or a variant can express the interaction.
 - `icon-button-label` checks icon-only Parks buttons for an accessible name. Name the action, for example `<Button size="icon" aria-label="Search"><SearchIcon /></Button>`.
 
 These checks read JSX and statically recognizable class names. Use the rendered accessibility tree to verify buttons whose labels come from other components or runtime data.

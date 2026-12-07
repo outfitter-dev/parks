@@ -27,6 +27,7 @@ import {
   ItemHeader,
   ItemMedia,
   ItemMeta,
+  ItemTarget,
   ItemTitle,
 } from "@outfitter/parks/components/item";
 import { Label } from "@outfitter/parks/components/label";
@@ -84,16 +85,17 @@ function AskRow({
   onSelect: () => void;
 }) {
   return (
-    <Item
-      render={<button type="button" />}
-      size="sm"
-      onClick={onSelect}
-      aria-pressed={active}
-      className={cn("gap-y-1", active && "@3xl:bg-fill")}
-    >
+    <Item size="sm" className={cn("gap-y-1", active && "@3xl:bg-fill")}>
       <ItemHeader>
         <ItemTitle className="gap-2">
-          {ask.agent}
+          <ItemTarget
+            stretch
+            aria-label={`${ask.agent}: ${ask.title}`}
+            aria-pressed={active}
+            onClick={onSelect}
+          >
+            {ask.agent}
+          </ItemTarget>
           <span className="text-muted-foreground font-normal">
             {ask.project}
           </span>

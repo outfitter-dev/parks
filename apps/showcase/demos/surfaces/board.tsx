@@ -163,13 +163,7 @@ function Meter({ task }: { task: Task }) {
 
 function TaskCard({ task }: { task: Task }) {
   return (
-    <Card
-      variant="outline"
-      size="sm"
-      render={<article />}
-      interactive={false}
-      className="gap-2"
-    >
+    <Card variant="outline" size="sm" render={<article />} className="gap-2">
       <CardHeader>
         <CardTitle className="truncate font-medium">{task.agent}</CardTitle>
         <CardDescription className="mt-0 truncate text-xs">

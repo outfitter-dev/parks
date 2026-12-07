@@ -1,7 +1,7 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
+import { renderElement } from "@ui-sdk/react/primitive";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
@@ -104,7 +104,7 @@ function AttachmentTitle({
     <span
       data-slot="attachment-title"
       className={cnState(
-        "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        "block max-w-full min-w-0 truncate font-medium motion-safe:group-data-[state=processing]/attachment:shimmer motion-safe:group-data-[state=uploading]/attachment:shimmer",
         className
       )}
       {...props}
@@ -165,23 +165,27 @@ function AttachmentAction({
 function AttachmentTrigger({
   className,
   render,
-  type,
   ...props
-}: useRender.ComponentProps<"button">) {
-  return useRender({
-    defaultTagName: "button",
-    props: mergeProps<"button">(
-      {
-        type: render ? type : (type ?? "button"),
-        className: cnState("absolute inset-0 z-10 outline-none", className),
-      },
-      props
-    ),
-    render,
-    state: {
-      slot: "attachment-trigger",
-    },
-  });
+}: React.ComponentProps<typeof ButtonPrimitive>) {
+  const isLink = React.isValidElement(render) && render.type === "a";
+  return (
+    <ButtonPrimitive
+      className={cnState("absolute inset-0 z-10 outline-none", className)}
+      render={({ type, ...root }, state) =>
+        renderElement(
+          "button",
+          {
+            ...root,
+            type: isLink ? undefined : type,
+            "data-slot": "attachment-trigger",
+          },
+          render,
+          state
+        )
+      }
+      {...props}
+    />
+  );
 }
 
 function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {

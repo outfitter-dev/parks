@@ -9,23 +9,16 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
+  AttachmentTrigger,
 } from "@outfitter/parks/components/attachment";
+import { Button } from "@outfitter/parks/components/button";
 import { Message } from "@outfitter/parks/components/message";
 import { Prose } from "@outfitter/parks/components/prose";
 import {
   Questionnaire,
-  QuestionnaireActions,
   QuestionnaireChoice,
-  QuestionnaireChoiceDescription,
   QuestionnaireChoices,
-  QuestionnaireDescription,
-  QuestionnaireInput,
   QuestionnaireItem,
-  QuestionnaireNext,
-  QuestionnairePrevious,
-  QuestionnaireProgress,
-  QuestionnaireSkip,
-  QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@outfitter/parks/components/questionnaire";
 import {
@@ -44,31 +37,64 @@ import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon } from "@solar-icons/react/linear/refresh";
 import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Specimen } from "./kit";
+import { QuestionnaireWalkthrough } from "./questionnaire-walkthrough";
 
 export function AttachmentDemo() {
+  const file = "routing-v12.md";
+  const failedFile = "trace.har";
+  const [removed, setRemoved] = useState(false);
+  const [retryState, setRetryState] = useState<"error" | "uploading" | "done">(
+    "error"
+  );
+  const [feedback, setFeedback] = useState("");
+  const retrying = retryState === "uploading";
+
+  useEffect(() => {
+    if (!retrying) {
+      return;
+    }
+    const upload = setTimeout(() => {
+      setRetryState("done");
+      setFeedback(`Uploaded ${failedFile}`);
+    }, 800);
+    return () => clearTimeout(upload);
+  }, [failedFile, retrying]);
+
   return (
     <>
       <Specimen
         title="States"
         note="A file on its way into a thread. Uploading and processing shimmer the name; an error takes the destructive tone and offers a retry."
       >
-        <Attachment state="done">
-          <AttachmentMedia>
-            <DocumentTextIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>routing-v12.md</AttachmentTitle>
-            <AttachmentDescription>4.2 KB</AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
-            <AttachmentAction aria-label="Remove">
-              <CloseIcon />
-            </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
+        {!removed && (
+          <Attachment state="done">
+            <AttachmentMedia>
+              <DocumentTextIcon />
+            </AttachmentMedia>
+            <AttachmentContent>
+              <AttachmentTitle>{file}</AttachmentTitle>
+              <AttachmentDescription>4.2 KB</AttachmentDescription>
+            </AttachmentContent>
+            <AttachmentTrigger
+              aria-label={`Preview ${file}`}
+              onClick={() => setFeedback(`Previewing ${file}`)}
+            />
+            <AttachmentActions>
+              <AttachmentAction
+                aria-label={`Remove ${file}`}
+                onClick={() => {
+                  setRemoved(true);
+                  setFeedback(`Removed ${file}`);
+                }}
+              >
+                <CloseIcon />
+              </AttachmentAction>
+            </AttachmentActions>
+          </Attachment>
+        )}
         <Attachment state="uploading">
           <AttachmentMedia>
             <Spinner />
@@ -78,19 +104,40 @@ export function AttachmentDemo() {
             <AttachmentDescription>Uploading · 62%</AttachmentDescription>
           </AttachmentContent>
         </Attachment>
-        <Attachment state="error">
+        <Attachment state={retryState} aria-busy={retrying}>
           <AttachmentMedia>
-            <DangerTriangleIcon />
+            {retrying ? (
+              <Spinner />
+            ) : retryState === "done" ? (
+              <DocumentTextIcon />
+            ) : (
+              <DangerTriangleIcon />
+            )}
           </AttachmentMedia>
           <AttachmentContent>
-            <AttachmentTitle>trace.har</AttachmentTitle>
-            <AttachmentDescription>Too large (32 MB)</AttachmentDescription>
+            <AttachmentTitle>{failedFile}</AttachmentTitle>
+            <AttachmentDescription>
+              {retrying
+                ? "Retrying upload"
+                : retryState === "done"
+                  ? "Upload complete"
+                  : "Upload interrupted"}
+            </AttachmentDescription>
           </AttachmentContent>
-          <AttachmentActions>
-            <AttachmentAction aria-label="Retry">
-              <RefreshIcon />
-            </AttachmentAction>
-          </AttachmentActions>
+          {retryState !== "done" && (
+            <AttachmentActions>
+              <AttachmentAction
+                aria-label={`Retry ${failedFile}`}
+                disabled={retrying}
+                onClick={() => {
+                  setRetryState("uploading");
+                  setFeedback(`Retrying ${failedFile}`);
+                }}
+              >
+                <RefreshIcon />
+              </AttachmentAction>
+            </AttachmentActions>
+          )}
         </Attachment>
         <Attachment state="idle">
           <AttachmentMedia>
@@ -101,6 +148,9 @@ export function AttachmentDemo() {
             <AttachmentDescription>Up to 25 MB</AttachmentDescription>
           </AttachmentContent>
         </Attachment>
+        <p role="status" className="text-muted-foreground w-full text-sm">
+          {feedback}
+        </p>
       </Specimen>
       <Specimen
         title="Group"
@@ -131,6 +181,7 @@ export function AttachmentDemo() {
 }
 
 export function TraceDemo() {
+  const [finished, setFinished] = useState(false);
   return (
     <Specimen
       title="Tool steps in a thread"
@@ -165,10 +216,22 @@ export function TraceDemo() {
             <TraceStep
               icon={<PenIcon />}
               title="Adding the deprecation header"
-              status="running"
-            />
+              detail={finished ? "1 route updated" : undefined}
+              status={finished ? "done" : "running"}
+            >
+              {finished
+                ? "Added the deprecation header to the old route."
+                : "Waiting for the route update."}
+            </TraceStep>
           </Trace>
         </Message>
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => setFinished(!finished)}
+        >
+          {finished ? "Reset trace update" : "Finish trace update"}
+        </Button>
       </div>
     </Specimen>
   );
@@ -235,26 +298,7 @@ export function ResizableDemo() {
   );
 }
 
-const channelChoices = [
-  {
-    value: "outfitter",
-    label: "#outfitter",
-    description: "Everything, for anyone following along.",
-  },
-  {
-    value: "toolkit",
-    label: "#toolkit",
-    description: "Shared trails: Zion, Denali, Acadia.",
-  },
-  {
-    value: "signals",
-    label: "#signals",
-    description: "Alerts and automated notices only.",
-  },
-];
-
 export function QuestionnaireDemo() {
-  const [submitted, setSubmitted] = useState<string | null>(null);
   return (
     <>
       <Specimen
@@ -262,69 +306,7 @@ export function QuestionnaireDemo() {
         note="One question at a time. Press a letter to pick a choice, Enter to move on, and the arrow keys to move between choices."
         className="block max-w-lg"
       >
-        <Questionnaire
-          shortcuts="letters"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            setSubmitted(
-              [...data.entries()]
-                .map(([key, value]) => `${key}=${String(value)}`)
-                .join(", ")
-            );
-          }}
-        >
-          <QuestionnaireProgress />
-          <QuestionnaireItem name="channel" required>
-            <QuestionnaireTitle>
-              Where should Bartram post its run summaries?
-            </QuestionnaireTitle>
-            <QuestionnaireChoices>
-              {channelChoices.map((choice) => (
-                <QuestionnaireChoice key={choice.value} value={choice.value}>
-                  {choice.label}
-                  <QuestionnaireChoiceDescription>
-                    {choice.description}
-                  </QuestionnaireChoiceDescription>
-                </QuestionnaireChoice>
-              ))}
-            </QuestionnaireChoices>
-          </QuestionnaireItem>
-          <QuestionnaireItem name="events" multiple>
-            <QuestionnaireTitle>
-              Which events should wake it?
-            </QuestionnaireTitle>
-            <QuestionnaireDescription>
-              Pick any that apply.
-            </QuestionnaireDescription>
-            <QuestionnaireChoices>
-              <QuestionnaireChoice value="pr-review">
-                A review on its pull request
-              </QuestionnaireChoice>
-              <QuestionnaireChoice value="ci-failed">
-                A failed check
-              </QuestionnaireChoice>
-              <QuestionnaireChoice value="mention">
-                A mention in a thread
-              </QuestionnaireChoice>
-            </QuestionnaireChoices>
-          </QuestionnaireItem>
-          <QuestionnaireItem name="note">
-            <QuestionnaireTitle>Anything it should know?</QuestionnaireTitle>
-            <QuestionnaireInput placeholder="Optional" />
-          </QuestionnaireItem>
-          <QuestionnaireActions>
-            <QuestionnairePrevious />
-            <QuestionnaireSkip />
-            <QuestionnaireNext />
-            <QuestionnaireSubmit>Save</QuestionnaireSubmit>
-          </QuestionnaireActions>
-        </Questionnaire>
-        {submitted ? (
-          <p className="text-muted-foreground mt-3 font-mono text-xs">
-            {submitted}
-          </p>
-        ) : null}
+        <QuestionnaireWalkthrough />
       </Specimen>
       <Specimen
         title="Indicators"

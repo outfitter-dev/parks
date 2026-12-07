@@ -1,6 +1,6 @@
 # Parks
 
-Parks is Outfitter's design system: **P**atterns · **A**ssets · **R**ules · **K**its · **S**tyles. It ships as one package, `@outfitter/parks` (tokens, theme CSS, React components on Base UI, helpers and the UI rules), plus a shadcn registry and a showcase at `parks.outfitter.dev`.
+Parks is Outfitter's design system: **P**atterns · **A**ssets · **R**ules · **K**its · **S**tyles. It ships as one package, `@outfitter/parks` (tokens, theme CSS, React components and UI rules), plus a shadcn registry and a showcase at `parks.outfitter.dev`. See [Parks UI](docs/ui.md) for UI SDK, generation and the remaining rendering dependencies.
 
 Read `README.md` and `docs/ui.md` before changing components or tokens. `docs/ui.md` governs how tones, sizes, rows, cards, headers and the theme fit together; when the work shows it is wrong, update it in the same pull request.
 
@@ -12,6 +12,7 @@ Read `README.md` and `docs/ui.md` before changing components or tokens. `docs/ui
 
 ## Rules
 
+- Read [Building UI with Parks](docs/authoring.md) before building or reviewing a screen. Compose existing primitives, and treat a second independent implementation of the same affordance as a review blocker.
 - This repository is public. Fixtures only: no real people, customer or product data, credentials or internal links. Fixture names come from National Parks and famous explorers and naturalists.
 - `packages/parks` imports only its own files and the packages it declares, and never names a product that uses it. Components use colour roles and the Tailwind scale: no literal colours or palette steps, no `/NN` opacity, no `dark:` overrides, no lengths beyond 1px and 2px hairlines. `bun run lint:ui-source` enforces theme usage, and `test/ui-boundary.test.ts` checks package boundaries.
 - Run the Parks linter on registry code to verify component usage. Reserve tests for behavior the linter cannot verify, such as rendering, interactions and package loading.
@@ -26,3 +27,5 @@ Read `README.md` and `docs/ui.md` before changing components or tokens. `docs/ui
 Run `./scripts/bootstrap.sh` in a fresh checkout, then `bun run check` (lint, format, typecheck, tests). `bun run dev` serves the showcase on http://localhost:3100. The showcase is a static export served as an assets-only Cloudflare Worker, configured in `cloudflare.config.ts` and deployed with the `cf` CLI: `bun run deploy:check` builds it and dry-runs the deploy, and `bun run deploy` publishes it (Cloudflare credentials required). CI deploys main to parks.outfitter.dev, and each same-repo pull request gets a Worker Preview named `pr-<number>`, linked in a PR comment and deleted when the PR closes. Add a changeset (`bun run changeset`) when a change to `@outfitter/parks` would be visible to its users.
 
 Work on a branch named for its Linear issue and keep the pull request in draft until CI passes. Do not publish the package, change repository settings or access, or deploy as an incidental change.
+
+When review is complete and checks pass, use **Merge when ready** to add the PR to the `main` merge queue. The queue runs `check` against the proposed merge commit and squash-merges the PR after it passes. Verify that GitHub reports the PR as merged before closing the issue. If GitHub removes the PR from the queue, inspect the merge-group CI run before retrying.

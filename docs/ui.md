@@ -1,6 +1,6 @@
 # Parks UI
 
-Parks is built on Tailwind CSS v4 and shadcn components on Base UI. Tokens, styles and components live in the `@outfitter/parks` package under `packages/parks`; the showcase under `apps/showcase` demonstrates them.
+Parks uses Tailwind CSS v4 and UI SDK for shared interactions, with Parks styling and composition. Tokens, styles and components live in `packages/parks`; the showcase under `apps/showcase` demonstrates them.
 
 ## Where code goes
 
@@ -23,23 +23,49 @@ bun run ui:add <component> [<component>...]
 
 The CLI has no Solar support. Because `components.json` sets `iconLibrary` to `solar`, it leaves each icon as an `<IconPlaceholder lucide="…" …/>`. The script replaces each placeholder with the Solar icon that `packages/parks/icons.json` maps that Lucide name to, adds the per-icon import, and removes the placeholder import. If a name has no mapping it stops and lists it: add the name to `icons.json` and run `bun run ui:add --fix-only`.
 
-The script also fixes a CLI 4.23.0 bug that writes the `#lib/utils` import as `from "cn"` and adds the unrelated npm package `cn`. Review the result before committing: Base UI `className` callbacks still need `cnState`, which `test/ui-boundary.test.ts` checks.
+The script also repairs generated `from "cn"` imports to use `#lib/utils` and drops the unrelated npm package `cn`. Both `components.json` files still select `base-nova` for unqualified component names. They also retain Solar, Tailwind CSS paths and Parks aliases. Use an explicit UI SDK Nova recipe URL when generating SDK parts; a bare component name is not an SDK migration.
+
+For a UI SDK migration, generate the upstream recipe in an isolated worktree. For example:
+
+```sh
+bun run ui:add https://ui.shadcn.com/r/styles/ui-sdk-nova/select.json --yes --overwrite
+bun install
+```
+
+Use the recipe for its interaction parts, not its styling defaults. Keep Parks’ visual recipes and Solar icons. Keep `@ui-sdk/core` and `@ui-sdk/react` on the same tested version in Parks: the Nova recipe imports the SDK but may not declare it. The public Parks stylesheet declares the SDK layer before Tailwind; apps do not import an extra stylesheet or register an agent bridge to use ordinary controls.
+
+### Remaining Base UI composition
+
+Badge and Mark can render another element while keeping their styles and state attributes. Card and Item keep semantic frames, lists and explicit link or button targets. Empty and Section Header let callers choose the right title element. Button Group Text lets callers render a label or link with the same joined styling. These modules use only Base UI's `mergeProps` and `useRender` to compose props, refs and element overrides; Base UI does not manage their interactions.
+
+Keep those helpers until the rendering contract can be preserved. For example, when a router link supplied to `ItemTarget` or `ButtonGroupText` calls `preventDefault()` to handle navigation, Base UI still calls the wrapper's `onClick`. The pinned SDK's `renderElement` skips it. Static parts use native elements. The showcase also has its own Base UI dependency for the vendored ReUI Icon Tile, Stepper and Timeline demos.
+
+### Shared controls
+
+- Use `Field` with `FieldLabel`, `FieldDescription` and `FieldError` to describe one control. SDK-backed controls, including Input, Textarea, Switch and InputOTP, join their nearest Field. Use `FieldControl` for an unstyled native control. Standalone `Label` remains a native label; connect existing controls with `htmlFor`. Set `invalid` on Field for application validation.
+- Input and Textarea keep their native elements. Use string values and `onValueChange(value, details)` for controlled text. Parks keeps its Input Group layout and uses one explicit `InputGroupInput` or `InputGroupTextarea` focus target instead of searching for the first input in the group. Clicking passive addon content focuses that target; nested actions keep their own focus.
+- Switch submits its named value when checked. Use `checked` and `onCheckedChange(checked, details)` for controlled switches. InputOTP uses one named text input with `autocomplete="one-time-code"`; keep the value a string to preserve leading zeroes, and style the root with `className`.
+- Use `Button` for ordinary actions and pass an explicit `type` for submit and reset. Render an anchor with `render={<a href="…" />}` for navigation. Button actions can read `details.source` from the second `onClick` argument.
+- Use `Checkbox` with `checked` or `defaultChecked`, including `"indeterminate"`. Use `RadioGroup` with string values and `null` for no selection. Both use native form names and values; their change details distinguish user interaction from reset. Keep controlled state and persistence in the app.
+- For radio cards that wrap a `Field` in a `FieldLabel`, keep `htmlFor` for click and focus behavior and set the radio’s `aria-labelledby` to the card title’s ID. Let `FieldDescription` supply the description, not the name.
 
 Re-adding a component that already exists overwrites the file. Badge, Button, Alert and DropdownMenuItem carry the Parks tone model (below), so diff a re-added copy against git and keep the `tone` handling.
 
 ## Tone and emphasis
 
-Colour and emphasis are separate props. `tone` is the colour role: `neutral`, `info`, `success`, `warning`, `destructive`, `brand` or `merged` (`packages/parks/src/lib/tone.ts`). `variant` is emphasis only: Badge takes `tint` (default), `solid`, `outline`, `plain`; Button takes `solid` (default), `tint`, `secondary`, `outline`, `ghost`, `link`. Any tone works with any emphasis variant. A full-surface dismiss target uses `Button variant="backdrop"`; the caller places it over the region it dismisses and supplies the accessible action name. Never leave an `outline` button on its own: a lone secondary action is `secondary` (grey); outline pairs with a solid button.
+Colour and emphasis are separate props. `tone` is the colour role: `neutral`, `info`, `success`, `warning`, `destructive`, `brand` or `merged` (`packages/parks/src/lib/tone.ts`). `variant` is emphasis only: Badge takes `tint` (default), `solid`, `outline`, `plain`; Button takes `solid` (default), `tint`, `secondary`, `outline`, `ghost`, `link`. Any tone works with any emphasis variant. A full-surface dismiss target uses `Button variant="backdrop"`; the caller places it over the region it dismisses and supplies the accessible action name. Never leave an `outline` button on its own: a lone secondary action is `secondary` (grey); outline pairs with a solid button. Joined controls such as quantity steppers may use outline buttons inside a `ButtonGroup`.
 
 A component sets `data-tone` and its classes read the `--tone-*` roles from `globals.css` (`bg-tone-fill`, `text-tone-foreground`, `ring-tone-border`, `bg-tone-mark` and so on), so there is no compound class per tone and variant. Use the same utilities to give a custom element a tone: set `data-tone` on it.
 
-shadcn's values and the older tone-as-variant values still work as aliases: Button `default` is `solid`, `destructive` is a destructive `solid`; Badge `success`, `warning`, `info`, `destructive` and `neutral` are that tone as a `tint`; Alert `destructive`, `warning`, `success` and `info` set the tone. Prefer `tone=` in new code. Map domain states to a `Tone` in one table (see `agentModeTones` in the workbench kit), not to class strings.
+shadcn's values and the older tone-as-variant values still work as aliases on Button and Badge: Button `default` is `solid`, `destructive` is a destructive `solid`; Badge `success`, `warning`, `info`, `destructive` and `neutral` are that tone as a `tint`. Alert uses `tone` only. Map domain states to a `Tone` in one table (see `agentModeTones` in the workbench kit), not to class strings.
 
 ## Rows
 
 Build any row of label, meta and trailing action with `Item` (`packages/parks/src/components/item.tsx`, from shadcn's Item). Slots: `ItemMedia` (icon, dot or mark), `ItemContent` with `ItemTitle` and `ItemDescription`, `ItemMeta` (muted, tabular, never wraps), and `ItemActions` (badges and buttons). `ItemHeader` and `ItemFooter` span the full width when a row needs a second line.
 
-`Item` takes `variant` (`default`, `outline`, `muted`), `size` (`default`, `sm`, `xs`; `xs` is one control high) and `selected`. Render it as a link or button with `render` to get hover and focus states. Wrap rows in `ItemGroup`: `open` spaces them apart, `list` divides them with rules, and `bounded` also puts them in one rounded panel. Neither component sets a list role; add `role="list"` and `role="listitem"` yourself when the rows are a real list rather than buttons or links.
+`Item` takes `variant` (`default`, `outline`, `muted`), `size` (`default`, `sm`, `xs`; `xs` is one control high) and `selected`. Wrap rows in `ItemGroup`: `open` spaces them apart, `list` divides them with rules, and `bounded` also puts them in one rounded panel. For a real list, use `ItemGroup render={<ul />}` (or `<ol />`) and `Item render={<li />}`. Inside a widget, use that widget's own item and selection semantics.
+
+Use `ItemTarget` inside the row for its main action. It is a native button by default; pass `render={<a href="…" />}` for navigation. Keep other controls in sibling slots such as `ItemActions`, never inside the target. Use `stretch` only for a row with one action and no text the user needs to select. `selected` only affects the visual state. The caller supplies `aria-pressed` for a toggle or `aria-current` for the current destination when applicable.
 
 An unread queue entry uses `ItemDescription emphasis="strong"` when its question needs the primary text colour. An icon with a notification dot uses `StatusDot variant="overlay"` to keep the dot distinct from the glyph underneath.
 
@@ -47,15 +73,27 @@ Disclosure rows that open in place, such as a `TraceStep` with output, stay on C
 
 Menu, select and nav rows share one recipe in `packages/parks/src/lib/row.ts`, so weight, padding, icon size and the highlighted state match. Use `NavItem` for a nav link (`current` sets `aria-current="page"` and the same fill as a selected Item; `size="sm"` for dense lists). Menu items, labels and sub-menu triggers take `indent` to line up past an icon column; shadcn's `inset` still works as an alias, but it is not the `--inset` text padding.
 
+For actions in Breadcrumb overflow and Data Table, use the same `DropdownMenu` parts. Use `onSelect` for action items so keyboard and pointer selection both run the action, or `render` to give a navigation item its own link. Items close the menu by default; checkbox and radio items keep it open unless they set `closeOnSelect`. Combobox shares the row recipe, but keeps focus in the input; its chip list anchors to `ComboboxChips` and each chip gets the selected item's `value`.
+
 ## Cards and headers
 
-Every card-like box is a `Card`. `variant` sets the look: `raised` (the default), `outline` (an edge, no shadow, for dense cards in a list), `filled` (a panel fill, for stat tiles) and `tray` (a muted well that holds other cards, which take its concentric radius). `size` is `sm`, `default` or `lg`, and the radius follows the padding. `selected` is the one selected look, a brand ring; rendering a card as a link or button (`render`) makes it `interactive`. A card with no header, content or footer pads evenly, so a bare card needs no padding classes. Card content keeps the title's text column: `CardContent` insets fields, choice cards, progress bars and bare inputs, textareas, selects and input groups so their edge sits under the title, and an `Item size="xs"` row placed straight in the card lines up with it too. Bare text takes `ps-text` and other rows take `px-text`.
+`CardFooter` aligns actions to the end by default. Use `align="start"` for leading actions or `align="between"` to place actions at opposite edges. A full-width action can use `className="w-full"` on the button.
+
+Every card-like box is a `Card`. `variant` sets the look: `raised` (the default), `outline` (an edge, no shadow, for dense cards in a list), `filled` (a panel fill, for stat tiles) and `tray` (a muted well that holds other cards, which take its concentric radius). `size` is `sm`, `default` or `lg`, and the radius follows the padding. `selected` is visual only: it draws a brand ring. A card with no header, content or footer pads evenly, so a bare card needs no padding classes. Card content keeps the title's text column: `CardContent` insets fields, choice cards, progress bars and bare inputs, textareas, selects and input groups so their edge sits under the title, and an `Item size="xs"` row placed straight in the card lines up with it too. Bare text takes `ps-text` and other rows take `px-text`.
+
+Keep the frame noninteractive. Place a `CardTarget` (a native button by default, or a link with `render`) in the title and keep independent controls in `CardAction`, `CardFooter` or the content. As with `ItemTarget`, `stretch` is only for cards with a single action and no selectable text. Disable a button on the target itself; display text instead of rendering a destination that cannot be followed.
 
 Use `PopoverContent variant="frame"` for a floating panel that shares the surrounding shell’s typography, corners and shadow. The shell owns the anchor, dimensions and positioning.
+
+Hover timing belongs on `Popover`; pass the anchor element to `PopoverContent` when positioning against something other than the trigger. Popup parts portal themselves; set `container` when the portal needs a different host. Give an icon-only tooltip trigger its own accessible name.
+
+`AlertDialog` uses the Dialog frame and initially focuses `AlertDialogCancel`. The application owns the consequential action and decides when it closes. `Sheet` uses SDK Dialog so its edge stays on `SheetContent`; it supports touch controls and outside taps, not swipe dismissal. `Command` keeps cmdk for its ranking and force-mounted items and uses the SDK-backed Dialog frame when opened as a palette.
 
 Card, Dialog, Popover and Alert headers share one grid (`packages/parks/src/lib/header.ts`): lead, title, description, meta, then actions. Meta and actions take their own columns, so an Alert with both a time and an action does not overlap. `CardLead` takes an icon, Mark or Avatar; `CardMeta` a time or count; `CardAction` any number of buttons. The lead and actions are boxes in the frame's corners, so they sit at its even padding with no text inset: a lead as far from the top as from the side, and its corner concentric with the card's. Only the title, description and meta add `--inset`; the `inset-on-corner-slot` source rule keeps it that way. Titles are `font-semibold` on frames (Card, Dialog) and `font-medium` on rows and popovers (Item, Popover, Alert). `GroupLabel` is the one overline style for a group of rows; menu and select labels use the same style.
 
 A section or detail header on the page, outside a frame, is a `SectionHeader` (`packages/parks/src/components/section-header.tsx`) on the same grid: `SectionHeaderTitle` (an `h2` by default, `render` for another level), `SectionHeaderDescription`, `SectionHeaderMeta` and `SectionHeaderAction`. `size="default"` is a section heading in `font-medium`; `size="lg"` titles a detail view in `text-lg font-semibold`. Badges that qualify the title go inside `SectionHeaderTitle`, after the text.
+
+Choose heading levels by document outline, not size. `SectionHeaderTitle` defaults to `h2`. `CardTitle` and `EmptyTitle` default to `div` because a caption or status does not always start a section. Pass a heading, such as `render={<h3 />}`, when one of these titles starts a subsection. Keep an empty state's actions in `EmptyContent` as normal buttons or links. `GroupLabel` is styled text; give it an `id` and connect the group with `aria-labelledby` if there is no owning widget with its own label part.
 
 ## Corners
 
@@ -82,13 +120,23 @@ The showcase page "Spacing: before and after" renders the old values beside thes
 
 `Toggle` is a Button that stays pressed. It takes Button's sizes, `shape` and the `ghost` (default), `outline` and `secondary` emphasis, and adds one pressed look: the `fill` background and full-strength text.
 
-There is one segmented control (`packages/parks/src/lib/segment.ts`): a muted track whose selected segment is raised. `ToggleGroup` draws it by default, and Tabs' default `TabsList` draws the same thing. Use Tabs when each choice shows its own panel; use `ToggleGroup` to switch a filter or a view with no panel. `ToggleGroup variant="ghost" | "outline" | "secondary"` is a row of separate, spaced Toggles for a toolbar.
+There is one segmented appearance (`packages/parks/src/lib/segment.ts`): a muted track whose selected segment is raised. `ToggleGroup` draws it by default, and Tabs' default `TabsList` draws the same thing. Use Tabs when each choice shows its own panel; use `ToggleGroup` to switch a filter or a view with no panel. It uses the stable SDK ToggleGroup for single and multiple selection, so arrow keys move focus without changing the filter until a toggle is pressed. This differs from the experimental SDK Segmented Control, whose radio-style arrows also select. Pass `deselectable={false}` when one filter should remain pressed, or `multiple` for independent choices. `ToggleGroup variant="ghost" | "outline" | "secondary"` is a row of separate, spaced Toggles for a toolbar.
+
+Tabs take string values. Set `activation="automatic"` when moving focus with the arrow keys should also change panels; the default is manual activation with Enter or Space. Give a tab list an accessible name when the screen has more than one.
 
 ## Empty states, progress and chips
 
+A Badge or Mark does not announce status changes. Keep decorative marks inside the owning action and hide them from assistive technology when the action already has a name. To remove a label, use `Badge onDismiss` in a noninteractive wrapper, separate from any row target. Its native button is named “Remove” plus the badge text by default; pass `dismissLabel` for rich or ambiguous labels. The caller updates the data, restores focus when the badge disappears, and supplies a live region only when an announcement is needed.
+
 `Empty` is shadcn's empty state: `EmptyHeader` (with `EmptyMedia`, `EmptyTitle`, `EmptyDescription`) and `EmptyContent` for actions. Put a `Mark` in `EmptyMedia`, with a `bold-duotone` icon. `EmptyHeader` is also the centred header of the sign-in and device cards; `EmptyTitle` takes `render={<h2 />}` when it titles a card.
 
-`Progress` adds `segments` (counted steps drawn as separate segments: `true` for one per step, or a number), `showValue` (the percentage, or `done/max` for segments, at the end of the bar's line) and `tone` for the fill.
+`Progress` uses UI SDK for value and range semantics. Name it with `ProgressLabel` or `aria-label`. Omit `value` or pass `null` when progress is unknown; the indicator is still under reduced motion. Use `segments` for counted steps (`true` for one per step in the range, or a number) and `tone` for the fill. `showValue` displays the formatted value beside the bar: a percentage, or `done/max` for counted steps. Use the SDK's `format` and `getValueLabel` for other units or spoken text.
+
+`Alert` is quiet by default, regardless of tone. When dynamically changing feedback must be announced, opt into `role="status"` for routine updates or `role="alert"` for urgent interruption.
+
+`Skeleton` and `Spinner` are decorative by default and stop animating under reduced motion. Set `aria-busy` on a region that is loading, and name the owning action or status in text. If a spinner is the only status, give it a `label`. A `StatusDot` or `HaloSignal` inside an already named row or badge should not have its own label.
+
+`Avatar` uses UI SDK to swap the native image and fallback. Give both states the same accessible name, or hide both when adjacent text already names the person.
 
 A chip is a `Badge`: `size` (`xs`, `sm`, `default`, `lg`) and `mono` for code, paths and identifiers, with `icon` for a file type or graph glyph. File chips in the composer and nodes in the Trails graph use `variant="outline" size="lg" mono`.
 
@@ -97,20 +145,27 @@ A chip is a `Badge`: `size` (`xs`, `sm`, `default`, `lg`) and `mono` for code, p
 These come from shadcn as is, tuned to the tokens above. The workbench shows each one under Components: Forms, Overlays and toasts, Disclosure, and Groups and pages.
 
 - **Forms.** `Field` wraps a label, control, description and `FieldError`. Over a text control (Input, Textarea, InputGroup, Select, Combobox chips) the label and hint start at `ps-field`, where the control's text starts. Only `FieldError` turns red; the label and input text stay neutral. A radio choice with a description is a choice card, and the checked card takes the brand ring. `InputGroup`, `InputOTP` and `Combobox` draw at `--control-h` on the `field` fill.
+- **Select and Dialog.** Parks styles these UI SDK controls. Name a Select with `FieldLabel` inside a `Field`, or with `SelectLabel` or `aria-label` when standalone. Use `SelectGroupLabel` for headings inside the list. For object options use `itemToValue` to submit a stable ID; handle changes in the app using the SDK's `reason` and `source`. `SelectContent` owns the scroll affordances and aligns the selected row on pointer and keyboard when there is room. `DialogContent` owns the backdrop and mounting; nest a second `Dialog` in the first one's content so dismissal and focus return follow the interaction order.
 - **Overlays.** `AlertDialog` confirms what can't be undone; its Cancel is a secondary button and it has no close button. `Sheet` slides in from an edge for the small-screen nav overlay or a detail panel. `HoverCard` previews an agent, person or PR.
-- **Palette and toasts.** `Command` (cmdk) is the command palette and quick switcher; `CommandDialog` opens it in a dialog. `Toaster` and `toast` come from `#components/toast`, built on Base UI's Toast (Sonner is gone). Call `toast.add({ type, title, description, actionProps })` or `toast.promise(p, { loading, success, error })`; like Alert only the glyph takes the tone. cmdk brings in a few Radix packages as its own dependencies; nothing else in `packages/parks` uses Radix.
+- **Palette and toasts.** `Command` (cmdk) is the command palette and quick switcher; `CommandDialog` opens it in a dialog. Mount `Toaster` once and call the UI SDK-backed `toast(message, options)` or `toast.promise(p, { loading, success, error })`. Specify an action as `{ label, onAction }` and use `createToaster()` with the `toaster` prop to scope a queue. Errors announce assertively, and routine toasts announce politely. F6 visits the newest toast; Escape dismisses the focused toast. Like Alert, only the glyph takes the tone. cmdk brings in a few Radix packages as its own dependencies; nothing else in `packages/parks` uses Radix.
 - **Rows in popups.** Combobox and Command rows use `popupRow` from `lib/row.ts`, the same shape as menu rows, with their own state classes: `comboboxRowState` keys on `data-highlighted`, and `commandRowState` on `data-[selected=true]`, because cmdk always sets `data-selected`.
-- **Disclosure and groups.** `Collapsible` opens one block in place; `Accordion` stacks sections. `ButtonGroup` joins buttons into one control. In `Pagination` the current page is a secondary button.
+- **Disclosure.** Use `Collapsible` with `open` or `defaultOpen`; `onOpenChange(open, details)` supplies the SDK change reason and source. Put each accordion trigger inside an `AccordionHeader` (an `h3` by default; use `render={<h2 />}` or the heading level the page needs). Accordion takes an array of string values and opens one item at a time unless `multiple` is set. Style trigger indicators from `aria-expanded`.
+- **Navigation and groups.** Use real anchors for Breadcrumb and Nav Item; pass a router link through `render` if needed. `ButtonGroup` joins buttons without adding a new keyboard interaction. Pagination takes a one-based `page` or `defaultPage` and `pageCount`; number each `PaginationLink` with its `page` prop. For URL paging, use `getHref(page)` and read the current page from the route. Without `getHref`, Pagination renders buttons and `onPageChange(page, details)` updates in-memory state. A table that stores a zero-based page index converts at that boundary. The current page has `aria-current="page"` and secondary styling.
+- **Layout.** Scroll Area uses a native scrolling viewport with SDK scrollbars. Resizable retains `react-resizable-panels` for its nested splits and preserve-pixel-size group resize behavior; SDK Resizable provides size constraints and layout persistence but not the existing per-panel resize behavior.
 
 - **Menus.** `DropdownMenu` covers plain items, checkbox items, radio groups and sub-menus (`DropdownMenuSub`, `DropdownMenuSubTrigger`, `DropdownMenuSubContent`).
 
+The React exports keep their Parks names; SDK parts use SDK slot names (for example, `tabs-tab` and `pagination-list`). Prefer ARIA state to those slot names for interaction styling. After building the showcase, run `bun scripts/check-navigation.ts` for disclosure, tabs, paging, shell and layout checks; pass a preview URL to check a hosted build.
+
 ## Data, content and layout
 
-- **Data table.** `#components/data-table` follows shadcn's TanStack Table v9 guide on our `Table`. `useDataTable` and `dataTableColumns` share one feature set (filtering, sorting, visibility, selection, pagination); add `dataTableSelectColumn`, `DataTableColumnHeader`, `DataTableToolbar` and `DataTablePagination` as needed. Read state from `table.state`; v9 has no `getState()`.
+`InlineCode` renders `code`; `Kbd` renders `kbd`, and `KbdGroup` groups the keys of one chord. These only display a shortcut: the owning action registers it and exposes any applicable `aria-keyshortcuts`. `Prose` styles caller-rendered HTML and preserves its headings, links and other semantics; parsing, sanitization, streaming and announcements belong to the caller.
+
+- **Data table.** `#components/data-table` renders TanStack Table v9 state through Parks `Table`, `Input`, `DropdownMenu`, `Checkbox`, `Select` and `Pagination`. `useDataTable` and `dataTableColumns` share one feature set (filtering, sorting, visibility, selection, pagination); add `dataTableSelectColumn`, `DataTableColumnHeader`, `DataTableToolbar` and `DataTablePagination` as needed. The primary sorted header exposes `aria-sort`. TanStack keeps a zero-based `pageIndex`; the pagination control receives a one-based `page`. Read state from `table.state`; v9 has no `getState()`.
 - **Questionnaire.** From `@shadcn/react`. `Questionnaire` with `shortcuts` (`letters` or `numbers`) makes A–D or 1–9 real keys while focus is in the form; `QuestionnaireItem` takes `name` and `multiple`. `QuestionnaireForm` composes one question with stacked choices or a tray. `QuestionnaireChoices variant="list"` groups choices within one frame. A navigable questionnaire queue uses `QuestionnaireStep` for each jump target in its progress strip. Radio and checkbox indicators are separate elements because anything with `rounded-full` is forced round.
 - **HaloSignal and Stat.** `HaloSignal` is the loading signal for work in progress: a dot in a halo with a travelling arc, coloured by `tone` and still under reduced motion. A static state is a plain `StatusDot` with text. `Stat` is a stat tile (label, value, optional note) on a filled card; place tiles in a `<dl>`.
 - **Message and Trace.** `Message` is one turn in a conversation (`from="you"` sits in a bubble, `from="agent"` reads as plain content). `Trace` lists an agent's steps as `TraceStep`s with an icon, title, `detail` and `status` (`done`, `running`, `failed`); a step with children opens in place.
-- **Attachment.** An uploaded file, with idle, uploading, done and error states. Context chips in the composer stay as Badges.
+- **Attachment.** The application supplies the filename, upload state and preview, remove or retry callbacks. Use `AttachmentTrigger` for a tile preview and `AttachmentAction` for separate actions; name each action with its filename. Context chips in the composer stay as Badges.
 - **Resizable.** `ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle` on react-resizable-panels; sizes are percentage strings.
 - **Prose.** Our own wrapper for rendered Markdown, after shadcn's Typography page (which ships no component). `size="sm"` tightens it for cards and bubbles. Long-form text only.
 - **Utilities.** `styles/shadcn-utilities.css` holds the small shadcn utility classes these components expect; `globals.css` imports it.

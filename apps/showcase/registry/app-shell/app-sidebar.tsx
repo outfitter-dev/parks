@@ -24,8 +24,8 @@ import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PanelLeftCloseIcon } from "@solar-icons/react/linear/panel-left-close";
 import { PanelLeftOpenIcon } from "@solar-icons/react/linear/panel-left-open";
 import { SettingsIcon } from "@solar-icons/react/linear/settings";
-import { useState } from "react";
-import type { ComponentProps, ComponentType, RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ComponentProps, ComponentType } from "react";
 
 type NavIcon = ComponentType<{ className?: string }>;
 
@@ -219,7 +219,7 @@ export function SidebarRail({
   /** The container's gutter in px. */
   gutter: number;
   /** The rail column, which spans the frame's height. */
-  anchor: RefObject<HTMLDivElement | null>;
+  anchor: HTMLDivElement | null;
   onDock: () => void;
 }) {
   const {
@@ -232,16 +232,70 @@ export function SidebarRail({
     link: Anchor = "a",
   } = navigation;
   const [open, setOpen] = useState(false);
+  const pointer = useRef<{ x: number; y: number; dismissed?: boolean } | null>(
+    null
+  );
+  useEffect(() => {
+    const document = anchor?.ownerDocument;
+    if (!document) {
+      return;
+    }
+    const track = ({ clientX: x, clientY: y, pointerType }: PointerEvent) => {
+      if (
+        pointerType !== "touch" &&
+        (pointer.current?.x !== x || pointer.current.y !== y)
+      ) {
+        pointer.current = { x, y };
+      }
+    };
+    document.addEventListener("pointermove", track, {
+      capture: true,
+      passive: true,
+    });
+    return () => document.removeEventListener("pointermove", track, true);
+  }, [anchor]);
+  const dismiss = () => {
+    if (pointer.current) {
+      pointer.current.dismissed = true;
+    }
+    setOpen(false);
+  };
   const margin = Math.max(gutter, POPOVER_MARGIN);
   const item =
     "relative grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-fill-subtle hover:text-foreground";
   return (
     <>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover
+        open={open}
+        onOpenChange={(next, details) => {
+          if (
+            next &&
+            details.reason === "trigger-hover" &&
+            details.event instanceof PointerEvent
+          ) {
+            const { clientX: x, clientY: y } = details.event;
+            // Closing the overlapping panel can re-enter the trigger without pointer movement.
+            if (
+              pointer.current?.dismissed &&
+              pointer.current.x === x &&
+              pointer.current.y === y
+            ) {
+              details.cancel();
+              return;
+            }
+            pointer.current = { x, y };
+          }
+          if (!next && details.reason !== "trigger-hover") {
+            dismiss();
+          } else {
+            setOpen(next);
+          }
+        }}
+        openOnHover
+        delay={0}
+        closeDelay={200}
+      >
         <PopoverTrigger
-          openOnHover
-          delay={0}
-          closeDelay={200}
           render={
             <Button
               variant="ghost"
@@ -255,6 +309,7 @@ export function SidebarRail({
         </PopoverTrigger>
         <PopoverContent
           variant="frame"
+          data-sidebar-rail-panel=""
           anchor={anchor}
           side="right"
           align="start"
@@ -268,7 +323,7 @@ export function SidebarRail({
               event.target instanceof Element &&
               event.target.closest("a[href]")
             ) {
-              setOpen(false);
+              dismiss();
             }
           }}
           style={{
@@ -285,10 +340,10 @@ export function SidebarRail({
           <SidebarPanel
             navigation={navigation}
             place={place}
-            onHide={() => setOpen(false)}
+            onHide={dismiss}
             hideAt="end"
             onDock={() => {
-              setOpen(false);
+              dismiss();
               onDock();
             }}
           />
