@@ -31,7 +31,7 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
     <RadioPrimitive
       data-slot="radio-group-item"
       className={cnState(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input bg-field outline-none group-has-[:focus-visible]/field-label:focus-visible:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:invalid-ring aria-invalid:aria-checked:border-selection data-checked:border-selection data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-selection",
+        "group/radio-group-item peer relative flex aspect-square choice-box rounded-full outline-none group-has-[:focus-visible]/field-label:focus-visible:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:invalid-ring aria-invalid:aria-checked:border-selection data-checked:choice-on group-has-[:focus-visible]/field-label:data-checked:border-selection",
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
         data-slot="radio-group-indicator"
         className="flex size-4 items-center justify-center"
       >
-        <span className="bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <span className="bg-selection-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
       </RadioIndicator>
     </RadioPrimitive>
   );

@@ -15,7 +15,7 @@ function Switch({ className, size = "default", ...props }: SwitchProps) {
       data-slot="switch"
       data-size={size}
       className={cnState(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:focus-visible:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring aria-invalid:invalid-ring data-[size=default]:h-4.5 data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-checked:bg-primary data-unchecked:bg-switch-track data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:focus-visible:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:focus-ring aria-invalid:invalid-ring data-[size=default]:h-4.5 data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-checked:bg-selection data-unchecked:bg-switch-track data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}

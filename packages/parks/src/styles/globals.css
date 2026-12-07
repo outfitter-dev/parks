@@ -625,6 +625,23 @@
   --size-text: var(--text-control);
 }
 
+/* The box every text field, select trigger and input group draws. Its focus and
+   invalid states are focus-ring and invalid-ring. */
+@utility field-box {
+  @apply border-input bg-field rounded-lg border transition-colors outline-none;
+}
+
+/* The box a checkbox or radio draws, and its checked colours. Checkbox, Radio
+   and Questionnaire choices all use these, so a choice looks the same wherever
+   it appears. */
+@utility choice-box {
+  @apply border-input bg-field size-4 shrink-0 border;
+}
+
+@utility choice-on {
+  @apply border-selection bg-selection text-selection-foreground;
+}
+
 /* Keyboard focus, in three shapes. Put each under the variant that owns the
    focus: `focus-visible:focus-ring`, `has-focus-visible:focus-ring`.
    - focus-ring: a bordered control. --ring draws the edge, --focus-ring the halo.
@@ -885,6 +902,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-selection: var(--primary);
+  --color-selection-foreground: var(--primary-foreground);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

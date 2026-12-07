@@ -170,7 +170,7 @@ function* insetsOnCornerSlots(text: string) {
 }
 
 /**
- * A brand or primary outline under a selected, checked, indeterminate or
+ * A brand or primary outline, or a primary fill, under a selected, checked, indeterminate or
  * pressed state. The state may sit behind other variants (`has-`, `group-`,
  * `peer-`), carry a group name (`group-data-checked/choice:`) or spell its
  * value out (`data-[selected=true]:`, `data-[state=on]:`). A negated state
@@ -180,8 +180,25 @@ const selectionState = String.raw`(?<!\bnot-(?:[a-z]+-)*)(?:data-(?:selected|che
 /** Any further variants, then the outline utility itself. */
 const selectionUtility =
   /(?:[^\s"'`]*:)?(?:inset-ring|(?:ring|border|outline)(?:-(?:[trblxyse]|[bi][se]))?)-(?:brand|primary)(?![\w-])/u;
+/** A primary fill or its foreground under the same states. */
+const selectionFill =
+  /(?:[^\s"'`]*:)?(?:bg-primary|text-primary-foreground)(?![\w-])/u;
 const selectionOutline = new RegExp(
-  String.raw`\b${selectionState}${selectionUtility.source}`,
+  String.raw`\b${selectionState}(?:${selectionUtility.source}|${selectionFill.source})`,
+  "gu"
+);
+
+/**
+ * A fill under a selected, checked or pressed state that is not one of the
+ * fills Parks uses for that: `fill` for a chosen row, item or toggle
+ * (`fill-strong` on hover), `selection` for a checked control (the selection-colour rule reports `primary`), `accent` for the
+ * highlighted command row, `tab-active` for a segment, and the Questionnaire's
+ * brand and tone fills.
+ */
+const selectedFillUtility =
+  /(?:[^\s"'`]*:)?bg-(?!(?:fill|fill-strong|selection|primary|accent|tab-active|brand|brand-fill|tone|transparent|switch-thumb-on)(?![\w-]))[a-z][\w-]*/u;
+const selectedFill = new RegExp(
+  String.raw`\b${selectionState}${selectedFillUtility.source}`,
   "gu"
 );
 
@@ -212,8 +229,14 @@ const rules: readonly Rule[] = [
   {
     id: "selection-colour",
     message:
-      "Use ring-selection or border-selection for a selected or checked outline.",
+      "Use the selection role (ring-selection, border-selection, bg-selection, text-selection-foreground) for a selected or checked state.",
     find: matches(selectionOutline),
+  },
+  {
+    id: "selected-fill",
+    message:
+      "Use bg-fill for a selected or pressed row, item or toggle, and bg-selection for a checked control.",
+    find: matches(selectedFill),
   },
   {
     id: "focus-indicator",

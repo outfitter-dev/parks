@@ -7,6 +7,7 @@ import * as SelectPrimitive from "@ui-sdk/react/select";
 import type { ComponentProps, ReactNode } from "react";
 
 import { groupLabel } from "#lib/header";
+import { listPopup } from "#lib/overlay-frame";
 import {
   comboboxRowState,
   menuRowIndicator,
@@ -60,7 +61,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cnState(
-        `flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-field py-2 ps-2.5 pe-[calc((var(--size-h)-var(--size-glyph))/2-1px)] text-(length:--size-text) whitespace-nowrap transition-colors outline-none select-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:invalid-ring data-placeholder:text-muted-foreground h-(--size-h) ${controlSizeByData} data-[size=xs]:rounded-md data-[size=sm]:rounded-md *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 hover:bg-field-hover [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--size-glyph)`,
+        `field-box flex w-fit items-center justify-between gap-1.5 py-2 ps-2.5 pe-[calc((var(--size-h)-var(--size-glyph))/2-1px)] text-(length:--size-text) whitespace-nowrap select-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:invalid-ring data-placeholder:text-muted-foreground h-(--size-h) ${controlSizeByData} data-[size=xs]:rounded-md data-[size=sm]:rounded-md *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 hover:bg-field-hover [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--size-glyph)`,
         className
       )}
       {...props}
@@ -94,7 +95,8 @@ function SelectContent({
       align={align}
       alignItemWithTrigger={alignItemWithTrigger}
       className={cnState(
-        "isolate z-50 w-[var(--anchor-width,--spacing(36))] max-w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-hidden rounded-lg border-0 bg-popover p-0 text-popover-foreground shadow-md inset-ring-1 inset-ring-border-muted duration-100 [--select-list-height:var(--available-height)] data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+        listPopup,
+        "w-[var(--anchor-width,--spacing(36))] max-w-(--anchor-width) min-w-36 overflow-hidden border-0 p-0 inset-ring-1 inset-ring-border-muted [--select-list-height:var(--available-height)] data-[align-trigger=true]:animate-none data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2",
         className
       )}
       {...props}

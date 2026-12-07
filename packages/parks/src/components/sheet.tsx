@@ -1,10 +1,9 @@
 "use client";
 
-import { CloseIcon } from "@solar-icons/react/linear/close";
 import * as SheetPrimitive from "@ui-sdk/react/dialog";
 import * as React from "react";
 
-import { Button } from "#components/button";
+import { DialogCloseButton } from "#components/dialog";
 import { cnState } from "#lib/utils";
 
 // Drawer owns its edge at the root; Sheet keeps the existing content-side contract.
@@ -66,19 +65,10 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.DialogClose
+          <DialogCloseButton
             data-slot="sheet-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-3 right-3"
-                size="icon-sm"
-              />
-            }
-          >
-            <CloseIcon aria-hidden="true" />
-            <span className="sr-only">Close</span>
-          </SheetPrimitive.DialogClose>
+            className="top-3 right-3"
+          />
         )}
       </SheetPrimitive.DialogContent>
     </>

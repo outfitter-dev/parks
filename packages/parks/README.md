@@ -67,6 +67,7 @@ It flags class names that drift off the theme:
 - `lone-outline-button`: an outline `Button` with no solid or secondary partner, outside a `ButtonGroup`. Use `variant="secondary"` on its own. Joined controls such as quantity steppers may use outline buttons inside a `ButtonGroup`.
 - `selection-colour`: a `brand` or `primary` ring, border or outline under a selected, checked or pressed state. Use `ring-selection` or `border-selection`, so every selected outline shares one role.
 - `focus-indicator`: a ring width, ring colour or outline written under a focus variant. Use `focus-ring` for a bordered control, `focus-ring-sm` for a row or small button inside a surface, or `focus-outline` for text, as in `focus-visible:focus-ring`.
+- `selected-fill`: a fill under a selected, checked or pressed state that is not one of the shared ones. Use `bg-fill` for a selected row, item or toggle and `bg-selection` for a checked control.
 - `inset-on-corner-slot`: `ps-`, `px-` or `pe-inset` on a lead or action slot. Frames pad evenly so a box in a corner shares its centre; only text takes the inset.
 
 To keep a deliberate exception, put `// parks-ignore <rule>: <reason>` on the line above or on the same line.
