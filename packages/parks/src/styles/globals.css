@@ -99,9 +99,8 @@
   --inset-ratio: 0.4;
   --corner-gap: 0.5rem;
   --control-h: 2rem;
-  /* Stroke of a linear icon, on its 24-unit grid. The stroke scales with the
-     glyph: 1px at 12, about 1.33px at 16, 2px at 24. */
-  --icon-stroke: 2;
+  /* Linear icon stroke at the 24px reference size. */
+  --icon-stroke: 1.75;
   /* Optical glyph centering (glyphs.css): how far each family of Solar
      glyphs moves toward its optical centre, as a multiple of the measured
      shift. 0 turns a family off. Linear chevrons are thin, so they need a
@@ -943,6 +942,23 @@
      prop, still wins. */
   svg.solar {
     stroke-width: var(--solar-stroke-width, var(--icon-stroke));
+  }
+  @supports (stroke-width: calc(1px * (1px / 1cqw))) {
+    /* Solar uses a 24-unit viewBox. Resolve the child's stroke in viewBox
+       units so its rendered width gains 0.25px for every 4px of icon size.
+       Solar omits the SVG attribute when the strokeWidth prop is set. */
+    svg.solar[stroke-width]:where([class*="-linear"]):not(
+        [style*="stroke-width:"]
+      ) {
+      container-type: inline-size;
+
+      > :where(:not([stroke-width])) {
+        stroke-width: var(
+          --solar-stroke-width,
+          calc((var(--icon-stroke) - 0.25) * 1px + 6px * (1px / 100cqw))
+        );
+      }
+    }
   }
   /* Smooth corners everywhere a radius is set. Full pills and dots stay
      true capsules and circles: an element whose own rounded-full utility

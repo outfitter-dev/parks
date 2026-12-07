@@ -381,7 +381,7 @@ export function IconsDemo() {
     <>
       <Specimen
         title="Icon sizes and styles"
-        note="Linear glyphs are stroked at `--icon-stroke`. Where Solar's solid glyph is only a line drawing, such as check and close, the Solid column shows the linear glyph, as the UI does."
+        note="Linear strokes grow from 1px at 12px to 1.75px at 24px. Where Solar's solid glyph is only a line drawing, such as check and close, the Solid column shows the linear glyph, as the UI does."
         className="block"
       >
         <Table aria-label="Solar icon comparison by style and size">
