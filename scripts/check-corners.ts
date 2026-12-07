@@ -165,6 +165,15 @@ function audit(selectors: { containers: string; tolerance: number }) {
         if (el.parentElement?.closest(selectors.containers) !== container) {
           continue;
         }
+        // A CardLead belongs to the top corner, even when a short card puts
+        // it within one radius of the bottom edge.
+        if (
+          name === "card" &&
+          y === "bottom" &&
+          el.closest("[data-slot=card-lead]")
+        ) {
+          continue;
+        }
         if (!painted(el)) {
           continue;
         }

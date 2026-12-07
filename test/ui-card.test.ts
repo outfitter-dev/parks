@@ -54,16 +54,12 @@ describe("Card", () => {
 });
 
 describe("CardFooter", () => {
-  it.each([
-    [undefined, "justify-end"],
-    ["end", "justify-end"],
-    ["start", "justify-start"],
-    ["between", "justify-between"],
-  ] satisfies [React.ComponentProps<typeof CardFooter>["align"], string][])(
-    "aligns %s actions with %s",
-    (align, justification) => {
+  it.each([undefined, "end", "start", "between"] as const)(
+    "groups actions at the end with legacy align %s",
+    (align) => {
       const html = renderToStaticMarkup(createElement(CardFooter, { align }));
-      expect(html).toContain(justification);
+      expect(html).toContain("justify-end");
+      expect(html).not.toMatch(/justify-(?:start|between)/u);
     }
   );
 

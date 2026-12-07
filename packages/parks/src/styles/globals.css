@@ -628,6 +628,49 @@
   border-radius: calc(var(--frame-radius) * var(--corner-scale));
 }
 
+@utility card-header-layout {
+  /* Text-trim centers button labels in their controls. Bring the title's
+     baseline to those labels without shifting the corner-seated buttons. */
+  &:has(
+    > :where([data-slot="card-action"])
+      > :where([data-slot="button"])
+      > .text-trim
+  ) {
+    > [data-slot="card-title"] {
+      padding-block-start: 0.125ex;
+    }
+  }
+
+  /* Give the trailing slots their own row when they crowd the title. */
+  @container card-header (width < 18rem) {
+    &:has(> [data-slot="card-meta"]):has(> [data-slot="card-action"]) {
+      > :is([data-slot="card-title"], [data-slot="card-description"]) {
+        grid-column-end: -1;
+      }
+
+      > [data-slot="card-title"] {
+        padding-block-start: 0;
+      }
+
+      > [data-slot="card-meta"] {
+        grid-column: 2 / 4;
+        grid-row: 3;
+        align-self: center;
+        margin-inline-start: var(--inset);
+      }
+
+      > [data-slot="card-action"] {
+        grid-row: 3;
+        margin-block-start: --spacing(1.5);
+
+        > * {
+          margin-block-start: 0;
+        }
+      }
+    }
+  }
+}
+
 /* A piece seated in a frame's corner (docs/ui.md, "Corners"). It sits
    --seat from both edges, the frame's radius less its own (--corner-r), so
    the two arcs share a centre: a bigger piece sits closer to the edges, a
