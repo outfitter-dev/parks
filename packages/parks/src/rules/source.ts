@@ -169,6 +169,22 @@ function* insetsOnCornerSlots(text: string) {
   }
 }
 
+/**
+ * A brand or primary outline under a selected, checked, indeterminate or
+ * pressed state. The state may sit behind other variants (`has-`, `group-`,
+ * `peer-`), carry a group name (`group-data-checked/choice:`) or spell its
+ * value out (`data-[selected=true]:`). A negated state (`not-data-checked:`)
+ * is not a selection.
+ */
+const selectionState = String.raw`(?<!not-)(?:data-(?:selected|checked|indeterminate)|data-\[(?:state=)?(?:selected|checked|indeterminate)(?:=true)?\]|aria-(?:selected|checked|pressed)|aria-\[(?:selected|checked|pressed)=true\])(?:\/[\w-]+)?:`;
+/** Any further variants, then the outline utility itself. */
+const selectionUtility =
+  /(?:[^\s"'`]*:)?(?:ring|border|outline)(?:-[trblxyse])?-(?:brand|primary)(?![\w-])/u;
+const selectionOutline = new RegExp(
+  String.raw`\b${selectionState}${selectionUtility.source}`,
+  "gu"
+);
+
 const rules: readonly Rule[] = [
   {
     id: "colour-opacity",
@@ -186,9 +202,7 @@ const rules: readonly Rule[] = [
     id: "selection-colour",
     message:
       "Use ring-selection or border-selection for a selected or checked outline.",
-    find: matches(
-      /\b(?:data-(?:selected|checked|\[(?:state=)?(?:selected|checked)\])|aria-(?:selected|checked|pressed)):(?:[\w-]+:)*(?:ring|border)-(?:brand|primary)\b/gu
-    ),
+    find: matches(selectionOutline),
   },
   {
     id: "literal-colour",

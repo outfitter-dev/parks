@@ -43,6 +43,25 @@ describe("parks source rules", () => {
     ).toEqual([]);
   });
 
+  it("follows selection states through named groups and explicit values", () => {
+    expect(
+      rulesIn(
+        '<div className="group-data-checked/questionnaire-choice:border-primary data-[selected=true]:ring-brand aria-[pressed=true]:border-primary peer-data-checked/option:has-[:focus-visible]:border-b-primary data-indeterminate:border-primary" />'
+      )
+    ).toEqual([
+      "selection-colour",
+      "selection-colour",
+      "selection-colour",
+      "selection-colour",
+      "selection-colour",
+    ]);
+    expect(
+      rulesIn(
+        '<div className="group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:bg-primary data-checked:border-primary-foreground not-data-checked:border-primary data-[selected=true]:bg-accent" />'
+      )
+    ).toEqual([]);
+  });
+
   it("allows text sizes with a line height", () => {
     expect(rulesIn(`<p className="text-xs/5" />`)).toEqual([]);
   });
