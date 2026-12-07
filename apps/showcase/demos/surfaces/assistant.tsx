@@ -150,7 +150,7 @@ function AskCard() {
 
 function Composer() {
   return (
-    <div className="bg-background focus-within:ring-focus-ring rounded-2xl border p-2 shadow-xs focus-within:ring-2">
+    <div className="bg-background has-[textarea:focus-visible]:focus-ring-sm rounded-2xl border p-2 shadow-xs">
       <div className="flex flex-wrap gap-1.5 px-1 pb-2">
         <Badge
           variant="outline"

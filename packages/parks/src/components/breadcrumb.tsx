@@ -71,7 +71,7 @@ function BreadcrumbLink({
       "data-slot": "breadcrumb-link",
       className: cnState(
         crumb,
-        "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "transition-colors hover:text-foreground focus-visible:focus-outline",
         className
       ),
       ...props,

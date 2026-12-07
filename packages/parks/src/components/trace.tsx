@@ -116,7 +116,7 @@ function TraceStep({
       <Collapsible defaultOpen={defaultOpen}>
         {children ? (
           <>
-            <CollapsibleTrigger className="group/trace-trigger hover:text-foreground focus-visible:ring-focus-ring flex max-w-full min-w-0 items-center gap-1 rounded-md text-start outline-none focus-visible:ring-2">
+            <CollapsibleTrigger className="group/trace-trigger hover:text-foreground focus-visible:focus-ring-sm flex max-w-full min-w-0 items-center gap-1 rounded-md text-start outline-none">
               {summary}
               <AltArrowRightIcon
                 aria-hidden

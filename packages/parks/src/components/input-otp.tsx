@@ -45,7 +45,7 @@ function InputOTPSlot({
   return (
     <OTPInputSlot
       className={cnState(
-        "relative flex size-(--control-h) items-center justify-center border-y border-r border-input bg-field text-sm transition-all outline-none select-none first:rounded-l-lg first:border-l last:rounded-r-lg data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-focus-ring group-has-aria-invalid/input-otp:border-invalid-border group-has-aria-invalid/input-otp:data-active:ring-invalid-ring",
+        "relative flex size-(--control-h) items-center justify-center border-y border-r border-input bg-field text-sm transition-all outline-none select-none first:rounded-l-lg first:border-l last:rounded-r-lg data-active:z-10 data-active:focus-ring group-has-aria-invalid/input-otp:border-invalid-border group-has-aria-invalid/input-otp:data-active:ring-invalid-ring",
         className
       )}
       {...props}

@@ -74,7 +74,7 @@ function TabsTrigger({
     <TabsPrimitive.TabsTab
       className={cnState(
         segmentItem,
-        "group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start focus-visible:outline-1 focus-visible:outline-ring",
+        "group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:aria-selected:border-transparent group-data-[variant=line]/tabs-list:aria-selected:bg-transparent group-data-[variant=line]/tabs-list:aria-selected:shadow-none",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-1.25 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:aria-selected:after:opacity-100",
         className
@@ -90,7 +90,7 @@ function TabsContent({
 }: ComponentProps<typeof TabsPrimitive.TabsPanel>) {
   return (
     <TabsPrimitive.TabsPanel
-      className={cnState("flex-1 text-sm outline-none", className)}
+      className={cnState("flex-1 text-sm", className)}
       {...props}
     />
   );

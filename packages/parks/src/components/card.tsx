@@ -34,7 +34,7 @@ import { cnState } from "#lib/utils";
  *   (#lib/header).
  */
 const cardVariants = cva(
-  "group/card frame text-card-foreground data-selected:ring-selection *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-focus-ring flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) has-data-[slot=card-footer]:pb-0 has-[[data-slot=card-target][data-stretch]]:relative has-[>img:first-child]:pt-0 data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)] [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-2",
+  "group/card frame text-card-foreground data-selected:ring-selection *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:focus-ring-sm flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) has-data-[slot=card-footer]:pb-0 has-[[data-slot=card-target][data-stretch]]:relative has-[>img:first-child]:pt-0 data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)]",
   {
     variants: {
       variant: {
@@ -162,7 +162,7 @@ function CardTarget({
           "data-stretch": stretch ? "" : undefined,
         },
         className: cnState(
-          "rounded-xs text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
+          "rounded-xs text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:focus-outline disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
           className
         ),
       },

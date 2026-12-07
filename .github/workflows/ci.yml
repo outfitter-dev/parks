@@ -59,6 +59,8 @@ jobs:
       - run: bun run check:spacing
       # Fails when the generated glyph offsets no longer match the Solar glyphs.
       - run: bun run check:glyphs
+      # Focuses every element on the built showcase: one indicator each, in a shared shape.
+      - run: bun run check:focus
       # Report-only until the findings it lists are fixed (docs/ui.md, "Corners").
       - name: Corners (report only)
         continue-on-error: true

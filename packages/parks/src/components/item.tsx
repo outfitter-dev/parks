@@ -71,7 +71,7 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  "group/item data-selected:bg-fill [&:has([data-slot=item-target]:hover:not(:disabled)):not(:has([data-slot=item]_[data-slot=item-target]:hover))]:bg-fill-subtle [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:border-ring [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:ring-focus-ring flex w-full flex-wrap items-center rounded-lg border text-left text-sm transition-colors duration-100 has-[[data-slot=item-target][data-stretch]]:relative [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:ring-3",
+  "group/item data-selected:bg-fill [&:has([data-slot=item-target]:hover:not(:disabled)):not(:has([data-slot=item]_[data-slot=item-target]:hover))]:bg-fill-subtle [&:has([data-slot=item-target][data-stretch]:focus-visible):not(:has([data-slot=item]_[data-slot=item-target]:focus-visible))]:focus-ring flex w-full flex-wrap items-center rounded-lg border text-left text-sm transition-colors duration-100 has-[[data-slot=item-target][data-stretch]]:relative",
   {
     variants: {
       variant: {
@@ -216,7 +216,7 @@ function ItemTarget({
           "data-stretch": stretch ? "" : undefined,
         },
         className: cnState(
-          "min-w-0 max-w-full rounded-xs text-start text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
+          "min-w-0 max-w-full rounded-xs text-start text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:focus-outline disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
           className
         ),
       },

@@ -43,7 +43,7 @@ function Toast({
     <ToastPrimitive.Toast
       data-slot="toast"
       className={cnState(
-        "group/toast pointer-events-auto absolute inset-e-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-lg border border-border-muted bg-popover text-popover-foreground shadow-md outline-none select-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+        "group/toast pointer-events-auto absolute inset-e-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-lg border border-border-muted bg-popover text-popover-foreground shadow-md outline-none select-none focus-visible:focus-ring-sm",
         "[--gap:--spacing(3)] [--height:var(--toast-front-height,var(--toast-height))] [--swipe-x:var(--toast-swipe-x,--spacing(0))] [--swipe-y:var(--toast-swipe-y,--spacing(0))] [--offset-y:calc(var(--toast-offset,--spacing(0))*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--swipe-y))] [--peek:--spacing(3)] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--swipe-x))_translateY(calc(var(--swipe-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] motion-safe:[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms] data-swiping:transition-none",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",

@@ -10,7 +10,7 @@ import { Button } from "#components/button";
 import { cnState } from "#lib/utils";
 
 const attachmentVariants = cva(
-  "group/attachment border-border-muted bg-card text-card-foreground focus-within:ring-focus-ring has-[>a,>button]:hover:bg-ghost-hover data-[state=error]:border-destructive-border data-[state=idle]:border-border relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border transition-colors focus-within:ring-2 data-[state=idle]:border-dashed",
+  "group/attachment border-border-muted bg-card text-card-foreground has-[[data-slot=attachment-trigger]:focus-visible]:focus-ring-sm has-[>a,>button]:hover:bg-ghost-hover data-[state=error]:border-destructive-border data-[state=idle]:border-border relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border transition-colors data-[state=idle]:border-dashed",
   {
     variants: {
       size: {

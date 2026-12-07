@@ -51,7 +51,7 @@ import { cnState } from "#lib/utils";
  *   keeps `px-1` instead of `labelEnds`.
  */
 const badgeVariants = cva(
-  `group/badge text-trim focus-visible:border-ring focus-visible:ring-focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent [--end-h:var(--badge-h)] ${labelEnds} text-xs font-medium whitespace-nowrap transition-all [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] focus-visible:ring-3 in-data-[slot=card-action]:rounded-[calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--corner-r:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--end-density:1] in-data-[slot=card-action]:[--end-round:1] in-data-[slot=card-action]:[corner-shape:round] has-data-[icon]:[--end-alone:0] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-dismiss:[--end-alone:0] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] data-lead:[--end-alone:0] [&>svg]:pointer-events-none [&>svg]:size-3!`,
+  `group/badge text-trim focus-visible:focus-ring aria-invalid:border-invalid-border aria-invalid:ring-invalid-ring relative inline-flex h-(--badge-h) w-fit max-w-full shrink-0 items-center justify-center gap-(--badge-gap) overflow-hidden border border-transparent [--end-h:var(--badge-h)] ${labelEnds} text-xs font-medium whitespace-nowrap transition-all [--badge-gap:calc((var(--badge-h)-(--spacing(3)))/2)] in-data-[slot=card-action]:rounded-[calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--corner-r:calc(var(--badge-h)/2)] in-data-[slot=card-action]:[--end-density:1] in-data-[slot=card-action]:[--end-round:1] in-data-[slot=card-action]:[corner-shape:round] has-data-[icon]:[--end-alone:0] has-data-[icon=inline-end]:pe-[calc(var(--badge-gap)-1px)] has-data-[icon=inline-start]:ps-[calc(var(--badge-gap)-1px)] data-count:min-w-(--badge-h) data-count:px-1 data-dismiss:pe-[calc(var(--badge-dismiss-inset)-1px)] data-dismiss:[--end-alone:0] data-lead:ps-[calc(var(--badge-lead-inset)-1px)] data-lead:[--end-alone:0] [&>svg]:pointer-events-none [&>svg]:size-3!`,
   {
     variants: {
       variant: {
@@ -123,7 +123,7 @@ const dotInset =
 const badgeDismiss = {
   box: "[--badge-dismiss:--spacing(3)] data-[size=xs]:[--badge-dismiss:--spacing(2.5)] data-[size=lg]:[--badge-dismiss:--spacing(4)] [--badge-dismiss-inset:calc((var(--badge-h)-var(--badge-dismiss))/2)]",
   button:
-    "focus-visible:ring-focus-ring relative ms-[calc(var(--badge-dismiss-inset)-var(--badge-gap))] grid size-(--badge-dismiss) shrink-0 cursor-default place-items-center rounded-full opacity-70 outline-none after:absolute after:-inset-(--badge-dismiss-inset) hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 [&>svg]:size-full",
+    "focus-visible:focus-ring-sm relative ms-[calc(var(--badge-dismiss-inset)-var(--badge-gap))] grid size-(--badge-dismiss) shrink-0 cursor-default place-items-center rounded-full opacity-70 outline-none after:absolute after:-inset-(--badge-dismiss-inset) hover:opacity-100 focus-visible:opacity-100 [&>svg]:size-full",
 };
 
 const badgeLabelClass = "text-trim label-lift min-w-0";
