@@ -56,7 +56,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
  * and hide its border. Shared by data cells and row headers.
  */
 const bodyRow =
-  "in-data-[slot=table-body]:group-hover/row:border-b-transparent in-data-[slot=table-body]:group-hover/row:bg-fill-subtle in-data-[slot=table-body]:group-hover/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-hover/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-has-aria-expanded/row:bg-fill-subtle in-data-[slot=table-body]:group-data-[state=selected]/row:border-b-transparent in-data-[slot=table-body]:group-data-[state=selected]/row:bg-muted";
+  "in-data-[slot=table-body]:group-hover/row:border-b-transparent in-data-[slot=table-body]:group-hover/row:bg-fill-subtle in-data-[slot=table-body]:group-hover/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-hover/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:first:rounded-s-(--field-radius) in-data-[slot=table-body]:group-data-[state=selected]/row:last:rounded-e-(--field-radius) in-data-[slot=table-body]:group-has-aria-expanded/row:bg-fill-subtle in-data-[slot=table-body]:group-data-[state=selected]/row:border-b-transparent in-data-[slot=table-body]:group-data-[state=selected]/row:bg-fill";
 
 function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (

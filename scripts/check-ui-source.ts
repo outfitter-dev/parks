@@ -67,6 +67,7 @@ function check() {
       "colour-opacity",
       "dark-variant",
       "focus-indicator",
+      "selected-fill",
       "inset-on-corner-slot",
       "selection-colour",
     ]);

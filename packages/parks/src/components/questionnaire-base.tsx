@@ -169,14 +169,14 @@ function QuestionnaireChoice({
           <span
             aria-hidden="true"
             data-slot="questionnaire-choice-indicator"
-            className="border-input bg-field group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:bg-primary pointer-events-none mt-0.5 hidden size-4 shrink-0 items-center justify-center rounded-full border group-data-[shortcut]/questionnaire-choice:hidden! group-data-[type=radio]/questionnaire-choice:flex"
+            className="choice-box group-data-checked/questionnaire-choice:choice-on pointer-events-none mt-0.5 hidden items-center justify-center rounded-full group-data-[shortcut]/questionnaire-choice:hidden! group-data-[type=radio]/questionnaire-choice:flex"
           >
-            <span className="bg-primary-foreground hidden size-2 rounded-full group-data-checked/questionnaire-choice:block" />
+            <span className="bg-selection-foreground hidden size-2 rounded-full group-data-checked/questionnaire-choice:block" />
           </span>
           <span
             aria-hidden="true"
             data-slot="questionnaire-choice-indicator"
-            className="border-input bg-field text-primary-foreground group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:bg-primary pointer-events-none mt-0.5 hidden size-4 shrink-0 items-center justify-center rounded-xs border group-data-[shortcut]/questionnaire-choice:hidden! group-data-[type=checkbox]/questionnaire-choice:flex"
+            className="choice-box group-data-checked/questionnaire-choice:choice-on pointer-events-none mt-0.5 hidden items-center justify-center rounded-xs group-data-[shortcut]/questionnaire-choice:hidden! group-data-[type=checkbox]/questionnaire-choice:flex"
           >
             <CheckIcon className="hidden size-3.5 group-data-checked/questionnaire-choice:block" />
           </span>

@@ -51,7 +51,33 @@ describe("parks source rules", () => {
     ).toHaveLength(8);
     expect(
       rulesIn(
-        '<div className="group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:bg-primary data-checked:border-primary-foreground not-data-checked:border-primary not-has-data-checked:ring-brand not-group-data-checked/choice:ring-brand data-[selected=true]:bg-accent" />'
+        '<div className="group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:choice-on data-checked:bg-selection data-checked:text-selection-foreground bg-primary data-checked:bg-brand-fill data-checked:border-primary-foreground not-data-checked:border-primary not-has-data-checked:ring-brand not-group-data-checked/choice:ring-brand data-[selected=true]:bg-accent" />'
+      )
+    ).toEqual([]);
+  });
+
+  it("flags a primary fill under a checked or selected state", () => {
+    expect(
+      rulesIn(
+        '<div className="data-checked:bg-primary data-checked:text-primary-foreground group-data-checked/choice:bg-primary data-[state=on]:hover:bg-primary" />'
+      )
+    ).toEqual([
+      "selection-colour",
+      "selection-colour",
+      "selection-colour",
+      "selection-colour",
+    ]);
+  });
+
+  it("flags a selected fill outside the shared ones", () => {
+    expect(
+      rulesIn(
+        '<div className="data-selected:bg-muted group-data-[state=selected]/row:bg-secondary aria-pressed:hover:bg-card" />'
+      )
+    ).toEqual(["selected-fill", "selected-fill", "selected-fill"]);
+    expect(
+      rulesIn(
+        '<div className="data-selected:bg-fill data-pressed:hover:bg-fill-strong data-checked:bg-selection data-[selected=true]:bg-accent aria-selected:bg-tab-active data-checked:bg-brand-fill aria-selected:bg-transparent not-data-checked:bg-muted bg-muted" />'
       )
     ).toEqual([]);
   });
