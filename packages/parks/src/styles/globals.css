@@ -427,6 +427,11 @@
     color-mix(in oklch, var(--destructive) 20%, transparent),
     color-mix(in oklch, var(--destructive) 40%, transparent)
   );
+  /* The same halo on a focused invalid control, strong enough to tell apart. */
+  --invalid-focus-ring: light-dark(
+    color-mix(in oklch, var(--destructive) 45%, transparent),
+    color-mix(in oklch, var(--destructive) 70%, transparent)
+  );
   --invalid-border: light-dark(
     var(--destructive),
     color-mix(in oklch, var(--destructive) 50%, transparent)
@@ -618,6 +623,33 @@
   --size-h: calc(var(--spacing) * 10);
   --size-glyph: calc(var(--spacing) * 5);
   --size-text: var(--text-control);
+}
+
+/* Keyboard focus, in three shapes. Put each under the variant that owns the
+   focus: `focus-visible:focus-ring`, `has-focus-visible:focus-ring`.
+   - focus-ring: a bordered control. --ring draws the edge, --focus-ring the halo.
+   - focus-ring-sm: a row or small button inside a surface, with no border.
+   - focus-outline: text, such as a link or a title that is a target.
+   The rings hide the outline with outline-hidden, which keeps a transparent
+   outline that forced-colors mode paints, where a box-shadow ring is dropped. */
+@utility focus-ring {
+  @apply border-ring ring-focus-ring ring-3 outline-hidden;
+}
+@utility focus-ring-sm {
+  @apply ring-focus-ring ring-2 outline-hidden;
+}
+/* An invalid control: put it under the variant that owns the state
+   (`aria-invalid:invalid-ring`, `has-aria-invalid:invalid-ring`). The halo
+   strengthens while the control, or a control inside it, has keyboard focus. */
+@utility invalid-ring {
+  @apply border-invalid-border ring-invalid-ring ring-3;
+  &:focus-visible,
+  &:has(:focus-visible) {
+    @apply ring-invalid-focus-ring;
+  }
+}
+@utility focus-outline {
+  @apply outline-ring outline-2 outline-offset-2;
 }
 
 /* A frame: the outer padded surface. Its radius is --radius plus its padding. */
@@ -929,6 +961,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-invalid-ring: var(--invalid-ring);
+  --color-invalid-focus-ring: var(--invalid-focus-ring);
   --color-invalid-border: var(--invalid-border);
   --color-ghost-hover: var(--ghost-hover);
   --color-chip: var(--chip);
@@ -981,6 +1014,11 @@
 @layer base {
   * {
     @apply border-border outline-focus-ring;
+  }
+  /* Anything focusable that draws no indicator of its own gets the text
+     outline, in place of the browser's. */
+  :focus-visible {
+    @apply focus-outline;
   }
   /* Solar's linear glyphs are stroked; the theme sets their weight. An app
      that sets Solar's own --solar-stroke-width, or a glyph's strokeWidth

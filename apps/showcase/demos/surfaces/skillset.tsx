@@ -285,7 +285,7 @@ function LandingDetails() {
                 <Tooltip>
                   <TooltipTrigger
                     render={<span tabIndex={0} />}
-                    className="focus-visible:outline-ring flex items-center gap-1.5 rounded-xs text-xs font-medium focus-visible:outline-2"
+                    className="focus-visible:focus-outline flex items-center gap-1.5 rounded-xs text-xs font-medium"
                   >
                     <Signal tone={drifted ? "wait" : "live"} />
                     {target.name}

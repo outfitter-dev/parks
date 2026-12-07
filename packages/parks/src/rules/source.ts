@@ -185,6 +185,17 @@ const selectionOutline = new RegExp(
   "gu"
 );
 
+/**
+ * A hand-built keyboard focus indicator: a ring (bare or with a width), the ring or focus-ring
+ * colour, or an outline, under any variant that names focus
+ * (`focus-visible:`, `focus-within:`, `has-[:focus-visible]:`). Turning one
+ * off (`ring-0`, `outline-none`) and recolouring one for a tone
+ * (`ring-invalid-ring`) are not indicators. A pseudo-element's own border
+ * (`focus-visible:after:border-ring`) is left alone.
+ */
+const focusIndicator =
+  /[^\s"'`]*focus[^\s"'`]*:(?<!(?:after|before):)(?:ring|ring-[1-9]\d*|ring-(?:focus-)?ring|border-ring|outline|outline-[1-9]\d*|outline-offset-\d+|outline-(?:focus-)?ring)(?![\w-])/gu;
+
 const rules: readonly Rule[] = [
   {
     id: "colour-opacity",
@@ -203,6 +214,12 @@ const rules: readonly Rule[] = [
     message:
       "Use ring-selection or border-selection for a selected or checked outline.",
     find: matches(selectionOutline),
+  },
+  {
+    id: "focus-indicator",
+    message:
+      "Use focus-ring (a bordered control), focus-ring-sm (a row or small button) or focus-outline (text) under the focus variant.",
+    find: matches(focusIndicator),
   },
   {
     id: "literal-colour",

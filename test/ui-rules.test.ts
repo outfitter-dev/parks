@@ -38,7 +38,7 @@ describe("parks source rules", () => {
     ).toEqual(["selection-colour", "selection-colour", "selection-colour"]);
     expect(
       rulesIn(
-        '<div className="data-checked:ring-selection aria-selected:border-selection focus-visible:ring-focus-ring ring-brand" />'
+        '<div className="data-checked:ring-selection aria-selected:border-selection focus-visible:focus-ring ring-brand" />'
       )
     ).toEqual([]);
   });
@@ -52,6 +52,19 @@ describe("parks source rules", () => {
     expect(
       rulesIn(
         '<div className="group-data-checked/questionnaire-choice:border-selection group-data-checked/questionnaire-choice:bg-primary data-checked:border-primary-foreground not-data-checked:border-primary not-has-data-checked:ring-brand not-group-data-checked/choice:ring-brand data-[selected=true]:bg-accent" />'
+      )
+    ).toEqual([]);
+  });
+
+  it("flags a hand-built focus indicator", () => {
+    expect(
+      rulesIn(
+        '<a className="focus-visible:ring-3 focus-visible:ring-focus-ring focus-visible:border-ring focus-within:ring-2 has-[:focus-visible]:outline-2 group-focus-visible/row:outline-offset-2 focus:outline-ring focus-visible:ring focus-visible:outline" />'
+      )
+    ).toEqual(Array.from({ length: 9 }, () => "focus-indicator"));
+    expect(
+      rulesIn(
+        '<a className="focus-visible:focus-ring focus-within:focus-ring-sm focus-visible:focus-outline focus-visible:ring-0 focus-visible:outline-none focus-visible:ring-invalid-ring focus-visible:after:border-ring ring-2 outline-ring" />'
       )
     ).toEqual([]);
   });

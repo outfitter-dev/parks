@@ -43,4 +43,4 @@ export const menuRowIndicatorSlot =
 
 /** A row in a nav list. The current page reads as `aria-current` or `data-current`. */
 export const navRow =
-  "flex w-full min-w-0 items-center gap-2 rounded-md px-2 text-start text-muted-foreground outline-hidden hover:bg-fill-subtle hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring aria-[current=page]:bg-fill aria-[current=page]:font-medium aria-[current=page]:text-foreground data-current:bg-fill data-current:font-medium data-current:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "flex w-full min-w-0 items-center gap-2 rounded-md px-2 text-start text-muted-foreground outline-hidden hover:bg-fill-subtle hover:text-foreground focus-visible:focus-ring-sm aria-[current=page]:bg-fill aria-[current=page]:font-medium aria-[current=page]:text-foreground data-current:bg-fill data-current:font-medium data-current:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";

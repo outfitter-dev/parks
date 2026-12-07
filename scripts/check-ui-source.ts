@@ -66,6 +66,7 @@ function check() {
     report(showcase, [
       "colour-opacity",
       "dark-variant",
+      "focus-indicator",
       "inset-on-corner-slot",
       "selection-colour",
     ]);
