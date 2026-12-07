@@ -34,6 +34,7 @@ import { FeedExample } from "./examples/feed";
 import { InboxExample } from "./examples/inbox";
 import { SettingsExample } from "./examples/settings";
 import { FormsDemo } from "./forms";
+import { HeadersDemo } from "./headers";
 import { IconsDemo } from "./icons";
 import { OverlaysDemo } from "./overlays";
 import { ColorDemo, ShapeDemo, TypeDemo } from "./primitives";
@@ -71,6 +72,7 @@ export const demos: Record<string, ComponentType> = {
   "components/spacing": SpacingDemo,
   "components/breadcrumb": BreadcrumbDemo,
   "components/card": CardDemo,
+  "components/headers": HeadersDemo,
   "components/inputs": InputsDemo,
   "components/forms": FormsDemo,
   "components/tabs": TabsDemo,
