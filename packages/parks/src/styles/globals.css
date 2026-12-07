@@ -628,6 +628,34 @@
   border-radius: calc(var(--frame-radius) * var(--corner-scale));
 }
 
+/* A rich header needs room for the title before its metadata and actions.
+   When all those slots compete for space, give the trailing pair its own row. */
+@utility card-header-compact {
+  @container card-header (width < 18rem) {
+    &:has(> [data-slot="card-meta"]):has(> [data-slot="card-action"]) {
+      > :is([data-slot="card-title"], [data-slot="card-description"]) {
+        grid-column-end: -1;
+      }
+
+      > [data-slot="card-meta"] {
+        grid-column: 2 / 4;
+        grid-row: 3;
+        align-self: center;
+        margin-inline-start: var(--inset);
+      }
+
+      > [data-slot="card-action"] {
+        grid-row: 3;
+        margin-block-start: --spacing(1.5);
+
+        > * {
+          margin-block-start: 0;
+        }
+      }
+    }
+  }
+}
+
 /* A piece seated in a frame's corner (docs/ui.md, "Corners"). It sits
    --seat from both edges, the frame's radius less its own (--corner-r), so
    the two arcs share a centre: a bigger piece sits closer to the edges, a
