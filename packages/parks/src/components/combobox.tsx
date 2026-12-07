@@ -11,7 +11,6 @@ import {
   badgeLabelClass,
   badgeVariants,
 } from "#components/badge";
-import { Button } from "#components/button";
 import {
   InputGroup,
   InputGroupAddon,
