@@ -529,8 +529,18 @@ for (const item of measured) {
     case "badge-icon":
     case "badge-dismiss": {
       expectNear(id, "height", height, badgeHeights[spec.size], 0.01);
+      const badgeEnd = round ? t : t * 0.75;
       if (spec.kind === "badge-text" && text) {
-        expectNear(id, "optical end space", textSpace, t, 1);
+        expectNear(id, "optical start space", textSpace, badgeEnd, 1);
+      }
+      if (text && spec.kind !== "badge-dismiss") {
+        expectNear(
+          id,
+          "optical end space",
+          outer.right - text.right,
+          badgeEnd,
+          1
+        );
       }
       if (spec.kind === "badge-dot" && first && text) {
         expectNear(

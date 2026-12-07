@@ -451,11 +451,6 @@ function FrameActions() {
 export function CardDemo() {
   const [selected, setSelected] = useState("Webhook");
 
-  const alignments: ("end" | "start" | "between")[] = [
-    "end",
-    "start",
-    "between",
-  ];
   return (
     <>
       <Specimen
@@ -494,26 +489,19 @@ export function CardDemo() {
       >
         <FrameActions />
       </Specimen>
-      <Specimen
-        title="Footer alignment"
-        note="Actions align to the end by default. Use start for leading actions or between to spread them across the card."
-        className="block"
-      >
-        <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
-          {alignments.map((align) => (
-            <Card key={align} size="sm">
-              <CardHeader>
-                <CardTitle>{align}</CardTitle>
-              </CardHeader>
-              <CardFooter align={align}>
-                <Button variant="ghost" size="sm">
-                  Back
-                </Button>
-                <Button size="sm">Save</Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
+      <Specimen title="Separated footer" className="block">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Connection settings</CardTitle>
+            <CardDescription>
+              Choose how this connection sends updates.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter align="between" className="border-t pt-(--frame-space)">
+            <Button variant="ghost">Reset to defaults</Button>
+            <Button>Save changes</Button>
+          </CardFooter>
+        </Card>
       </Specimen>
       <Specimen
         title="Header slots"
@@ -529,10 +517,8 @@ export function CardDemo() {
             <CardDescription>Devin · overnight PR backlog</CardDescription>
             <CardMeta>2 min ago</CardMeta>
             <CardAction>
-              <Button variant="ghost" size="sm">
-                Mute
-              </Button>
-              <Button size="sm">Open</Button>
+              <Button variant="ghost">Mute</Button>
+              <Button>Open</Button>
             </CardAction>
           </CardHeader>
         </Card>

@@ -24,7 +24,7 @@ import { cnState } from "#lib/utils";
  *   other cards; cards inside it keep concentric corners).
  * - `size`: `sm`, `default`, `lg`. Every size goes through `frame`, so the
  *   radius follows the padding.
- * - `selected` (one brand ring) and hover feedback on the primary target.
+ * - `selected` (one primary ring) and hover feedback on the primary target.
  * - A card with no header, content or footer pads evenly on all sides.
  * - Content keeps the title's column: CardContent insets fields, choice
  *   cards, progress bars and bare inputs to it, and the card sets
@@ -34,7 +34,7 @@ import { cnState } from "#lib/utils";
  *   (#lib/header).
  */
 const cardVariants = cva(
-  "group/card frame text-card-foreground data-selected:ring-brand data-selected:hover:ring-brand *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-focus-ring flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) has-data-[slot=card-footer]:pb-0 has-[[data-slot=card-target][data-stretch]]:relative has-[>img:first-child]:pt-0 data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)] [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-2",
+  "group/card frame text-card-foreground data-selected:ring-primary data-selected:hover:ring-primary *:[img:first-child]:rounded-t-frame *:[img:last-child]:rounded-b-frame [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-focus-ring flex flex-col gap-(--frame-space) overflow-hidden py-(--frame-space) text-sm [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio)))] not-has-[>[data-slot^=card-]]:px-(--frame-space) has-data-[slot=card-footer]:pb-0 has-[[data-slot=card-target][data-stretch]]:relative has-[>img:first-child]:pt-0 data-selected:ring-2 data-[size=lg]:[--frame-pad:calc(var(--pad)*1.5)] data-[size=sm]:[--frame-pad:var(--frame-pad-sm)] [&:has([data-slot=card-target][data-stretch]:focus-visible):not(:has([data-slot=card]_[data-slot=card-target]:focus-visible))]:ring-2",
   {
     variants: {
       variant: {
@@ -56,7 +56,7 @@ const cardVariants = cva(
 type CardProps = useRender.ComponentProps<"div"> &
   VariantProps<typeof cardVariants> & {
     size?: "sm" | "default" | "lg";
-    /** The one selected look: a brand ring. */
+    /** The selected look uses the primary color. */
     selected?: boolean;
   };
 
@@ -101,7 +101,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-header"
       className={cnState(
         header,
-        "group/card-header @container/card-header rounded-t-frame px-(--frame-space) [.border-b]:pb-(--frame-space)",
+        "group/card-header @container/card-header card-header-compact rounded-t-frame px-(--frame-space) [.border-b]:pb-(--frame-space)",
         className
       )}
       {...props}
@@ -115,7 +115,7 @@ function CardLead({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-lead"
       className={cnState(
         headerLead,
-        "*:corner-seat *:-ms-(--seat-nudge) *:-mt-(--seat-nudge)",
+        "me-1.5 *:corner-seat *:-ms-(--seat-nudge) *:-mt-(--seat-nudge)",
         className
       )}
       {...props}
@@ -176,7 +176,11 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cnState(headerDescription, "px-inset text-sm", className)}
+      className={cnState(
+        headerDescription,
+        "mt-0.5 px-inset text-sm",
+        className
+      )}
       {...props}
     />
   );
@@ -186,7 +190,11 @@ function CardMeta({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-meta"
-      className={cnState(headerMeta, "pe-inset", className)}
+      className={cnState(
+        headerMeta,
+        "pe-inset group-has-[>[data-slot=card-action]]/card-header:pe-0",
+        className
+      )}
       {...props}
     />
   );
@@ -198,7 +206,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-action"
       className={cnState(
         headerAction,
-        "items-start *:corner-seat *:-mt-(--seat-nudge) *:last:-me-(--seat-nudge)",
+        "ms-1 items-start gap-1 *:corner-seat *:-mt-(--seat-nudge) *:last:-me-(--seat-nudge)",
         className
       )}
       {...props}
@@ -237,7 +245,7 @@ function CardFooter({
       data-slot="card-footer"
       data-align={align}
       className={cnState(
-        "mt-auto flex items-end gap-2 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat)",
+        "mt-auto flex items-end gap-1 rounded-b-frame *:corner-seat *:mb-(--seat) *:max-w-[calc(100%-2*var(--seat))] *:first:ms-(--seat) *:last:me-(--seat)",
         cardFooterAlignment[align],
         className
       )}
