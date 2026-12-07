@@ -1,5 +1,14 @@
 # @outfitter/parks
 
+## 0.8.1
+
+### Patch Changes
+
+- d82a5be: Use primary selected rings and tighter header and footer spacing on Cards. Reduce label padding on rectangular badges while preserving the placement of marks and remove buttons. Card footer actions now group at the end: the CardFooter `align` prop is deprecated and ignored, so use `className="justify-between"` or `className="justify-start"` for another layout. Card headers with both meta and actions move those slots below the description on narrow cards.
+- ee13e64: Use the shared Badge styling for selected Combobox chips and their remove buttons.
+- ee13e64: Inset Select options vertically so the aligned popup covers the trigger edge when the first or last option is selected.
+- ee13e64: Use the shared primary selection colour for Card, Field choice, and Questionnaire outlines. The source checker flags direct brand or primary overrides on selected and checked outlines.
+
 ## 0.8.0
 
 ### Minor Changes
