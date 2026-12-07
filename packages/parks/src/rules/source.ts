@@ -183,6 +183,14 @@ const rules: readonly Rule[] = [
     find: matches(/\bdark:[^\s"'`]+/gu),
   },
   {
+    id: "selection-colour",
+    message:
+      "Use ring-selection or border-selection for a selected or checked outline.",
+    find: matches(
+      /\b(?:data-(?:selected|checked|\[(?:state=)?(?:selected|checked)\])|aria-(?:selected|checked|pressed)):(?:[\w-]+:)*(?:ring|border)-(?:brand|primary)\b/gu
+    ),
+  },
+  {
     id: "literal-colour",
     message: "Use a colour role, not a literal colour.",
     find: literalColours,

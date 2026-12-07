@@ -67,6 +67,7 @@ function check() {
       "colour-opacity",
       "dark-variant",
       "inset-on-corner-slot",
+      "selection-colour",
     ]);
   console.log(
     `UI source rules: ${paths.size} package/registry files, ${showcase.length} showcase files, ${count} problems`

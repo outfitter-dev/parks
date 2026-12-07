@@ -120,8 +120,13 @@ const dotInset =
  * The remove button: its glyph box sits as far from the end as from top and
  * bottom, and as far from the label. Its hit area reaches the badge's edge.
  */
-const dismissBox =
-  "[--badge-dismiss:--spacing(3)] data-[size=xs]:[--badge-dismiss:--spacing(2.5)] data-[size=lg]:[--badge-dismiss:--spacing(4)] [--badge-dismiss-inset:calc((var(--badge-h)-var(--badge-dismiss))/2)]";
+const badgeDismiss = {
+  box: "[--badge-dismiss:--spacing(3)] data-[size=xs]:[--badge-dismiss:--spacing(2.5)] data-[size=lg]:[--badge-dismiss:--spacing(4)] [--badge-dismiss-inset:calc((var(--badge-h)-var(--badge-dismiss))/2)]",
+  button:
+    "focus-visible:ring-focus-ring relative ms-[calc(var(--badge-dismiss-inset)-var(--badge-gap))] grid size-(--badge-dismiss) shrink-0 cursor-default place-items-center rounded-full opacity-70 outline-none after:absolute after:-inset-(--badge-dismiss-inset) hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 [&>svg]:size-full",
+};
+
+const badgeLabelClass = "text-trim label-lift min-w-0";
 
 type Emphasis = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
@@ -241,7 +246,7 @@ function Badge({
     !lead &&
     (children == null || children === false || children === "");
 
-  const label = trimLabel(children, "text-trim label-lift min-w-0");
+  const label = trimLabel(children, badgeLabelClass);
   const dismissible = !isCount && onDismiss != null;
   const labelText =
     typeof children === "string" || typeof children === "number"
@@ -294,7 +299,7 @@ function Badge({
             event.stopPropagation();
             onDismiss();
           }}
-          className="focus-visible:ring-focus-ring relative ms-[calc(var(--badge-dismiss-inset)-var(--badge-gap))] grid size-(--badge-dismiss) shrink-0 cursor-default place-items-center rounded-full opacity-70 outline-none after:absolute after:-inset-(--badge-dismiss-inset) hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 [&>svg]:size-full"
+          className={badgeDismiss.button}
         >
           <CloseIcon aria-hidden />
         </button>
@@ -321,7 +326,7 @@ function Badge({
             "[--badge-mark:--spacing(3)] data-[size=lg]:[--badge-mark:--spacing(4)]",
           lead === "icon" && iconGap,
           lead === "dot" && shape !== "pill" ? dotInset : markInset,
-          dismissible && dismissBox,
+          dismissible && badgeDismiss.box,
           className
         ),
         children: content,
@@ -348,5 +353,5 @@ function Badge({
   return empty ? null : element;
 }
 
-export { Badge, badgeVariants };
+export { Badge, badgeDismiss, badgeLabelClass, badgeVariants };
 export type { BadgeProps, BadgeVariant };

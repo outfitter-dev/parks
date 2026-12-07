@@ -30,6 +30,19 @@ describe("parks source rules", () => {
     ]);
   });
 
+  it("uses the selection role for checked and selected outlines", () => {
+    expect(
+      rulesIn(
+        '<div className="has-data-checked:ring-brand data-selected:hover:border-primary data-[state=checked]:ring-primary" />'
+      )
+    ).toEqual(["selection-colour", "selection-colour", "selection-colour"]);
+    expect(
+      rulesIn(
+        '<div className="data-checked:ring-selection aria-selected:border-selection focus-visible:ring-focus-ring ring-brand" />'
+      )
+    ).toEqual([]);
+  });
+
   it("allows text sizes with a line height", () => {
     expect(rulesIn(`<p className="text-xs/5" />`)).toEqual([]);
   });

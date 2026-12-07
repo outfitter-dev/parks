@@ -18,7 +18,6 @@ import {
   FieldContent,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSet,
@@ -45,7 +44,6 @@ import {
   RadioGroupItem,
 } from "@outfitter/parks/components/radio-group";
 import { Switch } from "@outfitter/parks/components/switch";
-import { Textarea } from "@outfitter/parks/components/textarea";
 import { Toggle } from "@outfitter/parks/components/toggle";
 import {
   ToggleGroup,
@@ -58,6 +56,7 @@ import { useState } from "react";
 import { agents } from "#lib/fixtures";
 
 import { Specimen } from "./kit";
+import { TextFieldExamples } from "./text-fields";
 
 const agentNames = agents.map((agent) => agent.name);
 const channels = [
@@ -166,7 +165,6 @@ function TrailNotesForm() {
       <Field name="code" invalid>
         <FieldLabel>Guide code</FieldLabel>
         <Input defaultValue="ZION" readOnly />
-        <FieldDescription>Set by the guide.</FieldDescription>
         <FieldError>This code is expired.</FieldError>
       </Field>
       <Field name="archive" disabled>
@@ -270,21 +268,7 @@ export function FormsDemo() {
         note="Field groups a label, control, description and error. Over a text control the label and hint start where the control's text starts."
         className="block"
       >
-        <FieldGroup className="max-w-md">
-          <Field>
-            <FieldLabel>Agent name</FieldLabel>
-            <Input placeholder="mardy" />
-            <FieldDescription>Lowercase, used in mentions.</FieldDescription>
-          </Field>
-          <Field invalid>
-            <FieldLabel>Webhook URL</FieldLabel>
-            <Input defaultValue="http://not-https.example" />
-            <FieldError>Use an https URL.</FieldError>
-          </Field>
-          <Field>
-            <FieldLabel>Note</FieldLabel>
-            <Textarea placeholder="What this agent is for" />
-          </Field>
+        <TextFieldExamples>
           <Field orientation="horizontal">
             <Checkbox id="field-digest" />
             <FieldContent>
@@ -294,7 +278,7 @@ export function FormsDemo() {
               </FieldDescription>
             </FieldContent>
           </Field>
-        </FieldGroup>
+        </TextFieldExamples>
       </Specimen>
 
       <Specimen
@@ -315,7 +299,7 @@ export function FormsDemo() {
 
       <Specimen
         title="Radio group"
-        note="A set of choices in a FieldSet. A choice with a description is a choice card; the checked card takes the brand edge."
+        note="A set of choices in a FieldSet. A choice with a description is a choice card. The checked card uses the primary outline."
         className="block"
       >
         <div className="grid max-w-3xl gap-8 sm:grid-cols-2">
@@ -432,7 +416,7 @@ export function FormsDemo() {
 
       <Specimen
         title="Combobox"
-        note="Pick from a long list by typing. Rows share the menu row recipe; chips are Badge-sized."
+        note="Pick from a long list by typing. Rows share the menu row recipe, and selected chips share Badge styling."
         className="grid max-w-md grid-cols-1 items-stretch"
       >
         <Combobox>
