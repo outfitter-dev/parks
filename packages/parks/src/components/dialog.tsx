@@ -6,7 +6,11 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "#components/button";
 import { header, headerDescription, headerTitle } from "#lib/header";
-import { centeredDialogFrame, dialogBackdrop } from "#lib/overlay-frame";
+import {
+  centeredDialogFrame,
+  dialogBackdrop,
+  dialogFooter,
+} from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
 const Dialog = DialogPrimitive.Dialog;
@@ -23,6 +27,31 @@ function DialogClose(
   props: ComponentProps<typeof DialogPrimitive.DialogClose>
 ) {
   return <DialogPrimitive.DialogClose data-slot="dialog-close" {...props} />;
+}
+
+/**
+ * The corner close button of an overlay. Dialog and Sheet both render this one,
+ * and each passes only where it sits.
+ */
+function DialogCloseButton({
+  className,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.DialogClose>) {
+  return (
+    <DialogClose
+      render={
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={cnState("absolute", className)}
+        />
+      }
+      {...props}
+    >
+      <CloseIcon aria-hidden="true" />
+      <span className="sr-only">Close</span>
+    </DialogClose>
+  );
 }
 
 function DialogBackdrop({
@@ -63,21 +92,7 @@ function DialogContent<Payload>({
         {...props}
       >
         {children}
-        {showCloseButton && (
-          <DialogClose
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <CloseIcon aria-hidden="true" />
-            <span className="sr-only">Close</span>
-          </DialogClose>
-        )}
+        {showCloseButton && <DialogCloseButton className="top-2 right-2" />}
       </DialogPrimitive.DialogContent>
     </>
   );
@@ -104,10 +119,7 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      className={cnState(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-fill-subtle p-4 sm:flex-row sm:justify-end",
-        className
-      )}
+      className={cnState(dialogFooter, className)}
       {...props}
     >
       {children}
@@ -151,6 +163,7 @@ function DialogDescription({
 export {
   Dialog,
   DialogClose,
+  DialogCloseButton,
   DialogContent,
   DialogDescription,
   DialogFooter,

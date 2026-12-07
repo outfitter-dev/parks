@@ -19,6 +19,7 @@ import {
 } from "#components/input-group";
 import { groupLabel } from "#lib/header";
 import { trimLabel } from "#lib/label";
+import { listPopup } from "#lib/overlay-frame";
 import {
   comboboxRowState,
   menuRowIndicator,
@@ -140,7 +141,8 @@ function ComboboxContent({
       alignOffset={alignOffset}
       data-slot="combobox-content"
       className={cnState(
-        "group/combobox-content isolate z-50 max-h-(--available-height) w-[var(--anchor-width,--spacing(36))] max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-border-muted duration-100 [--combobox-list-height:var(--available-height)] data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-(--control-h) *:data-[slot=input-group]:border-transparent *:data-[slot=input-group]:bg-fill-subtle *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+        listPopup,
+        "group/combobox-content max-h-(--available-height) w-[var(--anchor-width,--spacing(36))] max-w-(--available-width) overflow-hidden ring-1 ring-border-muted [--combobox-list-height:var(--available-height)] *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-(--control-h) *:data-[slot=input-group]:border-transparent *:data-[slot=input-group]:bg-fill-subtle *:data-[slot=input-group]:shadow-none",
         className
       )}
       {...props}
@@ -256,7 +258,7 @@ function ComboboxChips({
     <ComboboxPrimitive.ComboboxChips
       data-slot="combobox-chips"
       className={cnState(
-        "flex min-h-(--control-h) flex-wrap items-center gap-1 rounded-lg border border-input bg-field bg-clip-padding px-2.5 py-1 text-sm transition-colors has-[input:focus-visible]:focus-ring has-aria-invalid:invalid-ring has-data-[slot=combobox-chip]:px-1",
+        "field-box flex min-h-(--control-h) flex-wrap items-center gap-1 bg-clip-padding px-2.5 py-1 text-sm has-[input:focus-visible]:focus-ring has-aria-invalid:invalid-ring has-data-[slot=combobox-chip]:px-1",
         className
       )}
       {...props}

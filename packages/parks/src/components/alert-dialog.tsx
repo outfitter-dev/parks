@@ -4,7 +4,11 @@ import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog";
 import * as React from "react";
 
 import { Button } from "#components/button";
-import { centeredDialogFrame, dialogBackdrop } from "#lib/overlay-frame";
+import {
+  centeredDialogFrame,
+  dialogBackdrop,
+  dialogFooter,
+} from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
 const AlertDialog = AlertDialogPrimitive.AlertDialog;
@@ -81,7 +85,8 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cnState(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-fill-subtle p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
+        dialogFooter,
+        "group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2",
         className
       )}
       {...props}

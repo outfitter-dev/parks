@@ -61,6 +61,7 @@ jobs:
       - run: bun run check:glyphs
       # Focuses every element on the built showcase: one indicator each, in a shared shape.
       - run: bun run check:focus
+      - run: bun run check:assemblies
       # Report-only until the findings it lists are fixed (docs/ui.md, "Corners").
       - name: Corners (report only)
         continue-on-error: true

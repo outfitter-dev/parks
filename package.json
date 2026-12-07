@@ -35,6 +35,7 @@
     "check:glyphs": "bun scripts/glyph-offsets.tsx --check",
     "check:corners": "bun scripts/check-corners.ts",
     "check:focus": "bun scripts/check-focus.ts --strict",
+    "check:assemblies": "bun scripts/check-assemblies.ts --strict",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
     "deploy": "bun run build && bun run check:registry-npm && cf deploy apps/showcase/out",
