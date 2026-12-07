@@ -497,8 +497,8 @@ export function CardDemo() {
               Choose how this connection sends updates.
             </CardDescription>
           </CardHeader>
-          <CardFooter align="between" className="border-t pt-(--frame-space)">
-            <Button variant="ghost">Reset to defaults</Button>
+          <CardFooter className="border-t">
+            <Button variant="ghost">Reset</Button>
             <Button>Save changes</Button>
           </CardFooter>
         </Card>

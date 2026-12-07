@@ -77,7 +77,7 @@ For actions in Breadcrumb overflow and Data Table, use the same `DropdownMenu` p
 
 ## Cards and headers
 
-`CardFooter` aligns actions to the end by default. For a distinct footer, add a divider or surface treatment. Use `align="start"` for leading actions or `align="between"` to put different actions at opposite edges. A full-width action can use `className="w-full"` on the button.
+Group text buttons at the end of a card footer. Add `className="border-t"` for a separated footer with equal space above and below the actions. Use any leading space for supporting text or an icon-only control when the layout calls for one. The legacy `align` prop is deprecated and footers render with their actions grouped at the end. A full-width action can use `className="w-full"` on the button.
 
 Every card-like box is a `Card`. `variant` sets the look: `raised` (the default), `outline` (an edge, no shadow, for dense cards in a list), `filled` (a panel fill, for stat tiles) and `tray` (a muted well that holds other cards, which take its concentric radius). `size` is `sm`, `default` or `lg`, and the radius follows the padding. `selected` is visual only: it draws a primary-color ring. A card with no header, content or footer pads evenly, so a bare card needs no padding classes. Card content keeps the title's text column: `CardContent` insets fields, choice cards, progress bars and bare inputs, textareas, selects and input groups so their edge sits under the title, and an `Item size="xs"` row placed straight in the card lines up with it too. Bare text takes `ps-text` and other rows take `px-text`.
 
