@@ -97,11 +97,11 @@
     .solar-airbuds-charge-linear,
     .solar-airbuds-check-linear,
     .solar-airbuds-remove-linear,
-    .solar-airbuds-right-linear,
     .solar-airbuds-linear,
     .solar-airplane-linear,
     .solar-alarm-add-linear,
     .solar-alarm-remove-linear,
+    .solar-alarm-sleep-linear,
     .solar-alarm-turn-off-linear,
     .solar-alarm-linear,
     .solar-align-bottom-linear,
@@ -140,13 +140,11 @@
     .solar-battery-half-linear,
     .solar-battery-low-minimalistic-linear,
     .solar-battery-low-linear,
-    .solar-bed-linear,
     .solar-bicycle-linear,
     .solar-bicycling-round-linear,
     .solar-bicycling-linear,
     .solar-bill-2-linear,
     .solar-binoculars-linear,
-    .solar-body-shape-linear,
     .solar-body-linear,
     .solar-bonfire-linear,
     .solar-boombox-linear,
@@ -188,7 +186,6 @@
     .solar-chef-hat-linear,
     .solar-city-linear,
     .solar-cloud-rain-linear,
-    .solar-cloud-snowfall-linear,
     .solar-cloud-storm-linear,
     .solar-cloud-sun-linear,
     .solar-cloud-waterdrop-linear,
@@ -209,6 +206,7 @@
     .solar-diamond-linear,
     .solar-diploma-verified-linear,
     .solar-diploma-linear,
+    .solar-dislike-linear,
     .solar-display-linear,
     .solar-door-closed-linear,
     .solar-download-minimalistic-linear,
@@ -230,6 +228,7 @@
     .solar-floor-lamp-linear,
     .solar-flower-linear,
     .solar-forward-right-linear,
+    .solar-gallery-wide-linear,
     .solar-gamepad-minimalistic-linear,
     .solar-gamepad-old-linear,
     .solar-garage-linear,
@@ -239,7 +238,6 @@
     .solar-globe-linear,
     .solar-golf-linear,
     .solar-hand-grab-linear,
-    .solar-hand-pills-linear,
     .solar-hand-shake-linear,
     .solar-hanger-2-linear,
     .solar-hanger-linear,
@@ -251,6 +249,8 @@
     .solar-heart-pulse-2-linear,
     .solar-heart-pulse-linear,
     .solar-heart-linear,
+    .solar-hiking-round-linear,
+    .solar-hiking-linear,
     .solar-home-2-linear,
     .solar-home-add-angle-linear,
     .solar-home-add-linear,
@@ -268,18 +268,20 @@
     .solar-incognito-linear,
     .solar-jar-of-pills-2-linear,
     .solar-kanban-linear,
-    .solar-laptop-2-linear,
+    .solar-lamp-linear,
     .solar-laptop-3-linear,
-    .solar-laptop-minimalistic-linear,
     .solar-laptop-linear,
     .solar-layer-arrow-down-linear,
     .solar-layer-arrow-up-linear,
     .solar-layers-arrow-down-linear,
     .solar-layers-arrow-up-linear,
+    .solar-letter-opened-linear,
     .solar-lightbulb-bolt-linear,
     .solar-lightbulb-minimalistic-linear,
     .solar-lightbulb-linear,
+    .solar-like-linear,
     .solar-list-collapse-linear,
+    .solar-list-heart-minimalistic-linear,
     .solar-list-ordered-linear,
     .solar-list-unordered-linear,
     .solar-lock-keyhole-minimalistic-unlocked-linear,
@@ -303,7 +305,6 @@
     .solar-map-point-add-linear,
     .solar-map-point-favorite-linear,
     .solar-map-point-hospital-linear,
-    .solar-map-point-remove-linear,
     .solar-map-point-rotate-linear,
     .solar-map-point-school-linear,
     .solar-map-point-search-linear,
@@ -323,11 +324,15 @@
     .solar-money-bag-linear,
     .solar-monitor-linear,
     .solar-mountains-linear,
+    .solar-multiple-forward-left-linear,
+    .solar-multiple-forward-right-linear,
     .solar-music-note-4-linear,
     .solar-notebook-2-linear,
     .solar-notebook-bookmark-linear,
     .solar-notebook-minimalistic-linear,
     .solar-opacity-linear,
+    .solar-oven-mitts-minimalistic-linear,
+    .solar-oven-mitts-linear,
     .solar-panorama-linear,
     .solar-paragraph-linear,
     .solar-paw-linear,
@@ -345,7 +350,6 @@
     .solar-radio-minimalistic-linear,
     .solar-radio-linear,
     .solar-ranking-linear,
-    .solar-reorder-2-linear,
     .solar-rewind-back-linear,
     .solar-rotate-anticlockwise-2-linear,
     .solar-rotate-clockwise-2-linear,
@@ -353,8 +357,6 @@
     .solar-server-path-linear,
     .solar-server-linear,
     .solar-share-circle-linear,
-    .solar-shield-keyhole-minimalistic-linear,
-    .solar-shield-star-linear,
     .solar-shield-linear,
     .solar-ship-linear,
     .solar-shock-absorber-linear,
@@ -388,17 +390,15 @@
     .solar-temperature-linear,
     .solar-text-cross-linear,
     .solar-text-format-linear,
-    .solar-toggle-left-linear,
-    .solar-toggle-right-linear,
     .solar-toolbox-linear,
     .solar-tornado-small-linear,
     .solar-tornado-linear,
-    .solar-treadmill-round-linear,
-    .solar-treadmill-linear,
     .solar-tv-linear,
     .solar-umbrella-linear,
     .solar-undo-left-round-linear,
+    .solar-undo-left-linear,
     .solar-undo-right-round-linear,
+    .solar-undo-right-linear,
     .solar-unlink-linear,
     .solar-upload-minimalistic-linear,
     .solar-usb-linear,
@@ -410,6 +410,7 @@
     .solar-vanity-linear,
     .solar-videocamera-add-linear,
     .solar-videocamera-off-linear,
+    .solar-videocamera-record-linear,
     .solar-videocamera-linear,
     .solar-volume-knob-linear,
     .solar-volume-small-linear,
@@ -417,6 +418,7 @@
     .solar-wallet-money-linear,
     .solar-water-sun-linear,
     .solar-water-linear,
+    .solar-waterdrop-linear,
     .solar-waterdrops-linear,
     .solar-wheel-angle-linear,
     .solar-wi-fi-cog-linear,
@@ -889,28 +891,24 @@
     );
   }
   .solar-airbuds-charge-linear {
-    --gx: -1.2%;
+    --gx: -1.4%;
     --gy: 0%;
   }
   .solar-airbuds-check-linear {
-    --gx: -1.3%;
+    --gx: -1.4%;
     --gy: 0%;
   }
   .solar-airbuds-remove-linear {
-    --gx: -1.2%;
+    --gx: -1.3%;
     --gy: 0%;
-  }
-  .solar-airbuds-right-linear {
-    --gx: 0%;
-    --gy: -1.1%;
   }
   .solar-airbuds-linear {
     --gx: 0%;
-    --gy: 1.4%;
+    --gy: 1.5%;
   }
   .solar-airplane-linear {
     --gx: 0%;
-    --gy: -3.3%;
+    --gy: -3.2%;
   }
   .solar-alarm-add-linear {
     --gx: 0%;
@@ -919,6 +917,10 @@
   .solar-alarm-remove-linear {
     --gx: 0%;
     --gy: 1%;
+  }
+  .solar-alarm-sleep-linear {
+    --gx: 0%;
+    --gy: 0.9%;
   }
   .solar-alarm-turn-off-linear {
     --gx: 0%;
@@ -934,7 +936,7 @@
   }
   .solar-align-horizontal-center-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1.2%;
   }
   .solar-align-left-linear {
     --gx: 1.2%;
@@ -949,28 +951,28 @@
     --gy: 1.2%;
   }
   .solar-align-vertical-center-linear {
-    --gx: 1.1%;
+    --gx: 1.2%;
     --gy: 0%;
   }
   .solar-alt-arrow-down-linear {
     --gx: 0%;
-    --gy: 1.6%;
+    --gy: 1.8%;
   }
   .solar-alt-arrow-left-linear {
-    --gx: -1.6%;
+    --gx: -1.8%;
     --gy: 0%;
   }
   .solar-alt-arrow-right-linear {
-    --gx: 1.6%;
+    --gx: 1.8%;
     --gy: 0%;
   }
   .solar-alt-arrow-up-linear {
     --gx: 0%;
-    --gy: -1.6%;
+    --gy: -1.8%;
   }
   .solar-anchor-linear {
     --gx: 0%;
-    --gy: -2.5%;
+    --gy: -2.4%;
   }
   .solar-apple-linear {
     --gx: 0%;
@@ -978,23 +980,23 @@
   }
   .solar-archive-check-linear {
     --gx: 0%;
-    --gy: 1.7%;
+    --gy: 1.5%;
   }
   .solar-archive-close-linear {
     --gx: 0%;
-    --gy: 1.6%;
+    --gy: 1.4%;
   }
   .solar-archive-down-linear {
     --gx: 0%;
-    --gy: 1.7%;
+    --gy: 1.5%;
   }
   .solar-archive-up-linear {
     --gx: 0%;
-    --gy: 1.4%;
+    --gy: 1.3%;
   }
   .solar-archive-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.6%;
   }
   .solar-armchair-linear {
     --gx: 0%;
@@ -1006,22 +1008,22 @@
   }
   .solar-arrow-down-to-line-linear {
     --gx: 0%;
-    --gy: -5.8%;
+    --gy: -5.9%;
   }
   .solar-arrow-down-linear {
     --gx: 0%;
-    --gy: -2%;
+    --gy: -1.8%;
   }
   .solar-arrow-left-from-line-linear {
     --gx: -4.2%;
     --gy: 0%;
   }
   .solar-arrow-left-to-line-linear {
-    --gx: 5.9%;
+    --gx: 5.8%;
     --gy: 0%;
   }
   .solar-arrow-left-linear {
-    --gx: 2%;
+    --gx: 1.8%;
     --gy: 0%;
   }
   .solar-arrow-right-from-line-linear {
@@ -1029,11 +1031,11 @@
     --gy: 0%;
   }
   .solar-arrow-right-to-line-linear {
-    --gx: -5.9%;
+    --gx: -5.8%;
     --gy: 0%;
   }
   .solar-arrow-right-linear {
-    --gx: -2%;
+    --gx: -1.7%;
     --gy: 0%;
   }
   .solar-arrow-up-from-line-linear {
@@ -1046,7 +1048,7 @@
   }
   .solar-arrow-up-linear {
     --gx: 0%;
-    --gy: 2%;
+    --gy: 1.8%;
   }
   .solar-backspace-linear {
     --gx: -1.6%;
@@ -1054,23 +1056,23 @@
   }
   .solar-bag-2-linear {
     --gx: 0%;
-    --gy: -2.6%;
+    --gy: -2.7%;
   }
   .solar-bag-4-linear {
     --gx: 0%;
-    --gy: -2.5%;
+    --gy: -2.7%;
   }
   .solar-bag-5-linear {
     --gx: 0%;
-    --gy: -1.3%;
+    --gy: -1.4%;
   }
   .solar-bag-check-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-bag-cross-linear {
     --gx: 0%;
-    --gy: -2.6%;
+    --gy: -2.7%;
   }
   .solar-bag-heart-linear {
     --gx: 0%;
@@ -1090,15 +1092,15 @@
   }
   .solar-bag-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-balloon-linear {
     --gx: 0%;
-    --gy: 1.9%;
+    --gy: 2%;
   }
   .solar-bank-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.6%;
   }
   .solar-banknote-2-linear {
     --gx: 0%;
@@ -1109,7 +1111,7 @@
     --gy: 0%;
   }
   .solar-battery-charge-linear {
-    --gx: 1.2%;
+    --gx: 1.3%;
     --gy: 0%;
   }
   .solar-battery-full-minimalistic-linear {
@@ -1121,7 +1123,7 @@
     --gy: 0%;
   }
   .solar-battery-half-minimalistic-linear {
-    --gx: 1.4%;
+    --gx: 1.3%;
     --gy: 0%;
   }
   .solar-battery-half-linear {
@@ -1129,20 +1131,16 @@
     --gy: 0%;
   }
   .solar-battery-low-minimalistic-linear {
-    --gx: 1.3%;
+    --gx: 1.2%;
     --gy: 0%;
   }
   .solar-battery-low-linear {
     --gx: 1.4%;
     --gy: 0%;
   }
-  .solar-bed-linear {
-    --gx: 0%;
-    --gy: 1.1%;
-  }
   .solar-bicycle-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1%;
   }
   .solar-bicycling-round-linear {
     --gx: 0%;
@@ -1158,31 +1156,27 @@
   }
   .solar-binoculars-linear {
     --gx: 0%;
-    --gy: -1.9%;
-  }
-  .solar-body-shape-linear {
-    --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1.8%;
   }
   .solar-body-linear {
     --gx: 0%;
-    --gy: 2.9%;
+    --gy: 2.8%;
   }
   .solar-bonfire-linear {
     --gx: 0%;
-    --gy: -2.2%;
+    --gy: -2.4%;
   }
   .solar-boombox-linear {
     --gx: 0%;
-    --gy: -2.1%;
+    --gy: -2%;
   }
   .solar-bot-linear {
     --gx: 0%;
-    --gy: -4.1%;
+    --gy: -4%;
   }
   .solar-buildings-2-linear {
     --gx: 0%;
-    --gy: -2.2%;
+    --gy: -2.3%;
   }
   .solar-buildings-3-linear {
     --gx: 0%;
@@ -1194,7 +1188,7 @@
   }
   .solar-cake-linear {
     --gx: 0%;
-    --gy: -3.5%;
+    --gy: -3.2%;
   }
   .solar-camera-add-linear {
     --gx: 0%;
@@ -1206,11 +1200,11 @@
   }
   .solar-camera-rotate-linear {
     --gx: 0%;
-    --gy: -1.3%;
+    --gy: -1.4%;
   }
   .solar-camera-linear {
     --gx: 0%;
-    --gy: -1.2%;
+    --gy: -1.3%;
   }
   .solar-car-linear {
     --gx: 0%;
@@ -1218,11 +1212,11 @@
   }
   .solar-case-minimalistic-linear {
     --gx: 0%;
-    --gy: -2%;
+    --gy: -2.2%;
   }
   .solar-case-round-minimalistic-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -2%;
   }
   .solar-case-round-linear {
     --gx: 0%;
@@ -1234,23 +1228,23 @@
   }
   .solar-cat-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1%;
   }
   .solar-chandelier-linear {
     --gx: 0%;
-    --gy: -1.3%;
+    --gy: -1.1%;
   }
   .solar-chart-linear {
     --gx: 0%;
-    --gy: -2.1%;
+    --gy: -2%;
   }
   .solar-chat-dots-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-line-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-square-add-linear {
     --gx: 0%;
@@ -1262,7 +1256,7 @@
   }
   .solar-chat-square-check-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-square-close-linear {
     --gx: 0%;
@@ -1274,7 +1268,7 @@
   }
   .solar-chat-square-dots-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-square-like-linear {
     --gx: 0%;
@@ -1282,7 +1276,7 @@
   }
   .solar-chat-square-line-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-square-question-mark-linear {
     --gx: 0%;
@@ -1290,11 +1284,11 @@
   }
   .solar-chat-square-quote-linear {
     --gx: 0%;
-    --gy: 2.1%;
+    --gy: 2%;
   }
   .solar-chat-square-replay-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-square-unread-linear {
     --gx: 0%;
@@ -1306,7 +1300,7 @@
   }
   .solar-chat-square-linear {
     --gx: 0%;
-    --gy: 1.8%;
+    --gy: 1.9%;
   }
   .solar-chat-unread-linear {
     --gx: 0%;
@@ -1314,11 +1308,11 @@
   }
   .solar-chef-hat-heart-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1%;
   }
   .solar-chef-hat-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1%;
   }
   .solar-city-linear {
     --gx: 0%;
@@ -1326,27 +1320,23 @@
   }
   .solar-cloud-rain-linear {
     --gx: 0%;
-    --gy: -1.8%;
-  }
-  .solar-cloud-snowfall-linear {
-    --gx: 0%;
-    --gy: -1%;
+    --gy: -2%;
   }
   .solar-cloud-storm-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -1.9%;
   }
   .solar-cloud-sun-linear {
-    --gx: 1.3%;
+    --gx: 1.5%;
     --gy: 0%;
   }
   .solar-cloud-waterdrop-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1%;
   }
   .solar-cloud-waterdrops-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -1.7%;
   }
   .solar-cloud-linear {
     --gx: 0%;
@@ -1354,10 +1344,10 @@
   }
   .solar-conditioner-linear {
     --gx: 0%;
-    --gy: 2.6%;
+    --gy: 2.4%;
   }
   .solar-contrast-linear {
-    --gx: 1.4%;
+    --gx: 1.1%;
     --gy: 0%;
   }
   .solar-course-down-linear {
@@ -1365,12 +1355,12 @@
     --gy: 0%;
   }
   .solar-course-up-linear {
-    --gx: -2.4%;
+    --gx: -2.2%;
     --gy: 0%;
   }
   .solar-crown-line-linear {
     --gx: 0%;
-    --gy: -2.1%;
+    --gy: -2%;
   }
   .solar-crown-minimalistic-linear {
     --gx: 0%;
@@ -1378,23 +1368,23 @@
   }
   .solar-crown-star-linear {
     --gx: 0%;
-    --gy: -2.2%;
+    --gy: -2.1%;
   }
   .solar-crown-linear {
     --gx: 0%;
-    --gy: -1.5%;
+    --gy: -1.4%;
   }
   .solar-cup-paper-linear {
     --gx: 0%;
-    --gy: 1.6%;
+    --gy: 1.7%;
   }
   .solar-cup-star-linear {
     --gx: 0%;
-    --gy: 1.2%;
+    --gy: 1%;
   }
   .solar-danger-triangle-linear {
     --gx: 0%;
-    --gy: -3.6%;
+    --gy: -3.7%;
   }
   .solar-dialog-2-linear {
     --gx: 0%;
@@ -1406,11 +1396,15 @@
   }
   .solar-diploma-verified-linear {
     --gx: 0%;
-    --gy: 1.6%;
+    --gy: 1.7%;
   }
   .solar-diploma-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1.2%;
+  }
+  .solar-dislike-linear {
+    --gx: 0%;
+    --gy: 1%;
   }
   .solar-display-linear {
     --gx: 0%;
@@ -1422,27 +1416,27 @@
   }
   .solar-double-alt-arrow-down-linear {
     --gx: 0%;
-    --gy: 1.6%;
+    --gy: 1.8%;
   }
   .solar-double-alt-arrow-left-linear {
-    --gx: -1.6%;
+    --gx: -1.8%;
     --gy: 0%;
   }
   .solar-double-alt-arrow-right-linear {
-    --gx: 1.6%;
+    --gx: 1.8%;
     --gy: 0%;
   }
   .solar-double-alt-arrow-up-linear {
     --gx: 0%;
-    --gy: -1.6%;
+    --gy: -1.8%;
   }
   .solar-download-minimalistic-linear {
     --gx: 0%;
-    --gy: -5%;
+    --gy: -4.7%;
   }
   .solar-download-linear {
     --gx: 0%;
-    --gy: -3.9%;
+    --gy: -3.8%;
   }
   .solar-dropper-minimalistic-2-linear {
     --gx: 0%;
@@ -1454,23 +1448,23 @@
   }
   .solar-export-linear {
     --gx: 0%;
-    --gy: -2.1%;
+    --gy: -2%;
   }
   .solar-eye-closed-linear {
     --gx: 0%;
-    --gy: 2%;
+    --gy: 2.1%;
   }
   .solar-ferris-wheel-linear {
     --gx: 0%;
-    --gy: -1.7%;
+    --gy: -1.8%;
   }
   .solar-filter-close-linear {
     --gx: 0%;
-    --gy: 3.7%;
+    --gy: 3.5%;
   }
   .solar-filter-linear {
     --gx: 0%;
-    --gy: 3.8%;
+    --gy: 3.7%;
   }
   .solar-filters-linear {
     --gx: 0%;
@@ -1478,31 +1472,31 @@
   }
   .solar-fire-linear {
     --gx: 0%;
-    --gy: -1.4%;
+    --gy: -1.3%;
   }
   .solar-flame-linear {
     --gx: 0%;
-    --gy: -2.3%;
+    --gy: -2.5%;
   }
   .solar-flashlight-on-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1.2%;
   }
   .solar-flashlight-linear {
     --gx: 0%;
-    --gy: 4.7%;
+    --gy: 4.5%;
   }
   .solar-flask-linear {
     --gx: 0%;
-    --gy: -2.2%;
+    --gy: -2.3%;
   }
   .solar-floor-lamp-minimalistic-linear {
-    --gx: 1.2%;
+    --gx: 1.5%;
     --gy: 0%;
   }
   .solar-floor-lamp-linear {
     --gx: 0%;
-    --gy: 1.4%;
+    --gy: 1.2%;
   }
   .solar-flower-linear {
     --gx: 0%;
@@ -1512,21 +1506,25 @@
     --gx: 0%;
     --gy: -1.8%;
   }
+  .solar-gallery-wide-linear {
+    --gx: 0%;
+    --gy: -0.9%;
+  }
   .solar-gamepad-minimalistic-linear {
     --gx: 0%;
-    --gy: -2.8%;
+    --gy: -2.9%;
   }
   .solar-gamepad-old-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1%;
   }
   .solar-garage-linear {
     --gx: 0%;
-    --gy: -5%;
+    --gy: -4.9%;
   }
   .solar-ghost-smile-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -1.7%;
   }
   .solar-ghost-linear {
     --gx: 0%;
@@ -1534,39 +1532,35 @@
   }
   .solar-git-fork-linear {
     --gx: 0%;
-    --gy: 4.3%;
+    --gy: 4.4%;
   }
   .solar-globe-linear {
-    --gx: -2.1%;
+    --gx: -1.9%;
     --gy: 0%;
   }
   .solar-golf-linear {
     --gx: 0%;
-    --gy: -1.5%;
+    --gy: -1.4%;
   }
   .solar-hand-grab-linear {
     --gx: 0%;
-    --gy: -3.6%;
-  }
-  .solar-hand-pills-linear {
-    --gx: 0%;
-    --gy: -1%;
+    --gy: -3.9%;
   }
   .solar-hand-shake-linear {
     --gx: 0%;
-    --gy: 1.3%;
+    --gy: 1.2%;
   }
   .solar-hanger-2-linear {
     --gx: 0%;
-    --gy: -2.8%;
+    --gy: -2.7%;
   }
   .solar-hanger-linear {
     --gx: 0%;
-    --gy: -3.9%;
+    --gy: -3.7%;
   }
   .solar-headphones-round-sound-linear {
     --gx: 0%;
-    --gy: -1.4%;
+    --gy: -1.5%;
   }
   .solar-headphones-round-linear {
     --gx: 0%;
@@ -1574,27 +1568,35 @@
   }
   .solar-health-linear {
     --gx: 0%;
-    --gy: 2.4%;
+    --gy: 2.6%;
   }
   .solar-heart-angle-linear {
     --gx: 0%;
-    --gy: 2.7%;
+    --gy: 2.6%;
   }
   .solar-heart-crack-linear {
     --gx: 0%;
-    --gy: 2.4%;
+    --gy: 2.5%;
   }
   .solar-heart-pulse-2-linear {
     --gx: 0%;
-    --gy: 2.5%;
+    --gy: 2.6%;
   }
   .solar-heart-pulse-linear {
     --gx: 0%;
-    --gy: 2.5%;
+    --gy: 2.6%;
   }
   .solar-heart-linear {
     --gx: 0%;
-    --gy: 2.7%;
+    --gy: 2.6%;
+  }
+  .solar-hiking-round-linear {
+    --gx: 0%;
+    --gy: -1.1%;
+  }
+  .solar-hiking-linear {
+    --gx: 0%;
+    --gy: -1%;
   }
   .solar-home-2-linear {
     --gx: 0%;
@@ -1630,7 +1632,7 @@
   }
   .solar-home-wi-fi-linear {
     --gx: 0%;
-    --gy: -1.9%;
+    --gy: -2%;
   }
   .solar-home-linear {
     --gx: 0%;
@@ -1646,91 +1648,99 @@
   }
   .solar-ice-cream-cone-linear {
     --gx: 0%;
-    --gy: 2.6%;
+    --gy: 2.8%;
   }
   .solar-import-linear {
     --gx: 0%;
-    --gy: -2.4%;
+    --gy: -2.1%;
   }
   .solar-incognito-linear {
     --gx: 0%;
     --gy: -1.8%;
   }
   .solar-jar-of-pills-2-linear {
-    --gx: 2.1%;
+    --gx: 2%;
     --gy: 0%;
   }
   .solar-kanban-linear {
     --gx: 0%;
-    --gy: 3.7%;
+    --gy: 3.5%;
   }
-  .solar-laptop-2-linear {
+  .solar-lamp-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: 1%;
   }
   .solar-laptop-3-linear {
-    --gx: 0%;
-    --gy: -1.5%;
-  }
-  .solar-laptop-minimalistic-linear {
     --gx: 0%;
     --gy: -1.2%;
   }
   .solar-laptop-linear {
     --gx: 0%;
-    --gy: -2.6%;
+    --gy: -2.4%;
   }
   .solar-layer-arrow-down-linear {
     --gx: 0%;
-    --gy: 3.1%;
+    --gy: 3%;
   }
   .solar-layer-arrow-up-linear {
     --gx: 0%;
-    --gy: -3.2%;
+    --gy: -3.1%;
   }
   .solar-layers-arrow-down-linear {
     --gx: 0%;
-    --gy: 2.8%;
+    --gy: 2.7%;
   }
   .solar-layers-arrow-up-linear {
     --gx: 0%;
-    --gy: -3.3%;
+    --gy: -3.2%;
+  }
+  .solar-letter-opened-linear {
+    --gx: 0%;
+    --gy: -1%;
   }
   .solar-lightbulb-bolt-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1.3%;
   }
   .solar-lightbulb-minimalistic-linear {
     --gx: 0%;
-    --gy: 2.2%;
+    --gy: 2.4%;
   }
   .solar-lightbulb-linear {
     --gx: 0%;
-    --gy: 1%;
+    --gy: 1.3%;
+  }
+  .solar-like-linear {
+    --gx: 0%;
+    --gy: -1%;
   }
   .solar-list-collapse-linear {
-    --gx: -2.6%;
+    --gx: -2.5%;
     --gy: 0%;
   }
+  .solar-list-heart-minimalistic-linear {
+    --gx: 0%;
+    --gy: 1%;
+  }
   .solar-list-ordered-linear {
-    --gx: -2.3%;
+    --gx: -2.2%;
     --gy: 0%;
   }
   .solar-list-unordered-linear {
-    --gx: -2.8%;
+    --gx: -2.4%;
     --gy: 0%;
   }
   .solar-lock-keyhole-minimalistic-unlocked-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-lock-keyhole-minimalistic-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-lock-keyhole-unlocked-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-lock-keyhole-linear {
     --gx: 0%;
@@ -1738,26 +1748,26 @@
   }
   .solar-lock-password-unlocked-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-lock-password-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-lock-unlocked-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-lock-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.8%;
   }
   .solar-login-2-linear {
-    --gx: -4%;
+    --gx: -3.8%;
     --gy: 0%;
   }
   .solar-login-linear {
-    --gx: -2.4%;
+    --gx: -2.1%;
     --gy: 0%;
   }
   .solar-logout-2-linear {
@@ -1765,32 +1775,32 @@
     --gy: 0%;
   }
   .solar-logout-linear {
-    --gx: 2.1%;
+    --gx: 2%;
     --gy: 0%;
   }
   .solar-magnet-wave-linear {
-    --gx: -1.5%;
+    --gx: -1.4%;
     --gy: 0%;
   }
   .solar-magnet-linear {
-    --gx: -1.7%;
+    --gx: -1.8%;
     --gy: 0%;
   }
   .solar-map-arrow-down-linear {
     --gx: 0%;
-    --gy: 5%;
+    --gy: 5.1%;
   }
   .solar-map-arrow-left-linear {
-    --gx: -5%;
+    --gx: -5.2%;
     --gy: 0%;
   }
   .solar-map-arrow-right-linear {
-    --gx: 5.1%;
+    --gx: 5.2%;
     --gy: 0%;
   }
   .solar-map-arrow-up-linear {
     --gx: 0%;
-    --gy: -5%;
+    --gy: -5.2%;
   }
   .solar-map-point-add-linear {
     --gx: 0%;
@@ -1798,23 +1808,19 @@
   }
   .solar-map-point-favorite-linear {
     --gx: 0%;
-    --gy: 1.3%;
+    --gy: 1.1%;
   }
   .solar-map-point-hospital-linear {
     --gx: 0%;
-    --gy: 1.5%;
-  }
-  .solar-map-point-remove-linear {
-    --gx: 0%;
-    --gy: 1%;
+    --gy: 1.4%;
   }
   .solar-map-point-rotate-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1.2%;
   }
   .solar-map-point-school-linear {
     --gx: 0%;
-    --gy: 1.4%;
+    --gy: 1.3%;
   }
   .solar-map-point-search-linear {
     --gx: 0%;
@@ -1826,7 +1832,7 @@
   }
   .solar-map-point-linear {
     --gx: 0%;
-    --gy: 1.2%;
+    --gy: 1.1%;
   }
   .solar-mask-happy-linear {
     --gx: 0%;
@@ -1834,11 +1840,11 @@
   }
   .solar-mask-sad-linear {
     --gx: 0%;
-    --gy: 1.9%;
+    --gy: 2%;
   }
   .solar-medal-ribbon-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1%;
   }
   .solar-medal-star-square-linear {
     --gx: 0%;
@@ -1846,43 +1852,51 @@
   }
   .solar-medical-kit-linear {
     --gx: 0%;
-    --gy: -1.6%;
+    --gy: -1.7%;
   }
   .solar-meditation-round-linear {
     --gx: 0%;
-    --gy: -4.5%;
+    --gy: -4.4%;
   }
   .solar-meditation-linear {
     --gx: 0%;
-    --gy: -4.6%;
+    --gy: -4.5%;
   }
   .solar-microphone-large-linear {
     --gx: 0%;
-    --gy: -1.2%;
+    --gy: -1.1%;
   }
   .solar-microscope-linear {
     --gx: 0%;
-    --gy: -3.9%;
+    --gy: -3.8%;
   }
   .solar-mirror-2-linear {
     --gx: 0%;
-    --gy: -3.5%;
+    --gy: -3.2%;
   }
   .solar-mirror-linear {
     --gx: 0%;
-    --gy: -2.3%;
+    --gy: -2.5%;
   }
   .solar-money-bag-linear {
     --gx: 0%;
-    --gy: -1.6%;
+    --gy: -1.7%;
   }
   .solar-monitor-linear {
     --gx: 0%;
-    --gy: 1.2%;
+    --gy: 1.3%;
   }
   .solar-mountains-linear {
     --gx: 0%;
-    --gy: -1.9%;
+    --gy: -2%;
+  }
+  .solar-multiple-forward-left-linear {
+    --gx: 0%;
+    --gy: -1%;
+  }
+  .solar-multiple-forward-right-linear {
+    --gx: 0%;
+    --gy: -1%;
   }
   .solar-music-note-4-linear {
     --gx: 0%;
@@ -1894,7 +1908,7 @@
   }
   .solar-notebook-bookmark-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1.2%;
   }
   .solar-notebook-minimalistic-linear {
     --gx: 0%;
@@ -1902,7 +1916,15 @@
   }
   .solar-opacity-linear {
     --gx: 0%;
-    --gy: -1%;
+    --gy: -1.1%;
+  }
+  .solar-oven-mitts-minimalistic-linear {
+    --gx: 0%;
+    --gy: 1.1%;
+  }
+  .solar-oven-mitts-linear {
+    --gx: 0%;
+    --gy: 0.9%;
   }
   .solar-panorama-linear {
     --gx: 0%;
@@ -1910,7 +1932,7 @@
   }
   .solar-paragraph-linear {
     --gx: 0%;
-    --gy: 1.1%;
+    --gy: 1%;
   }
   .solar-paw-linear {
     --gx: 0%;
@@ -1918,11 +1940,11 @@
   }
   .solar-pen-tool-linear {
     --gx: 0%;
-    --gy: 2.1%;
+    --gy: 2.2%;
   }
   .solar-people-nearby-linear {
     --gx: 0%;
-    --gy: -3.5%;
+    --gy: -3.4%;
   }
   .solar-pills-2-linear {
     --gx: -1%;
@@ -1930,35 +1952,35 @@
   }
   .solar-pizza-linear {
     --gx: 0%;
-    --gy: 3.2%;
+    --gy: 3.3%;
   }
   .solar-play-linear {
     --gx: 3.2%;
     --gy: 0%;
   }
   .solar-playlist-minimalistic-2-linear {
-    --gx: 1.3%;
+    --gx: 1.2%;
     --gy: 0%;
   }
   .solar-playlist-minimalistic-3-linear {
     --gx: 0%;
-    --gy: 2.9%;
+    --gy: 2.4%;
   }
   .solar-plug-linear {
     --gx: 0%;
-    --gy: 2.4%;
+    --gy: 2.6%;
   }
   .solar-podcast-linear {
     --gx: 0%;
-    --gy: 1.3%;
+    --gy: 1.1%;
   }
   .solar-point-on-map-perspective-linear {
     --gx: 0%;
-    --gy: -1.4%;
+    --gy: -1.2%;
   }
   .solar-presentation-graph-linear {
     --gx: 0%;
-    --gy: 3.5%;
+    --gy: 3.4%;
   }
   .solar-question-mark-linear {
     --gx: 0%;
@@ -1970,35 +1992,31 @@
   }
   .solar-radio-linear {
     --gx: 0%;
-    --gy: -1.9%;
+    --gy: -2.1%;
   }
   .solar-ranking-linear {
     --gx: 0%;
-    --gy: -3.3%;
-  }
-  .solar-reorder-2-linear {
-    --gx: 0%;
-    --gy: -0.9%;
+    --gy: -3.6%;
   }
   .solar-rewind-back-linear {
     --gx: -3.5%;
     --gy: 0%;
   }
   .solar-rewind-forward-linear {
-    --gx: 3.6%;
+    --gx: 3.5%;
     --gy: 0%;
   }
   .solar-rotate-anticlockwise-2-linear {
-    --gx: -1.1%;
+    --gx: -1.2%;
     --gy: 0%;
   }
   .solar-rotate-clockwise-2-linear {
-    --gx: 1.1%;
+    --gx: 1.2%;
     --gy: 0%;
   }
   .solar-scissors-linear {
     --gx: 0%;
-    --gy: -1.7%;
+    --gy: -1.6%;
   }
   .solar-server-path-linear {
     --gx: 0%;
@@ -2006,23 +2024,15 @@
   }
   .solar-server-linear {
     --gx: 0%;
-    --gy: 1%;
+    --gy: 0.9%;
   }
   .solar-share-circle-linear {
     --gx: 0%;
     --gy: -3.2%;
   }
   .solar-share-linear {
-    --gx: -3.3%;
+    --gx: -3.4%;
     --gy: 0%;
-  }
-  .solar-shield-keyhole-minimalistic-linear {
-    --gx: 0%;
-    --gy: 1%;
-  }
-  .solar-shield-star-linear {
-    --gx: 0%;
-    --gy: 0.9%;
   }
   .solar-shield-linear {
     --gx: 0%;
@@ -2034,27 +2044,27 @@
   }
   .solar-shock-absorber-linear {
     --gx: 0%;
-    --gy: 2.6%;
+    --gy: 2.5%;
   }
   .solar-shop-2-linear {
     --gx: 0%;
-    --gy: -1.2%;
+    --gy: -1.1%;
   }
   .solar-signal-high-linear {
     --gx: 0%;
-    --gy: -7.7%;
+    --gy: -8%;
   }
   .solar-signal-medium-linear {
     --gx: 0%;
-    --gy: -1.6%;
+    --gy: -1.5%;
   }
   .solar-siren-rounded-linear {
     --gx: 0%;
-    --gy: -2.7%;
+    --gy: -2.5%;
   }
   .solar-siren-linear {
     --gx: 0%;
-    --gy: -2.2%;
+    --gy: -2%;
   }
   .solar-skip-next-linear {
     --gx: 1.1%;
@@ -2070,7 +2080,7 @@
   }
   .solar-smart-vacuum-cleaner-2-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -1.9%;
   }
   .solar-smart-vacuum-cleaner-linear {
     --gx: 0%;
@@ -2082,23 +2092,23 @@
   }
   .solar-sort-linear {
     --gx: 0%;
-    --gy: 2%;
+    --gy: 1.9%;
   }
   .solar-ssd-round-linear {
     --gx: 0%;
-    --gy: -1.5%;
+    --gy: -1.4%;
   }
   .solar-ssd-square-linear {
     --gx: 0%;
     --gy: -1.5%;
   }
   .solar-star-half-linear {
-    --gx: 6.3%;
+    --gx: 6.2%;
     --gy: 0%;
   }
   .solar-star-rainbow-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -1.2%;
   }
   .solar-star-linear {
     --gx: 0%;
@@ -2106,19 +2116,19 @@
   }
   .solar-station-minimalistic-linear {
     --gx: 0%;
-    --gy: 2.3%;
+    --gy: 1.8%;
   }
   .solar-station-linear {
     --gx: 0%;
-    --gy: 1.3%;
+    --gy: 1.4%;
   }
   .solar-stream-linear {
-    --gx: 1.2%;
+    --gx: 1.3%;
     --gy: 0%;
   }
   .solar-streets-navigation-linear {
     --gx: 0%;
-    --gy: 1.4%;
+    --gy: 1.5%;
   }
   .solar-suitcase-lines-linear {
     --gx: 0%;
@@ -2126,23 +2136,23 @@
   }
   .solar-suitcase-tag-linear {
     --gx: 0%;
-    --gy: -1.3%;
+    --gy: -1.4%;
   }
   .solar-suitcase-linear {
     --gx: 0%;
-    --gy: -1.6%;
+    --gy: -1.7%;
   }
   .solar-sun-fog-linear {
     --gx: 0%;
-    --gy: -1.7%;
+    --gy: -1.3%;
   }
   .solar-sunrise-linear {
     --gx: 0%;
-    --gy: -2%;
+    --gy: -1.6%;
   }
   .solar-sunset-linear {
     --gx: 0%;
-    --gy: -1.9%;
+    --gy: -1.6%;
   }
   .solar-t-shirt-linear {
     --gx: 0%;
@@ -2154,19 +2164,11 @@
   }
   .solar-text-cross-linear {
     --gx: 0%;
-    --gy: 1.3%;
+    --gy: 1.2%;
   }
   .solar-text-format-linear {
     --gx: 0%;
     --gy: 1.3%;
-  }
-  .solar-toggle-left-linear {
-    --gx: 1%;
-    --gy: 0%;
-  }
-  .solar-toggle-right-linear {
-    --gx: -1%;
-    --gy: 0%;
   }
   .solar-toolbox-linear {
     --gx: 0%;
@@ -2178,31 +2180,31 @@
   }
   .solar-tornado-linear {
     --gx: 0%;
-    --gy: 4%;
-  }
-  .solar-treadmill-round-linear {
-    --gx: 0%;
-    --gy: -1.1%;
-  }
-  .solar-treadmill-linear {
-    --gx: 0%;
-    --gy: -1%;
+    --gy: 3.9%;
   }
   .solar-tv-linear {
     --gx: 0%;
-    --gy: -1.1%;
+    --gy: -1.4%;
   }
   .solar-umbrella-linear {
     --gx: 0%;
-    --gy: 2%;
+    --gy: 1.7%;
   }
   .solar-undo-left-round-linear {
     --gx: 0%;
-    --gy: 1.9%;
+    --gy: 2.1%;
+  }
+  .solar-undo-left-linear {
+    --gx: 0%;
+    --gy: 1%;
   }
   .solar-undo-right-round-linear {
     --gx: 0%;
-    --gy: 1.9%;
+    --gy: 2.1%;
+  }
+  .solar-undo-right-linear {
+    --gx: 0%;
+    --gy: 1%;
   }
   .solar-unlink-linear {
     --gx: 0%;
@@ -2214,27 +2216,27 @@
   }
   .solar-upload-linear {
     --gx: 0%;
-    --gy: -3.7%;
+    --gy: -3.8%;
   }
   .solar-usb-linear {
     --gx: 0%;
-    --gy: 1.2%;
+    --gy: 1.3%;
   }
   .solar-user-hands-linear {
     --gx: 0%;
     --gy: -3.3%;
   }
   .solar-user-heart-rounded-linear {
-    --gx: 2.2%;
+    --gx: 2.3%;
     --gy: 0%;
   }
   .solar-user-speak-rounded-linear {
     --gx: 0%;
-    --gy: 1.6%;
+    --gy: 1.5%;
   }
   .solar-user-linear {
     --gx: 0%;
-    --gy: -2.8%;
+    --gy: -2.9%;
   }
   .solar-users-group-rounded-linear {
     --gx: 1.3%;
@@ -2242,18 +2244,22 @@
   }
   .solar-vanity-linear {
     --gx: 0%;
-    --gy: -1.8%;
+    --gy: -1.6%;
   }
   .solar-videocamera-add-linear {
-    --gx: 1.3%;
+    --gx: 1.4%;
     --gy: 0%;
   }
   .solar-videocamera-off-linear {
-    --gx: 1.2%;
+    --gx: 1.3%;
+    --gy: 0%;
+  }
+  .solar-videocamera-record-linear {
+    --gx: 1%;
     --gy: 0%;
   }
   .solar-videocamera-linear {
-    --gx: 1.3%;
+    --gx: 1.4%;
     --gy: 0%;
   }
   .solar-volume-knob-linear {
@@ -2261,7 +2267,7 @@
     --gy: 1.1%;
   }
   .solar-volume-small-linear {
-    --gx: 3.5%;
+    --gx: 3.6%;
     --gy: 0%;
   }
   .solar-volume-linear {
@@ -2270,39 +2276,43 @@
   }
   .solar-wallet-money-linear {
     --gx: 0%;
-    --gy: -2.1%;
+    --gy: -2%;
   }
   .solar-water-sun-linear {
     --gx: 0%;
-    --gy: -2.8%;
+    --gy: -2.6%;
   }
   .solar-water-linear {
     --gx: 0%;
     --gy: -1.5%;
   }
+  .solar-waterdrop-linear {
+    --gx: 0%;
+    --gy: -1.2%;
+  }
   .solar-waterdrops-linear {
     --gx: 0%;
-    --gy: -4.9%;
+    --gy: -5%;
   }
   .solar-wheel-angle-linear {
-    --gx: 1.3%;
+    --gx: 1%;
     --gy: 0%;
   }
   .solar-wi-fi-cog-linear {
     --gx: 0%;
-    --gy: 1.9%;
+    --gy: 2%;
   }
   .solar-wi-fi-cross-linear {
     --gx: 0%;
-    --gy: 1.2%;
+    --gy: 1%;
   }
   .solar-wi-fi-high-linear {
     --gx: 0%;
-    --gy: -2.4%;
+    --gy: -2.6%;
   }
   .solar-wi-fi-low-linear {
     --gx: 0%;
-    --gy: -8.7%;
+    --gy: -8.8%;
   }
   .solar-wi-fi-none-linear {
     --gx: 0%;
@@ -2310,27 +2320,27 @@
   }
   .solar-wi-fi-router-linear {
     --gx: 0%;
-    --gy: 1.7%;
+    --gy: 1.8%;
   }
   .solar-wi-fi-linear {
     --gx: 0%;
-    --gy: 3.8%;
+    --gy: 3.6%;
   }
   .solar-wineglass-triangle-linear {
     --gx: 0%;
-    --gy: 2.6%;
+    --gy: 2.5%;
   }
   .solar-wineglass-linear {
     --gx: 0%;
-    --gy: 2.2%;
+    --gy: 2%;
   }
   .solar-wireless-charge-linear {
     --gx: 0%;
-    --gy: 2.2%;
+    --gy: 2.3%;
   }
   .solar-women-linear {
     --gx: 0%;
-    --gy: 2.8%;
+    --gy: 2.9%;
   }
   .solar-airbuds-case-open-bold {
     --gx: 0%;
