@@ -750,11 +750,27 @@
 
 /* Card content sits one --corner-gap in, flush with the footer's pills. Its
    single-line pieces (inputs, rows) are not near a corner, so they take the
-   flatter --field-radius. Text keeps the title's column: CardContent insets
-   fields, choice cards, progress bars and bare inputs so their edge sits on
-   that column, bare text uses ps-text, and other rows and panels use
-   px-text. A Card sets --text-offset too, so an `Item size="xs"` row placed
-   straight in the card lines up with the title. */
+   flatter --field-radius. Text keeps the title's column: CardContent aligns
+   bare text, direct paragraphs/headings/blockquotes, tag rows, fields, choice
+   cards, progress bars and bare inputs to that column automatically while
+   leaving full-bleed media, tables and lists at --corner-gap. Other rows and
+   panels can still opt in with px-text or ps-text. A Card sets --text-offset
+   too, so an `Item size="xs"` row placed straight in the card lines up with
+   the title. */
+@utility card-content {
+  --radius: var(--field-radius);
+  --text-offset: calc(
+    var(--frame-space) * (1 + var(--inset-ratio)) - var(--corner-gap)
+  );
+  --card-content-px: var(--corner-gap);
+
+  &:not(
+    :has(> :not(a, span, strong, em, small, code, kbd, [data-slot="badge"]))
+  ) {
+    --card-content-px: calc(var(--frame-space) * (1 + var(--inset-ratio)));
+  }
+}
+
 @utility pe-text {
   padding-inline-end: var(--text-offset, 0);
 }
@@ -1113,5 +1129,40 @@
   samp,
   .font-mono {
     font-size: calc(var(--mono-scale) * 1em);
+  }
+  /* Direct prose blocks and inline tag rows inside CardContent align to the
+     card title's column automatically. Keeping this in @layer base with
+     :where() lets any caller utility (such as px-0 or px-text) win cleanly. */
+  :where([data-slot="card-content"])
+    > :where(
+      p,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      blockquote,
+      pre,
+      dl,
+      div:has(> [data-slot="badge"]):not(
+          :has(
+            [data-slot="card"],
+            [data-slot="item"],
+            [data-slot="table"],
+            [data-slot="table-container"],
+            [data-slot="field"],
+            [data-slot="field-group"],
+            [data-slot="progress"],
+            img,
+            picture,
+            video,
+            table,
+            ul,
+            ol
+          )
+        )
+    ) {
+    padding-inline: var(--text-offset, 0);
   }
 }
