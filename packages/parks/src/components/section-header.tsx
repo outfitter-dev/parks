@@ -1,7 +1,5 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import type * as React from "react";
 
 import {
@@ -12,6 +10,8 @@ import {
   headerMeta,
   headerTitle,
 } from "#lib/header";
+import { mergeProps, renderComponent } from "#lib/render";
+import type { RenderComponentProps } from "#lib/render";
 import { cnState } from "#lib/utils";
 
 /*
@@ -64,8 +64,8 @@ function SectionHeaderTitle({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"h2">) {
-  return useRender({
+}: RenderComponentProps<"h2">) {
+  return renderComponent({
     defaultTagName: "h2",
     props: mergeProps<"h2">(
       {

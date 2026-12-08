@@ -34,11 +34,9 @@ bun install
 
 Use the recipe for its interaction parts, not its styling defaults. Keep Parks’ visual recipes and Solar icons. Keep `@ui-sdk/core` and `@ui-sdk/react` on the same tested version in Parks: the Nova recipe imports the SDK but may not declare it. The public Parks stylesheet declares the SDK layer before Tailwind; apps do not import an extra stylesheet or register an agent bridge to use ordinary controls.
 
-### Remaining Base UI composition
+### Element composition
 
-Badge and Mark can render another element while keeping their styles and state attributes. Card and Item keep semantic frames, lists and explicit link or button targets. Empty and Section Header let callers choose the right title element. Button Group Text lets callers render a label or link with the same joined styling. These modules use only Base UI's `mergeProps` and `useRender` to compose props, refs and element overrides; Base UI does not manage their interactions.
-
-Keep those helpers until the rendering contract can be preserved. For example, when a router link supplied to `ItemTarget` or `ButtonGroupText` calls `preventDefault()` to handle navigation, Base UI still calls the wrapper's `onClick`. The pinned SDK's `renderElement` skips it. Static parts use native elements. The showcase also has its own Base UI dependency for the vendored ReUI Icon Tile, Stepper and Timeline demos.
+Badge and Mark can render another element while keeping their styles and state attributes. Card and Item keep semantic frames, lists and explicit link or button targets. Empty and Section Header let callers choose the right title element. Button Group Text lets callers render a label or link with the same joined styling. These modules compose props, refs, `data-*` state attributes and element overrides through `packages/parks/src/lib/render.ts` (`renderComponent` and `mergeProps`, built on `@ui-sdk/react/primitive`). Event handlers chain render target first and wrapper second even when a router link calls `preventDefault()`, keeping wrapper click handlers working without depending on `@base-ui/react`. Static parts use native elements.
 
 ### Shared controls
 

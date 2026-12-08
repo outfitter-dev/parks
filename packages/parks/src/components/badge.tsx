@@ -1,7 +1,5 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { CloseIcon } from "@solar-icons/react/linear/close";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
@@ -9,6 +7,8 @@ import type { ReactNode } from "react";
 
 import { StatusDot } from "#components/status-dot";
 import { trimLabel } from "#lib/label";
+import { mergeProps, renderComponent } from "#lib/render";
+import type { RenderComponentProps } from "#lib/render";
 import { labelEnds } from "#lib/size";
 import { isTone } from "#lib/tone";
 import type { Tone } from "#lib/tone";
@@ -157,7 +157,7 @@ function resolveBadge(
   return { tone: tone ?? "neutral", variant: value as Emphasis };
 }
 
-type BadgeProps = Omit<useRender.ComponentProps<"span">, "render"> &
+type BadgeProps = Omit<RenderComponentProps<"span">, "render"> &
   Omit<VariantProps<typeof badgeVariants>, "variant"> & {
     /** The colour role. Defaults to neutral, or to the tone a legacy variant names. */
     tone?: Tone;
@@ -175,7 +175,7 @@ type BadgeProps = Omit<useRender.ComponentProps<"span">, "render"> &
     | {
         /** Makes it a round count: the number in place of the text. */
         count?: number;
-        render?: useRender.ComponentProps<"span">["render"];
+        render?: RenderComponentProps<"span">["render"];
         onDismiss?: never;
         dismissLabel?: never;
       }
@@ -307,7 +307,7 @@ function Badge({
     );
   }
 
-  const element = useRender({
+  const element = renderComponent({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {

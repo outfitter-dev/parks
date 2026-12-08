@@ -3,8 +3,8 @@
 
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps, renderComponent } from "@outfitter/parks/lib/render";
+import type { RenderComponentProps } from "@outfitter/parks/lib/render";
 import { cn } from "@outfitter/parks/lib/utils";
 import type { HTMLAttributes, ReactElement } from "react";
 import {
@@ -218,7 +218,7 @@ function StepperItem({
   );
 }
 
-type StepperTriggerProps = useRender.ComponentProps<"button">;
+type StepperTriggerProps = RenderComponentProps<"button">;
 
 function StepperTrigger({
   className,
@@ -288,6 +288,7 @@ function StepperTrigger({
   };
 
   const defaultProps = {
+    ...(!render && { type: "button" as const }),
     role: "tab",
     id,
     "aria-selected": isSelected,
@@ -307,7 +308,7 @@ function StepperTrigger({
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "button",
     render,
     ref: btnRef,

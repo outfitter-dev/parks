@@ -2,8 +2,8 @@
 // Title: Icon Tile
 // Description: Square container that gives icons a consistent surface
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps, renderComponent } from "@outfitter/parks/lib/render";
+import type { RenderComponentProps } from "@outfitter/parks/lib/render";
 import { cn } from "@outfitter/parks/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -98,7 +98,7 @@ const iconTileVariants = cva(
   }
 );
 
-interface IconTileProps extends useRender.ComponentProps<"span"> {
+interface IconTileProps extends RenderComponentProps<"span"> {
   variant?: VariantProps<typeof iconTileVariants>["variant"];
   size?: VariantProps<typeof iconTileVariants>["size"];
   radius?: VariantProps<typeof iconTileVariants>["radius"];
@@ -119,7 +119,7 @@ function IconTile({
     className: cn(iconTileVariants({ variant, size, radius, className })),
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "span",
     render,
     props: mergeProps<"span">(defaultProps, props),
