@@ -1,5 +1,16 @@
 # @outfitter/parks
 
+## 0.11.1
+
+### Patch Changes
+
+- a4a2ddd: Tighten corner geometry and component polish:
+
+  - Use concentric `frame` radii in `Command` and `CommandDialog` instead of hardcoded `rounded-xl!` overrides.
+  - Scale `AttachmentActions` vertical corner offsets from `--attachment-pad` with logical `end-` alignment.
+  - Publish `--corner-r` on `StatusDot` so corner-seated dots align concentrically in `CardAction`.
+  - Match bottom padding to `--inset` when `CardContent` ends a card with text-column-aligned form or choice controls.
+
 ## 0.11.0
 
 ### Minor Changes
