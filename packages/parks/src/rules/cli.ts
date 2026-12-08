@@ -2,10 +2,16 @@
 /**
  * The `parks` command.
  *
- *   parks check [paths…]      apply the source rules to .ts/.tsx/.js/.jsx files
- *   parks contrast <css-file> score the colour roles in light and dark
+ *   parks check [options] [paths…]   apply the source rules to .ts/.tsx/.js/.jsx files
+ *   parks contrast <css-file>        score the colour roles in light and dark
  *
- * `check` defaults to ./src, ./app and ./components. `contrast` takes the
+ * `check` defaults to ./src, ./app and ./components, and also reports advisory
+ * repeated utility class groups (never changing the exit code). Flags:
+ *   --json                  emit violations and advisories as JSON
+ *   --min-count <n>         minimum occurrences for repeated class groups (default 3)
+ *   --min-files <n>         minimum distinct files for repeated class groups (default 2)
+ *   --min-classes <n>       minimum classes in a group (default 2)
+ *   --max-classes <n>       maximum classes in a group (default 12)
  * app's compiled CSS and needs `playwright-core` with Chromium installed
  * (`npx playwright-core install chromium`).
  */
@@ -16,6 +22,8 @@ import process from "node:process";
 
 import { checkContrast, contrastPairs, probeContrast } from "#rules/contrast";
 import type { Mode } from "#rules/contrast";
+import { findRepeatedClassGroups } from "#rules/repeated-classes";
+import type { RepeatedClassOptions } from "#rules/repeated-classes";
 import { checkSource } from "#rules/source";
 
 const skip = new Set(["node_modules", "dist", ".next", "coverage", ".git"]);
@@ -25,31 +33,121 @@ function files(target: string): string[] {
   if (!statSync(target).isDirectory()) {
     return sourceFile.test(target) ? [target] : [];
   }
-  return readdirSync(target).flatMap((name) =>
-    skip.has(name) ? [] : files(path.join(target, name))
-  );
+  return readdirSync(target)
+    .toSorted()
+    .flatMap((name) => (skip.has(name) ? [] : files(path.join(target, name))));
 }
 
-function check(targets: readonly string[]) {
-  const roots =
-    targets.length > 0
-      ? targets
-      : ["src", "app", "components"].filter((dir) => existsSync(dir));
-  let count = 0;
-  for (const file of roots.flatMap(files)) {
-    for (const violation of checkSource(readFileSync(file, "utf8"))) {
-      count += 1;
-      console.log(
-        `${file}:${violation.line}  ${violation.rule}  ${violation.match}\n  ${violation.message}`
-      );
+function parsePositiveInt(flag: string, raw: string | undefined): number {
+  const value = raw?.trim() ?? "";
+  const parsed = Number(value);
+  if (!/^\+?\d+$/u.test(value) || !Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new Error(`${flag} expects a positive integer`);
+  }
+  return parsed;
+}
+
+function parseCheckArgs(args: readonly string[]): {
+  json: boolean;
+  targets: string[];
+  options: RepeatedClassOptions;
+} {
+  let json = false;
+  const targets: string[] = [];
+  let minCount: number | undefined;
+  let minFiles: number | undefined;
+  let minClasses: number | undefined;
+  let maxClasses: number | undefined;
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index] ?? "";
+    if (arg === "--json") {
+      json = true;
+    } else if (arg === "--min-count") {
+      minCount = parsePositiveInt(arg, args[index + 1]);
+      index += 1;
+    } else if (arg === "--min-files") {
+      minFiles = parsePositiveInt(arg, args[index + 1]);
+      index += 1;
+    } else if (arg === "--min-classes") {
+      minClasses = parsePositiveInt(arg, args[index + 1]);
+      index += 1;
+    } else if (arg === "--max-classes") {
+      maxClasses = parsePositiveInt(arg, args[index + 1]);
+      index += 1;
+    } else if (arg.startsWith("-")) {
+      throw new Error(`unknown flag: ${arg}`);
+    } else {
+      targets.push(arg);
     }
   }
-  console.log(
-    count === 0
+
+  return {
+    json,
+    targets,
+    options: { minCount, minFiles, minClasses, maxClasses },
+  };
+}
+
+function check(args: readonly string[]) {
+  let parsed: ReturnType<typeof parseCheckArgs>;
+  try {
+    parsed = parseCheckArgs(args);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    return 2;
+  }
+
+  const roots =
+    parsed.targets.length > 0
+      ? parsed.targets
+      : ["src", "app", "components"].filter((dir) => existsSync(dir));
+  const targetFiles = [...new Set(roots.flatMap(files))].toSorted();
+  const sources = targetFiles.map((file) => ({
+    file,
+    content: readFileSync(file, "utf8"),
+  }));
+
+  const problems: {
+    file: string;
+    line: number;
+    rule: string;
+    match: string;
+    message: string;
+  }[] = [];
+  for (const { file, content } of sources) {
+    for (const violation of checkSource(content)) {
+      problems.push({ file, ...violation });
+    }
+  }
+
+  const advisories = findRepeatedClassGroups(sources, parsed.options);
+
+  if (parsed.json) {
+    console.log(JSON.stringify({ problems, advisories }, null, 2));
+    return problems.length === 0 ? 0 : 1;
+  }
+
+  for (const violation of problems) {
+    console.log(
+      `${violation.file}:${violation.line}  ${violation.rule}  ${violation.match}\n  ${violation.message}`
+    );
+  }
+  for (const advisory of advisories) {
+    console.log(
+      `advisory  ${advisory.rule}  ${advisory.message}\n  category: ${advisory.category} · tokenizable: ${advisory.tokenizable ? "yes" : "no"} · impact: ${advisory.impact} · suggest: ${advisory.suggestedName}`
+    );
+  }
+  const summary =
+    problems.length === 0
       ? "parks check: no problems"
-      : `parks check: ${count} problem${count === 1 ? "" : "s"}`
-  );
-  return count === 0 ? 0 : 1;
+      : `parks check: ${problems.length} problem${problems.length === 1 ? "" : "s"}`;
+  const advisoryNote =
+    advisories.length === 0
+      ? ""
+      : ` (${advisories.length} advisory repeated class group${advisories.length === 1 ? "" : "s"})`;
+  console.log(`${summary}${advisoryNote}`);
+  return problems.length === 0 ? 0 : 1;
 }
 
 async function contrast(cssFile: string | undefined) {

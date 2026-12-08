@@ -1,6 +1,11 @@
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { contrastRatio } from "../packages/parks/src/rules/contrast";
+import { findRepeatedClassGroups } from "../packages/parks/src/rules/repeated-classes";
 import { checkSource } from "../packages/parks/src/rules/source";
 
 const rulesIn = (text: string) =>
@@ -302,5 +307,216 @@ describe("contrast ratio", () => {
       4.54,
       2
     );
+  });
+});
+
+describe("repeated class groups", () => {
+  it("normalizes class order, counts components, classifies groups, and ignores one-offs", () => {
+    const files = [
+      {
+        file: "src/alpha.tsx",
+        content: `
+          export function AlphaPanel() {
+            return (
+              <div className="px-3 py-2 border rounded-md text-sm">
+                <span className="text-muted-foreground text-xs font-medium">A</span>
+                <p className="mt-1 tracking-tight text-lg">One-off</p>
+              </div>
+            );
+          }
+        `,
+      },
+      {
+        file: "src/beta.tsx",
+        content: `
+          export const BetaPanel = () => (
+            <section className={cn("text-sm rounded-md px-3 py-2 border", active && "bg-fill")}>
+              <div className="rounded-md border px-3 py-2 text-sm">Second</div>
+              <span className="font-medium text-xs text-muted-foreground">B</span>
+              <span className="text-xs font-medium text-muted-foreground">C</span>
+            </section>
+          );
+        `,
+      },
+    ];
+
+    const findings = findRepeatedClassGroups(files);
+    expect(findings).toHaveLength(2);
+
+    const panel = findings.find(
+      (item) => item.classList === "border px-3 py-2 rounded-md text-sm"
+    );
+    expect(panel).toMatchObject({
+      rule: "repeated-class-group",
+      count: 3,
+      fileCount: 2,
+      componentCount: 2,
+      category: "mixed",
+      tokenizable: false,
+      impact: 30,
+    });
+    expect(panel?.locations).toEqual([
+      { file: "src/alpha.tsx", line: 4, component: "AlphaPanel" },
+      { file: "src/beta.tsx", line: 3, component: "BetaPanel" },
+      { file: "src/beta.tsx", line: 4, component: "BetaPanel" },
+    ]);
+
+    const label = findings.find(
+      (item) => item.classList === "font-medium text-muted-foreground text-xs"
+    );
+    expect(label).toMatchObject({
+      count: 3,
+      fileCount: 2,
+      category: "mixed",
+      tokenizable: false,
+    });
+
+    // Pure typography group is marked tokenizable.
+    const typography = findRepeatedClassGroups(
+      [
+        {
+          file: "a.tsx",
+          content: `function A() { return <span className="text-xs font-medium uppercase" />; }`,
+        },
+        {
+          file: "b.tsx",
+          content: `function B() { return <><span className="uppercase font-medium text-xs" /><span className="font-medium uppercase text-xs" /></>; }`,
+        },
+      ],
+      { minCount: 3, minFiles: 2 }
+    );
+    expect(typography[0]).toMatchObject({
+      category: "typography",
+      tokenizable: true,
+      suggestedName: "typography-font-medium-text-xs-uppercase",
+    });
+  });
+
+  it("honours configurable thresholds including maxClasses", () => {
+    const big = "a-1 b-2 c-3 d-4 e-5 f-6 g-7";
+    const files = [
+      {
+        file: "a.tsx",
+        content: `function A() { return <div className="${big}" />; }`,
+      },
+      {
+        file: "b.tsx",
+        content: `function B() { return <><div className="${big}" /><div className="${big}" /></>; }`,
+      },
+    ];
+    expect(findRepeatedClassGroups(files, { maxClasses: 6 })).toEqual([]);
+    expect(findRepeatedClassGroups(files, { maxClasses: 7 })).toHaveLength(1);
+    expect(findRepeatedClassGroups(files, { minCount: 4 })).toEqual([]);
+  });
+
+  it("produces deterministic output regardless of input file order", () => {
+    const examplesDir = path.join(
+      import.meta.dirname,
+      "../apps/showcase/demos/examples"
+    );
+    const sources = readdirSync(examplesDir)
+      .filter((name) => name.endsWith(".tsx"))
+      .toSorted()
+      .map((name) => {
+        const full = path.join(examplesDir, name);
+        return {
+          file: `apps/showcase/demos/examples/${name}`,
+          content: readFileSync(full, "utf8"),
+        };
+      });
+
+    const forward = findRepeatedClassGroups(sources);
+    const reversed = findRepeatedClassGroups([...sources].toReversed());
+    expect(forward.length).toBeGreaterThan(0);
+    expect(reversed).toEqual(forward);
+    expect(
+      forward.every((item) => item.count >= 3 && item.fileCount >= 2)
+    ).toBe(true);
+  });
+
+  it("keeps numeric breakpoints, quoted selectors, and bracketed type hints intact", () => {
+    const files = [
+      {
+        file: "a.tsx",
+        content: `function A() {
+          return (
+            <>
+              <div className="flex 2xl:grid" />
+              <a className='[&[aria-current="page"]]:font-medium text-sm' />
+              <div className="hover:bg-[color:var(--panel)] text-card-foreground" />
+            </>
+          );
+        }`,
+      },
+      {
+        file: "b.tsx",
+        content: `function B() {
+          return (
+            <>
+              <div className="2xl:grid flex" />
+              <div className="flex 2xl:grid" />
+              <a className='text-sm [&[aria-current="page"]]:font-medium' />
+              <a className='text-sm [&[aria-current="page"]]:font-medium' />
+              <div className="text-card-foreground hover:bg-[color:var(--panel)]" />
+              <div className="hover:bg-[color:var(--panel)] text-card-foreground" />
+            </>
+          );
+        }`,
+      },
+    ];
+
+    const findings = findRepeatedClassGroups(files);
+    expect(findings.map((item) => item.classList)).toContain("2xl:grid flex");
+    expect(findings.map((item) => item.classList)).toContain(
+      '[&[aria-current="page"]]:font-medium text-sm'
+    );
+    const colourGroup = findings.find(
+      (item) =>
+        item.classList === "hover:bg-[color:var(--panel)] text-card-foreground"
+    );
+    expect(colourGroup).toMatchObject({
+      category: "colour",
+      tokenizable: true,
+    });
+  });
+
+  it("rejects malformed numeric thresholds in parks check", () => {
+    const repo = path.join(import.meta.dirname, "..");
+    const run = spawnSync(
+      process.execPath,
+      [
+        path.join(repo, "packages/parks/src/rules/cli.ts"),
+        "check",
+        "--min-count",
+        "2.5",
+        path.join(repo, "apps/showcase/demos/examples"),
+      ],
+      { encoding: "utf8" }
+    );
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain("--min-count expects a positive integer");
+  });
+
+  it("reports advisories in parks check --json without failing exit code", () => {
+    const repo = path.join(import.meta.dirname, "..");
+    const run = spawnSync(
+      process.execPath,
+      [
+        path.join(repo, "packages/parks/src/rules/cli.ts"),
+        "check",
+        "--json",
+        path.join(repo, "apps/showcase/demos/examples"),
+      ],
+      { encoding: "utf8" }
+    );
+    expect(run.status).toBe(0);
+    const parsed: {
+      problems: unknown[];
+      advisories: { rule: string; locations: unknown[] }[];
+    } = JSON.parse(run.stdout);
+    expect(parsed.problems).toEqual([]);
+    expect(parsed.advisories.length).toBeGreaterThan(0);
+    expect(parsed.advisories[0]?.rule).toBe("repeated-class-group");
+    expect(parsed.advisories[0]?.locations.length).toBeGreaterThanOrEqual(3);
   });
 });
