@@ -112,10 +112,12 @@ try {
   await showOptions.click();
   await mardy.waitFor();
   await agent.press("Escape");
+  await mardy.waitFor({ state: "hidden" });
   await focused(agent);
   await agent.fill("not-an-agent");
   await page.getByText("No agent by that name.").waitFor();
   await agent.press("Escape");
+  await page.getByText("No agent by that name.").waitFor({ state: "hidden" });
   await focused(agent);
   const channels = page.getByRole("combobox", { name: "Channels" });
   await channels.fill("toolkit");

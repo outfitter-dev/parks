@@ -57,9 +57,9 @@ export function isolateOverlayEscape<E extends KeyboardEvent>(
 }
 
 /**
- * Stops `Escape` from bubbling out of a combobox/select trigger that handles
- * `Escape` directly while its popup is expanded, letting `Escape` pass through
- * when closed.
+ * Stops `Escape` from bubbling out of a trigger (such as SelectTrigger) that
+ * handles `Escape` directly while its popup is expanded, letting `Escape` pass
+ * through when closed.
  */
 export function isolateExpandedTriggerEscape<E extends KeyboardEvent>(
   onKeyDown?: (event: E) => void

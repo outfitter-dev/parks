@@ -31,6 +31,13 @@ import { createRoot } from "react-dom/client";
 
 import { Button } from "${path.join(repo, "packages/parks/src/components/button.tsx")}";
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "${path.join(repo, "packages/parks/src/components/combobox.tsx")}";
+import {
   Dialog as ParksDialog,
   DialogContent as ParksDialogContent,
   DialogDescription as ParksDialogDescription,
@@ -106,6 +113,18 @@ function App() {
                 <SelectItem value="canyon">Canyon</SelectItem>
               </SelectContent>
             </Select>
+            <Combobox>
+              <ComboboxInput aria-label="Parks Combobox" placeholder="Pick a tree" />
+              <ComboboxContent
+                container={baseDialogHost ?? undefined}
+                style={{ position: "fixed", top: 180, left: 120, zIndex: 60, background: "#fff" }}
+              >
+                <ComboboxList>
+                  <ComboboxItem value="Cedar">Cedar</ComboboxItem>
+                  <ComboboxItem value="Pine">Pine</ComboboxItem>
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
           </BaseDialog.Popup>
         </BaseDialog.Portal>
       </BaseDialog.Root>
@@ -299,6 +318,25 @@ try {
     await page.getByText("Base UI dialog body").click();
     await insideParksPopover.waitFor({ state: "hidden" });
     await baseDialog.waitFor();
+
+    const parksCombobox = page.getByRole("combobox", {
+      name: "Parks Combobox",
+    });
+    await page.getByRole("button", { name: "Show options" }).click();
+    await parksCombobox.fill("Ced");
+    const cedarOption = page.getByRole("option", { name: "Cedar" });
+    await cedarOption.waitFor();
+    await assertFocused(
+      parksCombobox,
+      "Filtering Parks Combobox keeps focus in the input"
+    );
+    await page.keyboard.press("Escape");
+    await cedarOption.waitFor({ state: "hidden" });
+    await baseDialog.waitFor();
+    await assertFocused(
+      parksCombobox,
+      "Escape from expanded Parks Combobox closes the list while keeping Base UI Dialog open"
+    );
 
     await page.keyboard.press("Escape");
     await baseDialog.waitFor({ state: "hidden" });
