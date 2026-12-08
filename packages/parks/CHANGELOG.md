@@ -1,5 +1,15 @@
 # @outfitter/parks
 
+## 0.10.0
+
+### Minor Changes
+
+- fb06f47: Add the `choice-box`, `choice-on` and `field-box` utilities and the `selection-foreground` colour role. Checkbox, Radio, Switch and Questionnaire choices take their checked colours from the `selection` role, and every text field, Select trigger and Input Group draws the same box. A selected table row now uses `fill`, like a selected Item or pressed Toggle. Dialog and Sheet share `DialogCloseButton`, and Menu, Select, Combobox and Tooltip popups share `listPopup`, `popupEnter` and `popupZoom` from `lib/overlay-frame`. The source checker's `selection-colour` rule now reports a primary fill under a checked state, and the new `selected-fill` rule reports a selected fill outside the shared set.
+
+### Patch Changes
+
+- fe3b55a: Tune Solar Linear strokes to the rendered icon size. A 16px glyph now has a 1.25px stroke, and a 20px glyph has a 1.5px stroke.
+
 ## 0.9.0
 
 ### Minor Changes
