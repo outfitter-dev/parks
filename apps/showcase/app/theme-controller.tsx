@@ -1,7 +1,11 @@
 "use client";
 
 import { isPaletteName, paletteNames } from "@outfitter/parks/lib/palette";
-import { compileTheme, presets } from "@outfitter/parks/lib/theme";
+import {
+  compileTheme,
+  isControlStep,
+  presets,
+} from "@outfitter/parks/lib/theme";
 
 import "dialkit/styles.css";
 import type { Mode, PresetId, PresetValues } from "@outfitter/parks/lib/theme";
@@ -51,7 +55,15 @@ const config = {
     pad: [start.shape.pad, 4, 32, 1],
     panelPad: [start.shape.panelPad, 2, 24, 1],
     textInset: [start.shape.textInset, 0, 1, 0.05],
-    control: [start.shape.control, 24, 44, 1],
+    control: {
+      type: "select",
+      options: [
+        { value: "sm", label: "sm (28px)" },
+        { value: "default", label: "default (32px)" },
+        { value: "lg", label: "lg (36px)" },
+      ],
+      default: start.shape.control,
+    },
     field: [start.shape.field, 0, 24, 1],
     smooth: [start.shape.smooth, 1, 4, 0.1],
   },
@@ -125,7 +137,12 @@ export function ThemeController() {
   setValuesRef.current = setValues;
 
   const tokens: PresetValues = {
-    shape: values.shape,
+    shape: {
+      ...values.shape,
+      control: isControlStep(values.shape.control)
+        ? values.shape.control
+        : start.shape.control,
+    },
     type: {
       font: values.type.font === "inter" ? "inter" : "allo",
       size: values.type.size,

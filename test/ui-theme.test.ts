@@ -33,4 +33,21 @@ describe("default theme", () => {
     ]);
     expect(names.filter((name) => derived.has(name))).toEqual([]);
   });
+
+  it("picks a control ladder step for --control-h in every preset", () => {
+    expect(presets.outfitter.values.shape.control).toBe("default");
+    expect(presets.linear.values.shape.control).toBe("sm");
+    expect(compileTheme(presets.outfitter.values)).toContain(
+      "--control-h: var(--control-h-default);"
+    );
+    expect(compileTheme(presets.linear.values)).toContain(
+      "--control-h: var(--control-h-sm);"
+    );
+    expect(
+      compileTheme({
+        ...defaultTheme,
+        shape: { ...defaultTheme.shape, control: "lg" },
+      })
+    ).toContain("--control-h: var(--control-h-lg);");
+  });
 });

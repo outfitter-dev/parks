@@ -110,6 +110,21 @@ describe("Avatar", () => {
     expect(html).toContain('<span aria-hidden="true">JM</span>');
     expect(html).toContain('<span class="sr-only">John Muir</span>');
   });
+
+  it("supports every control ladder size from xs to xl", () => {
+    for (const size of ["xs", "sm", "default", "lg", "xl"] as const) {
+      const html = renderToStaticMarkup(
+        createElement(
+          Avatar,
+          { size },
+          createElement(AvatarFallback, null, "JM")
+        )
+      );
+      expect(html).toContain(`data-size="${size}"`);
+      expect(html).toContain("size-(--size-h)");
+      expect(html).toContain("control-default");
+    }
+  });
 });
 
 describe("feedback announcements", () => {

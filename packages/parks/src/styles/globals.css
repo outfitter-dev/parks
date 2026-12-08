@@ -98,7 +98,14 @@
   --panel-pad-base: 0.5rem;
   --inset-ratio: 0.4;
   --corner-gap: 0.5rem;
-  --control-h: 2rem;
+  --control-h-xs: calc(var(--spacing) * 6);
+  --control-h-sm: calc(var(--spacing) * 7);
+  --control-h-default: calc(var(--spacing) * 8);
+  --control-h-lg: calc(var(--spacing) * 9);
+  --control-h-xl: calc(var(--spacing) * 10);
+  /* The theme picks a step on the control ladder: --control-h-sm (28px),
+     --control-h-default (32px), or --control-h-lg (36px). */
+  --control-h: var(--control-h-default);
   /* Linear icon stroke at the 24px reference size. */
   --icon-stroke: 1.75;
   /* Optical glyph centering (glyphs.css): how far each family of Solar
@@ -596,15 +603,15 @@
 /* The control size table, xs to xl: 24, 28, --control-h, 36 and 40px.
    Each step sets the control's height (--size-h), its glyph box
    (--size-glyph) and its label size (--size-text). Button, Toggle, Input,
-   Select and the segmented control read these and restate none of them;
-   #lib/size maps the size names onto these utilities. */
+   Select, Avatar and the segmented control read these and restate none of
+   them; #lib/size maps the size names onto these utilities. */
 @utility control-xs {
-  --size-h: calc(var(--spacing) * 6);
+  --size-h: var(--control-h-xs);
   --size-glyph: calc(var(--spacing) * 3.5);
   --size-text: var(--text-control-xs);
 }
 @utility control-sm {
-  --size-h: calc(var(--spacing) * 7);
+  --size-h: var(--control-h-sm);
   --size-glyph: calc(var(--spacing) * 4);
   --size-text: var(--text-control-small);
 }
@@ -614,12 +621,12 @@
   --size-text: var(--text-control);
 }
 @utility control-lg {
-  --size-h: calc(var(--spacing) * 9);
+  --size-h: var(--control-h-lg);
   --size-glyph: calc(var(--spacing) * 4);
   --size-text: var(--text-control);
 }
 @utility control-xl {
-  --size-h: calc(var(--spacing) * 10);
+  --size-h: var(--control-h-xl);
   --size-glyph: calc(var(--spacing) * 5);
   --size-text: var(--text-control);
 }
