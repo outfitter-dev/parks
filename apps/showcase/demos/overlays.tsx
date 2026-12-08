@@ -243,7 +243,7 @@ export function OverlaysDemo() {
         note="The command palette and quick switcher. Rows share the menu row recipe."
         className="block"
       >
-        <Command className="ring-border-muted max-w-md rounded-lg ring-1">
+        <Command className="ring-border-muted max-w-md ring-1">
           <PaletteBody />
         </Command>
         <PaletteDialog />

@@ -56,16 +56,14 @@ import { cn } from "@outfitter/parks/lib/utils";
 import { InboxIcon as InboxDuotone } from "@solar-icons/react/bold-duotone/inbox";
 import { CheckCircleIcon as CheckCircleBold } from "@solar-icons/react/bold/check-circle";
 import { InboxIcon as InboxBold } from "@solar-icons/react/bold/inbox";
-import { PauseIcon as PauseBold } from "@solar-icons/react/bold/pause";
 import { ShieldKeyholeIcon as ShieldKeyholeBold } from "@solar-icons/react/bold/shield-keyhole";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
-import { CheckIcon as CheckBold } from "@solar-icons/react/linear/check";
 import { KeyIcon } from "@solar-icons/react/linear/key";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { agents, asks, versions } from "#lib/fixtures";
+import { agents, asks } from "#lib/fixtures";
 import type { Ask } from "#lib/fixtures";
 
 import { AppFrame, PageBar } from "./app-frame";

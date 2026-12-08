@@ -14,7 +14,7 @@ import {
 } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
-const Dialog = DialogPrimitive.Dialog;
+const { Dialog } = DialogPrimitive;
 
 function DialogTrigger(
   props: ComponentProps<typeof DialogPrimitive.DialogTrigger>

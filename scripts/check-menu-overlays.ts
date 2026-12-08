@@ -1,10 +1,16 @@
 import { strict as assert } from "node:assert";
+import process from "node:process";
 
 import { chromium } from "playwright-core";
 import type { Locator, Page } from "playwright-core";
 
-const base = process.argv[2] ?? "http://localhost:3100";
-const browser = await chromium.launch();
+import { resolveShowcaseUrl } from "./showcase-server";
+
+const showcase = await resolveShowcaseUrl(process.argv[2]);
+const base = showcase.url;
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -322,4 +328,5 @@ try {
   assert.deepEqual(issues, []);
 } finally {
   await browser.close();
+  await showcase.close();
 }

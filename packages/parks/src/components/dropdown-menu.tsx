@@ -99,11 +99,12 @@ function DropdownMenuItem({
   /** The item's colour role (see #lib/tone). Defaults to neutral. */
   tone?: Tone;
 }) {
-  const tone: Tone = isTone(toneProp)
-    ? toneProp
-    : variant === "destructive"
-      ? "destructive"
-      : "neutral";
+  let tone: Tone = "neutral";
+  if (isTone(toneProp)) {
+    tone = toneProp;
+  } else if (variant === "destructive") {
+    tone = "destructive";
+  }
   return (
     <MenuPrimitive.MenuItem
       onKeyDown={(event) => {

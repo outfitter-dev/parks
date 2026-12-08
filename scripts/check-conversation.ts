@@ -4,6 +4,8 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
+import { resolveShowcaseUrl } from "./showcase-server";
+
 async function checkMessage(page: Page, baseUrl: URL) {
   await page.goto(new URL("/examples/chat", baseUrl).href);
   const user = page.locator('[data-slot="message"][data-from="you"]');
@@ -277,8 +279,11 @@ async function checkCopy(page: Page, baseUrl: URL) {
   );
 }
 
-const baseUrl = new URL(process.argv[2] ?? "http://localhost:3100");
-const browser = await chromium.launch();
+const showcase = await resolveShowcaseUrl(process.argv[2]);
+const baseUrl = new URL(showcase.url);
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
 try {
   const page = await browser.newPage({
     reducedMotion: "reduce",
@@ -296,4 +301,5 @@ try {
   );
 } finally {
   await browser.close();
+  await showcase.close();
 }

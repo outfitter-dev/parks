@@ -96,11 +96,19 @@ function linearP3(l: number, c: number, hue: number) {
   ];
 }
 
+function indexAt<T>(values: readonly T[], index: number): T {
+  const value = values[index];
+  if (value === undefined) {
+    throw new RangeError(`Index ${index} out of bounds`);
+  }
+  return value;
+}
+
 /** The most chroma Display P3 can show at this lightness and hue. */
 export function maxChroma(l: number, hue: number) {
   let low = 0;
   let high = 0.5;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 30; i += 1) {
     const mid = (low + high) / 2;
     if (linearP3(l, mid, hue).every((v) => v >= -1e-4 && v <= 1 + 1e-4)) {
       low = mid;
@@ -134,11 +142,11 @@ function warmth(hue: number) {
 export function chromaticScale(hue: number, drift: number) {
   const pull = brightest(hue) - pivot;
   return steps.map((_, index) => {
-    const h = (hue + drift * driftShare[index]! + 360) % 360;
-    const l = lightness[index]! + pull * lift[index]!;
+    const h = (hue + drift * indexAt(driftShare, index) + 360) % 360;
+    const l = indexAt(lightness, index) + pull * indexAt(lift, index);
     const c = Math.min(
-      reach[index]! * maxChroma(l, h),
-      target[index]! * (1 + warmLights[index]! * warmth(h))
+      indexAt(reach, index) * maxChroma(l, h),
+      indexAt(target, index) * (1 + indexAt(warmLights, index) * warmth(h))
     );
     return [round(l, 3), round(c, 3), round(h, 1)] as const;
   });
@@ -170,13 +178,13 @@ function number(value: number) {
 }
 
 function greyStep(name: string, index: number) {
-  const c =
-    grey.chroma[index] === 1 ? "c" : `calc(c * ${number(grey.chroma[index]!)})`;
-  return `oklch(from var(--palette-${name}) ${number(grey.lightness[index]!)} ${c} h)`;
+  const chroma = indexAt(grey.chroma, index);
+  const c = chroma === 1 ? "c" : `calc(c * ${number(chroma)})`;
+  return `oklch(from var(--palette-${name}) ${number(indexAt(grey.lightness, index))} ${c} h)`;
 }
 
 function neutralStep(index: number) {
-  return `oklch(${number(neutral.lightness[index]!)} calc(var(--neutral-tint) * ${number(neutral.tint[index]!)}) var(--neutral-hue))`;
+  return `oklch(${number(indexAt(neutral.lightness, index))} calc(var(--neutral-tint) * ${number(indexAt(neutral.tint, index))}) var(--neutral-hue))`;
 }
 
 /** The palette the brand scale points at unless a theme says otherwise. */
@@ -195,7 +203,7 @@ export function renderPalette() {
     const scale = chromaticScale(palette.hue, palette.drift);
     return steps.map(
       (step, index) =>
-        `  --color-${name}-${step}: oklch(${scale[index]!.join(" ")});`
+        `  --color-${name}-${step}: oklch(${indexAt(scale, index).join(" ")});`
     );
   });
   const neutrals = steps.map(

@@ -12,7 +12,7 @@ import {
 } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
-const AlertDialog = AlertDialogPrimitive.AlertDialog;
+const { AlertDialog } = AlertDialogPrimitive;
 
 function AlertDialogTrigger({
   ...props

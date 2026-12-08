@@ -163,6 +163,25 @@ type DataTableProps<TData extends RowData> = {
   className?: string;
 };
 
+function ariaSortValue(
+  sort: { desc: boolean } | undefined
+): "ascending" | "descending" | undefined {
+  if (!sort) {
+    return undefined;
+  }
+  return sort.desc ? "descending" : "ascending";
+}
+
+function sortIndicator(sorted: false | "asc" | "desc") {
+  if (sorted === "desc") {
+    return AltArrowDownIcon;
+  }
+  if (sorted === "asc") {
+    return AltArrowUpIcon;
+  }
+  return SortVerticalIcon;
+}
+
 function DataTable<TData extends RowData>({
   table,
   empty = "No results.",
@@ -170,7 +189,7 @@ function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   const { rows } = table.getRowModel();
   const columnCount = table.getVisibleLeafColumns().length;
-  const primarySort = table.state.sorting[0];
+  const [primarySort] = table.state.sorting;
   return (
     <Table data-slot="data-table" className={cnState(className)}>
       <TableHeader>
@@ -185,9 +204,7 @@ function DataTable<TData extends RowData>({
                 <TableHead
                   key={header.id}
                   colSpan={header.colSpan}
-                  aria-sort={
-                    sort ? (sort.desc ? "descending" : "ascending") : undefined
-                  }
+                  aria-sort={ariaSortValue(sort)}
                 >
                   {header.isPlaceholder ? null : (
                     <table.FlexRender header={header} />
@@ -243,12 +260,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
     return <div className={cnState(className)}>{title}</div>;
   }
   const sorted = column.getIsSorted();
-  const SortIcon =
-    sorted === "desc"
-      ? AltArrowDownIcon
-      : sorted === "asc"
-        ? AltArrowUpIcon
-        : SortVerticalIcon;
+  const SortIcon = sortIndicator(sorted);
   return (
     <div
       data-slot="data-table-column-header"

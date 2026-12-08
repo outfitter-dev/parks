@@ -61,7 +61,8 @@ const buttonTag = /<Button\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/gu;
 const nearby = 400;
 
 function variantOf(tag: string) {
-  return /\bvariant=(?:\{\s*)?["'`]([a-z-]+)["'`]/u.exec(tag)?.[1];
+  return /\bvariant=(?:\{\s*)?["'`](?<variant>[a-z-]+)["'`]/u.exec(tag)?.groups
+    ?.variant;
 }
 
 /** Partners an outline Button may stand beside: solid (and its aliases) or secondary. */
@@ -138,7 +139,7 @@ const classAttribute =
  * or an arbitrary [&...] selector).
  */
 const insetUtility =
-  /(?<![\w:\]*!-])((?:[\w-]+:|\[[^\]\s]*\]:)*)!?(?:ps|pe|px)-inset!?(?![\w-])/gu;
+  /(?<![\w:\]*!-])(?<variants>(?:[\w-]+:|\[[^\]\s]*\]:)*)!?(?:ps|pe|px)-inset!?(?![\w-])/gu;
 
 /**
  * A text inset on a corner slot. Frames pad evenly so a box in a corner
@@ -157,7 +158,7 @@ function* insetsOnCornerSlots(text: string) {
       continue;
     }
     for (const found of attribute[0].matchAll(insetUtility)) {
-      const variants = found[1] ?? "";
+      const variants = found.groups?.variants ?? "";
       if (/(?:^|:)\*{1,2}:|\[&/u.test(variants)) {
         continue;
       }

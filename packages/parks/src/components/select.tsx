@@ -22,7 +22,7 @@ import { controlSizeByData } from "#lib/size";
 import type { ControlSize } from "#lib/size";
 import { cnState } from "#lib/utils";
 
-const Select = SelectPrimitive.Select;
+const { Select } = SelectPrimitive;
 
 function SelectGroup({
   className,

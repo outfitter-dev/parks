@@ -159,7 +159,7 @@ function EntryLabel({
 }) {
   return (
     <>
-      {entry.icon == null ? null : (
+      {entry.icon === null || entry.icon === undefined ? null : (
         <span
           aria-hidden
           className="grid size-3.5 shrink-0 place-items-center [&>svg]:size-full"
@@ -218,8 +218,28 @@ function Entry({
 /** Changes only when what the path shows changes, so callers can pass a fresh array each render. */
 function signature(items: readonly BreadcrumbEntry[]) {
   return items
-    .map((item) => `${item.icon == null ? "" : "◆"}${item.label}`)
+    .map(
+      (item) =>
+        `${item.icon === null || item.icon === undefined ? "" : "◆"}${item.label}`
+    )
     .join("\u0000");
+}
+
+function separatorMark(separator: BreadcrumbPathProps["separator"]) {
+  if (separator === "chevron" || separator === undefined) {
+    return;
+  }
+  if (separator === "slash") {
+    return "/";
+  }
+  return separator;
+}
+
+function breadcrumbItemShrink(iconOnly: boolean, isLast: boolean) {
+  if (iconOnly) {
+    return "shrink-0";
+  }
+  return isLast ? "shrink" : "shrink-[3]";
 }
 
 /**
@@ -248,7 +268,7 @@ function BreadcrumbPath({
     Math.max(limit, fit.hidden)
   );
   const key = signature(items);
-  const rootHasIcon = items[0]?.icon != null;
+  const rootHasIcon = items[0]?.icon !== null && items[0]?.icon !== undefined;
 
   useLayoutEffect(() => {
     const row = list.current;
@@ -339,12 +359,7 @@ function BreadcrumbPath({
   }
 
   // Undefined keeps BreadcrumbSeparator's chevron.
-  const mark =
-    separator === "chevron"
-      ? undefined
-      : separator === "slash"
-        ? "/"
-        : separator;
+  const mark = separatorMark(separator);
   const folded = items.slice(1, hidden + 1);
   const last = items.length - 1;
 
@@ -405,9 +420,7 @@ function BreadcrumbPath({
             <BreadcrumbItem
               key={index}
               data-breadcrumb-index={index}
-              className={
-                iconOnly ? "shrink-0" : index === last ? "shrink" : "shrink-[3]"
-              }
+              className={breadcrumbItemShrink(iconOnly, index === last)}
             >
               <Entry
                 entry={entry}

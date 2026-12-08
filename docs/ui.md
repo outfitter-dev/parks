@@ -107,7 +107,7 @@ A piece in a frame's corner (a lead, an action, a badge, a footer button) is con
 
 The container does the placing, not the piece. Every occupant publishes its own radius as `--corner-r` (Button uses `--button-r`, a pill Badge half its height, Avatar and Mark their round or rect radius). A corner slot (`CardLead`, `CardAction`, `CardFooter`) applies the `corner-seat` utility to its children, which computes `--seat: R − --corner-r` on each child and the margin that puts it there. A 32px pill button in a footer therefore sits 4px further in than a 40px one, and nothing is hand-tuned. A new occupant only needs to set `--corner-r`; a new corner region only needs `*:corner-seat` and the margins that use `--seat`.
 
-`bun run check:corners` checks this on the built showcase (`bun run --cwd apps/showcase build` first). It measures every Card, Popover, Dialog, Alert dialog, Sheet, Item and `.panel` corner, opens overlays through their triggers, and lists each piece that is uneven, rounder than its corner, or more than 1px off concentric. CI runs it report-only until the current findings are fixed; `--strict` makes findings fail.
+`bun run check:corners` checks this on the built showcase (`bun run --cwd apps/showcase build` first). It measures every Card, Popover, Dialog, Alert dialog, Sheet, Item and `.panel` corner, opens overlays through their triggers, and fails in CI (`--strict`) on any piece that is uneven, rounder than its corner, or more than 1px off concentric.
 
 ## Sizes, toggles and segmented controls
 

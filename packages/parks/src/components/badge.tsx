@@ -189,18 +189,21 @@ type BadgeProps = Omit<RenderComponentProps<"span">, "render"> &
       }
   );
 
+function formatNumber(value: number) {
+  return new Intl.NumberFormat().format(value);
+}
+
 /** 7 · 1,234 · 99+: whole numbers, never below zero, in the reader's digits. */
 function formatCount(count: number, max: number) {
-  const format = (value: number) => new Intl.NumberFormat().format(value);
   const n = Math.max(0, Math.floor(count));
   const top = Math.max(0, Math.floor(Number.isFinite(max) ? max : 99));
   if (n <= top) {
-    return format(n);
+    return formatNumber(n);
   }
 
   return (
     <span className="inline-flex items-center gap-px">
-      <span className="text-trim">{format(top)}</span>
+      <span className="text-trim">{formatNumber(top)}</span>
       <span className="sr-only">+</span>
       <span
         aria-hidden
@@ -208,6 +211,177 @@ function formatCount(count: number, max: number) {
       />
     </span>
   );
+}
+
+type BadgeLead = "dot" | "icon" | null;
+
+function resolveBadgeLead({
+  isCount,
+  dot,
+  live,
+  icon,
+}: {
+  isCount: boolean;
+  dot?: boolean;
+  live?: boolean;
+  icon?: ReactNode;
+}): BadgeLead {
+  if (isCount) {
+    return null;
+  }
+  if (dot || live) {
+    return "dot";
+  }
+  if (icon !== null && icon !== undefined && icon !== false) {
+    return "icon";
+  }
+  return null;
+}
+
+function renderBadgeLead({
+  lead,
+  tone,
+  variant,
+  live,
+  icon,
+}: {
+  lead: "dot" | "icon";
+  tone: Tone;
+  variant: BadgeVariant;
+  live?: boolean;
+  icon?: ReactNode;
+}) {
+  if (lead === "dot") {
+    return (
+      <StatusDot
+        data-slot="badge-dot"
+        tone={tone}
+        live={Boolean(live)}
+        // On a solid fill the dot takes the text colour, or it would vanish.
+        className={
+          variant === "solid"
+            ? "size-(--badge-mark) bg-current"
+            : "size-(--badge-mark)"
+        }
+      />
+    );
+  }
+  return (
+    <span
+      data-slot="badge-icon"
+      aria-hidden
+      className="grid size-(--badge-mark) shrink-0 place-items-center [&>svg]:size-full"
+    >
+      {icon}
+    </span>
+  );
+}
+
+function resolveDismissLabel(
+  dismissLabel: string | undefined,
+  children: ReactNode
+) {
+  const custom = dismissLabel?.trim();
+  if (custom) {
+    return custom;
+  }
+  if (typeof children === "string" || typeof children === "number") {
+    const text = String(children).trim();
+    if (text) {
+      return `Remove ${text}`;
+    }
+  }
+  return "Remove";
+}
+
+function badgeLeadClasses(lead: BadgeLead, shape: BadgeProps["shape"]) {
+  if (lead === "dot") {
+    return [
+      "[--badge-mark:--spacing(1.5)]",
+      dotGap,
+      shape === "pill" ? markInset : dotInset,
+    ];
+  }
+  if (lead === "icon") {
+    return [
+      "[--badge-mark:--spacing(3)] data-[size=lg]:[--badge-mark:--spacing(4)]",
+      iconGap,
+      markInset,
+    ];
+  }
+  return [];
+}
+
+function hasBadgeChildren(children: ReactNode) {
+  return (
+    children !== null &&
+    children !== undefined &&
+    children !== false &&
+    children !== ""
+  );
+}
+
+function buildBadgeContent({
+  isCount,
+  count,
+  max,
+  lead,
+  tone,
+  variant,
+  live,
+  icon,
+  label,
+  dismissible,
+  onDismiss,
+  dismissLabel,
+  children,
+}: {
+  isCount: boolean;
+  count?: number;
+  max: number;
+  lead: BadgeLead;
+  tone: Tone;
+  variant: BadgeVariant;
+  live?: boolean;
+  icon?: ReactNode;
+  label: ReactNode;
+  dismissible: boolean;
+  onDismiss?: () => void;
+  dismissLabel?: string;
+  children?: ReactNode;
+}): ReactNode {
+  let content: ReactNode = label;
+  if (isCount && count !== undefined) {
+    content = trimLabel(formatCount(count, max));
+  } else if (lead) {
+    content = (
+      <>
+        {renderBadgeLead({ lead, tone, variant, live, icon })}
+        {label}
+      </>
+    );
+  }
+
+  if (dismissible && onDismiss) {
+    content = (
+      <>
+        {content}
+        <button
+          type="button"
+          data-slot="badge-dismiss"
+          aria-label={resolveDismissLabel(dismissLabel, children)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDismiss();
+          }}
+          className={badgeDismiss.button}
+        >
+          <CloseIcon aria-hidden />
+        </button>
+      </>
+    );
+  }
+  return content;
 }
 
 function Badge({
@@ -234,80 +408,30 @@ function Badge({
     isTone(toneProp) ? toneProp : undefined
   );
   const isCount = typeof count === "number" && Number.isFinite(count);
-  const lead = isCount
-    ? null
-    : dot || live
-      ? "dot"
-      : icon != null && icon !== false
-        ? "icon"
-        : null;
-  const empty =
-    !isCount &&
-    !lead &&
-    (children == null || children === false || children === "");
-
-  const label = trimLabel(children, badgeLabelClass);
-  const dismissible = !isCount && onDismiss != null;
-  const labelText =
-    typeof children === "string" || typeof children === "number"
-      ? String(children).trim()
-      : undefined;
-  let content: ReactNode = label;
-  if (isCount) {
-    content = trimLabel(formatCount(count, max));
-  } else if (lead) {
-    content = (
-      <>
-        {lead === "dot" ? (
-          <StatusDot
-            data-slot="badge-dot"
-            tone={tone}
-            live={Boolean(live)}
-            // On a solid fill the dot takes the text colour, or it would vanish.
-            className={
-              variant === "solid"
-                ? "size-(--badge-mark) bg-current"
-                : "size-(--badge-mark)"
-            }
-          />
-        ) : (
-          <span
-            data-slot="badge-icon"
-            aria-hidden
-            className="grid size-(--badge-mark) shrink-0 place-items-center [&>svg]:size-full"
-          >
-            {icon}
-          </span>
-        )}
-        {label}
-      </>
-    );
+  const lead = resolveBadgeLead({ isCount, dot, live, icon });
+  if (!isCount && !lead && !hasBadgeChildren(children)) {
+    // Nothing to say (no text, no count, no mark): no empty pill either.
+    return null;
   }
 
-  if (dismissible && onDismiss) {
-    content = (
-      <>
-        {content}
-        <button
-          type="button"
-          data-slot="badge-dismiss"
-          aria-label={
-            dismissLabel?.trim() ||
-            (labelText ? `Remove ${labelText}` : "Remove")
-          }
-          onClick={(event) => {
-            event.stopPropagation();
-            onDismiss();
-          }}
-          className={badgeDismiss.button}
-        >
-          <CloseIcon aria-hidden />
-        </button>
-      </>
-    );
-  }
+  const dismissible = !isCount && onDismiss !== undefined;
+  const content = buildBadgeContent({
+    isCount,
+    count,
+    max,
+    lead,
+    tone,
+    variant,
+    live,
+    icon,
+    label: trimLabel(children, badgeLabelClass),
+    dismissible,
+    onDismiss,
+    dismissLabel,
+    children,
+  });
 
-  const element = renderComponent({
+  return renderComponent({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
@@ -320,12 +444,7 @@ function Badge({
             ring,
           }),
           "data-[tone=destructive]:focus-visible:ring-invalid-ring",
-          lead === "dot" && "[--badge-mark:--spacing(1.5)]",
-          lead === "dot" && dotGap,
-          lead === "icon" &&
-            "[--badge-mark:--spacing(3)] data-[size=lg]:[--badge-mark:--spacing(4)]",
-          lead === "icon" && iconGap,
-          lead === "dot" && shape !== "pill" ? dotInset : markInset,
+          ...badgeLeadClasses(lead, shape),
           dismissible && badgeDismiss.box,
           className
         ),
@@ -348,9 +467,6 @@ function Badge({
       tone,
     },
   });
-
-  // Nothing to say (no text, no count, no mark): no empty pill either.
-  return empty ? null : element;
 }
 
 export { Badge, badgeDismiss, badgeLabelClass, badgeVariants };

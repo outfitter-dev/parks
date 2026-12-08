@@ -19,9 +19,9 @@ const statusDotVariants = cva(
   {
     variants: {
       size: {
-        xs: "size-1.5",
-        sm: "size-2",
-        md: "size-2.5",
+        xs: "size-1.5 [--corner-r:--spacing(0.75)]",
+        sm: "size-2 [--corner-r:--spacing(1)]",
+        md: "size-2.5 [--corner-r:--spacing(1.25)]",
       },
       variant: {
         default: "",
