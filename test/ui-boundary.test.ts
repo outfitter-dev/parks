@@ -47,6 +47,10 @@ describe("packages/parks boundary", () => {
     expect(sources.length).toBeGreaterThan(0);
   });
 
+  it("does not depend on @base-ui/react at runtime", () => {
+    expect(declared.has("@base-ui/react")).toBe(false);
+  });
+
   for (const [alias, mapping] of aliases) {
     // An alias maps to one path, or to one path per condition (types, default).
     const targets =
@@ -97,7 +101,7 @@ describe("packages/parks boundary", () => {
     });
 
     if (name.endsWith(".tsx")) {
-      // Base UI passes className as a function of state; cn() would drop it.
+      // UI SDK passes className as a function of state; cn() would drop it.
       it(`${name} merges className with cnState`, () => {
         expect(text, name).not.toMatch(/\bcn\([^;]*\bclassName\s*\)/);
       });

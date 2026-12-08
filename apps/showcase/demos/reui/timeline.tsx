@@ -2,8 +2,8 @@
 
 // From the ReUI registry (reui.io, base-nova style). Workbench exploration only.
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
+import { mergeProps, renderComponent } from "@outfitter/parks/lib/render";
+import type { RenderComponentProps } from "@outfitter/parks/lib/render";
 import { cn } from "@outfitter/parks/lib/utils";
 import { createContext, useCallback, useContext, useState } from "react";
 
@@ -27,7 +27,7 @@ const useTimeline = () => {
 };
 
 // Components
-interface TimelineProps extends useRender.ComponentProps<"div"> {
+interface TimelineProps extends RenderComponentProps<"div"> {
   defaultValue?: number;
   value?: number;
   onValueChange?: (value: number) => void;
@@ -72,7 +72,7 @@ function Timeline({
     <TimelineContext.Provider
       value={{ activeStep: currentStep, setActiveStep }}
     >
-      {useRender({
+      {renderComponent({
         defaultTagName: "div",
         render,
         props: mergeProps<"div">(defaultProps, props),
@@ -87,14 +87,14 @@ function TimelineContent({
   render,
   children,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: RenderComponentProps<"div">) {
   const defaultProps = {
     className: cn("text-muted-foreground text-sm", className),
     "data-slot": "timeline-content",
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     render,
     props: mergeProps<"div">(defaultProps, props),
@@ -102,7 +102,7 @@ function TimelineContent({
 }
 
 // TimelineDate
-type TimelineDateProps = useRender.ComponentProps<"time">;
+type TimelineDateProps = RenderComponentProps<"time">;
 
 function TimelineDate({
   className,
@@ -119,7 +119,7 @@ function TimelineDate({
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "time",
     render,
     props: mergeProps<"time">(defaultProps, props),
@@ -132,14 +132,14 @@ function TimelineHeader({
   render,
   children,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: RenderComponentProps<"div">) {
   const defaultProps = {
     className: cn(className),
     "data-slot": "timeline-header",
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     render,
     props: mergeProps<"div">(defaultProps, props),
@@ -147,7 +147,7 @@ function TimelineHeader({
 }
 
 // TimelineIndicator
-type TimelineIndicatorProps = useRender.ComponentProps<"div">;
+type TimelineIndicatorProps = RenderComponentProps<"div">;
 
 function TimelineIndicator({
   className,
@@ -165,7 +165,7 @@ function TimelineIndicator({
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     render,
     props: mergeProps<"div">(defaultProps, props),
@@ -173,7 +173,7 @@ function TimelineIndicator({
 }
 
 // TimelineItem
-interface TimelineItemProps extends useRender.ComponentProps<"div"> {
+interface TimelineItemProps extends RenderComponentProps<"div"> {
   step: number;
 }
 
@@ -196,7 +196,7 @@ function TimelineItem({
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     render,
     props: mergeProps<"div">(defaultProps, props),
@@ -209,7 +209,7 @@ function TimelineSeparator({
   render,
   children,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: RenderComponentProps<"div">) {
   const defaultProps = {
     "aria-hidden": true,
     className: cn(
@@ -220,7 +220,7 @@ function TimelineSeparator({
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     render,
     props: mergeProps<"div">(defaultProps, props),
@@ -233,14 +233,14 @@ function TimelineTitle({
   render,
   children,
   ...props
-}: useRender.ComponentProps<"h3">) {
+}: RenderComponentProps<"h3">) {
   const defaultProps = {
     className: cn("text-sm font-medium", className),
     "data-slot": "timeline-title",
     children,
   };
 
-  return useRender({
+  return renderComponent({
     defaultTagName: "h3",
     render,
     props: mergeProps<"h3">(defaultProps, props),

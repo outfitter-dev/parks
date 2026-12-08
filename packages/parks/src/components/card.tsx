@@ -1,7 +1,5 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
@@ -14,6 +12,8 @@ import {
   headerMeta,
   headerTitle,
 } from "#lib/header";
+import { mergeProps, renderComponent } from "#lib/render";
+import type { RenderComponentProps } from "#lib/render";
 import { cnState } from "#lib/utils";
 
 /*
@@ -53,7 +53,7 @@ const cardVariants = cva(
   }
 );
 
-type CardProps = useRender.ComponentProps<"div"> &
+type CardProps = RenderComponentProps<"div"> &
   VariantProps<typeof cardVariants> & {
     size?: "sm" | "default" | "lg";
     /** The selected look uses the primary color. */
@@ -79,7 +79,7 @@ function Card({
   render,
   ...props
 }: CardProps) {
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     props: mergeProps<"div">(
       { className: cnState(cardVariants({ variant }), className) },
@@ -127,8 +127,8 @@ function CardTitle({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">) {
-  return useRender({
+}: RenderComponentProps<"div">) {
+  return renderComponent({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
@@ -151,8 +151,8 @@ function CardTarget({
   render,
   stretch = false,
   ...props
-}: useRender.ComponentProps<"button"> & { stretch?: boolean }) {
-  return useRender({
+}: RenderComponentProps<"button"> & { stretch?: boolean }) {
+  return renderComponent({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {

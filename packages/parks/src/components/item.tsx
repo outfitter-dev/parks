@@ -1,12 +1,12 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { Separator } from "#components/separator";
+import { mergeProps, renderComponent } from "#lib/render";
+import type { RenderComponentProps } from "#lib/render";
 import { cnState } from "#lib/utils";
 
 /*
@@ -42,8 +42,8 @@ function ItemGroup({
   variant = "open",
   render,
   ...props
-}: useRender.ComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) {
-  return useRender({
+}: RenderComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) {
+  return renderComponent({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
@@ -93,7 +93,7 @@ const itemVariants = cva(
   }
 );
 
-type ItemProps = useRender.ComponentProps<"div"> &
+type ItemProps = RenderComponentProps<"div"> &
   VariantProps<typeof itemVariants> & {
     /** The current or picked row: a quiet fill, and `data-selected`. */
     selected?: boolean;
@@ -117,7 +117,7 @@ function Item({
   render,
   ...props
 }: ItemProps) {
-  return useRender({
+  return renderComponent({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
@@ -205,8 +205,8 @@ function ItemTarget({
   render,
   stretch = false,
   ...props
-}: useRender.ComponentProps<"button"> & { stretch?: boolean }) {
-  return useRender({
+}: RenderComponentProps<"button"> & { stretch?: boolean }) {
+  return renderComponent({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {

@@ -1,11 +1,11 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
+import { mergeProps, renderComponent } from "#lib/render";
+import type { RenderComponentProps } from "#lib/render";
 import { cnState } from "#lib/utils";
 
 /*
@@ -76,8 +76,8 @@ function EmptyTitle({
   className,
   render,
   ...props
-}: useRender.ComponentProps<"div">) {
-  return useRender({
+}: RenderComponentProps<"div">) {
+  return renderComponent({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {

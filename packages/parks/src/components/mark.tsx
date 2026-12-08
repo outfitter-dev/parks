@@ -1,10 +1,10 @@
 "use client";
 
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
+import { mergeProps, renderComponent } from "#lib/render";
+import type { RenderComponentProps } from "#lib/render";
 import { isTone } from "#lib/tone";
 import type { Tone } from "#lib/tone";
 import { cnState } from "#lib/utils";
@@ -50,7 +50,7 @@ const markVariants = cva(
   }
 );
 
-type MarkProps = useRender.ComponentProps<"span"> &
+type MarkProps = RenderComponentProps<"span"> &
   VariantProps<typeof markVariants> & {
     /** The colour role. Defaults to neutral. */
     tone?: Tone;
@@ -76,7 +76,7 @@ function Mark({
 }: MarkProps) {
   const resolvedTone = isTone(tone) ? tone : "neutral";
   const resolvedVariant = selected ? "solid" : (variant ?? "tint");
-  return useRender({
+  return renderComponent({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
