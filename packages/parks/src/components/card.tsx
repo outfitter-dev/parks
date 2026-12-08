@@ -219,7 +219,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-content"
       className={cnState(
-        "px-(--corner-gap) [--radius:var(--field-radius)] [--text-offset:calc(var(--frame-space)*(1+var(--inset-ratio))-var(--corner-gap))] [&_:is([data-slot=field],[data-slot=field-label],[data-slot=progress],[data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=input-group]):not([data-slot=field]_*,[data-slot=field-label]_*,[data-slot=input-group]_*)]:mx-(--text-offset) [&_:is([data-slot=field],[data-slot=field-label],[data-slot=progress],[data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=input-group]):not([data-slot=field]_*,[data-slot=field-label]_*,[data-slot=input-group]_*)]:w-[calc(100%-2*var(--text-offset))]",
+        "card-content px-(--card-content-px) [&_:is([data-slot=field],[data-slot=field-label],[data-slot=progress],[data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=input-group]):not([data-slot=field]_*,[data-slot=field-label]_*,[data-slot=input-group]_*)]:mx-(--text-offset) [&_:is([data-slot=field],[data-slot=field-label],[data-slot=progress],[data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=input-group]):not([data-slot=field]_*,[data-slot=field-label]_*,[data-slot=input-group]_*)]:w-[calc(100%-2*var(--text-offset))]",
         className
       )}
       {...props}
