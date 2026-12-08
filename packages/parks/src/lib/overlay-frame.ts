@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from "react";
+
 const popupSurface =
   "isolate z-50 bg-popover text-popover-foreground outline-hidden";
 
@@ -36,3 +38,41 @@ export const centeredDialogFrame =
 /** The tinted action bar that closes a Dialog or Alert Dialog. */
 export const dialogFooter =
   "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-fill-subtle p-4 sm:flex-row sm:justify-end";
+
+/**
+ * Stops `Escape` from bubbling out of a Parks overlay into an outer overlay
+ * managed by another library (such as Base UI), which ignores
+ * `defaultPrevented` and relies on propagation stopping.
+ */
+export function isolateOverlayEscape<E extends KeyboardEvent>(
+  onKeyDown?: (event: E) => void
+): (event: E) => void {
+  return (event) => {
+    onKeyDown?.(event);
+    if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+      event.stopPropagation();
+      event.nativeEvent.stopPropagation();
+    }
+  };
+}
+
+/**
+ * Stops `Escape` from bubbling out of a trigger (such as SelectTrigger) that
+ * handles `Escape` directly while its popup is expanded, letting `Escape` pass
+ * through when closed.
+ */
+export function isolateExpandedTriggerEscape<E extends KeyboardEvent>(
+  onKeyDown?: (event: E) => void
+): (event: E) => void {
+  return (event) => {
+    onKeyDown?.(event);
+    if (
+      event.key === "Escape" &&
+      !event.nativeEvent.isComposing &&
+      event.currentTarget.getAttribute("aria-expanded") === "true"
+    ) {
+      event.stopPropagation();
+      event.nativeEvent.stopPropagation();
+    }
+  };
+}

@@ -8,6 +8,7 @@ import {
   centeredDialogFrame,
   dialogBackdrop,
   dialogFooter,
+  isolateOverlayEscape,
 } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
@@ -40,6 +41,7 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent> & {
   size?: "default" | "sm";
@@ -56,6 +58,7 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        onKeyDown={isolateOverlayEscape(onKeyDown)}
       />
     </>
   );

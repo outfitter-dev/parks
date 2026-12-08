@@ -4,7 +4,7 @@ import * as PopoverPrimitive from "@ui-sdk/react/popover";
 import * as React from "react";
 
 import { header, headerDescription, headerTitle } from "#lib/header";
-import { floatingPanel } from "#lib/overlay-frame";
+import { floatingPanel, isolateOverlayEscape } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
 const Popover = PopoverPrimitive.Popover;
@@ -24,6 +24,7 @@ function PopoverContent({
   side = "bottom",
   sideOffset = 4,
   variant = "default",
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.PopoverContent> & {
   /** A frame preserves the surrounding page typography and shell geometry. */
@@ -46,6 +47,7 @@ function PopoverContent({
         className
       )}
       {...props}
+      onKeyDown={isolateOverlayEscape(onKeyDown)}
     />
   );
 }

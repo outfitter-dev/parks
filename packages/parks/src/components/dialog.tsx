@@ -10,6 +10,7 @@ import {
   centeredDialogFrame,
   dialogBackdrop,
   dialogFooter,
+  isolateOverlayEscape,
 } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
@@ -71,6 +72,7 @@ function DialogContent<Payload>({
   className,
   children,
   showCloseButton = true,
+  onKeyDown,
   ...props
 }: Omit<
   ComponentProps<typeof DialogPrimitive.DialogContent<Payload>>,
@@ -90,6 +92,7 @@ function DialogContent<Payload>({
           className
         )}
         {...props}
+        onKeyDown={isolateOverlayEscape(onKeyDown)}
       >
         {children}
         {showCloseButton && <DialogCloseButton className="top-2 right-2" />}

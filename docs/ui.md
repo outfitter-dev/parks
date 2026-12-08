@@ -93,7 +93,7 @@ Keep the frame noninteractive. Place a `CardTarget` (a native button by default,
 
 Use `PopoverContent variant="frame"` for a floating panel that shares the surrounding shell’s typography, corners and shadow. The shell owns the anchor, dimensions and positioning.
 
-Hover timing belongs on `Popover`; pass the anchor element to `PopoverContent` when positioning against something other than the trigger. Popup parts portal themselves; set `container` when the portal needs a different host. Give an icon-only tooltip trigger its own accessible name.
+Hover timing belongs on `Popover`; pass the anchor element to `PopoverContent` when positioning against something other than the trigger. Popup parts portal themselves; set `container` when the portal needs a different host (for example, inside an external modal overlay such as a Base UI Dialog that marks `document.body` siblings inert). Parks overlays stop `Escape` propagation once handled so dismissing a nested overlay leaves an outer overlay open. Give an icon-only tooltip trigger its own accessible name.
 
 `AlertDialog` uses the Dialog frame and initially focuses `AlertDialogCancel`. The application owns the consequential action and decides when it closes. `Sheet` uses SDK Dialog so its edge stays on `SheetContent`; it supports touch controls and outside taps, not swipe dismissal. `Command` keeps cmdk for its ranking and force-mounted items and uses the SDK-backed Dialog frame when opened as a palette.
 

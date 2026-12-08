@@ -36,6 +36,8 @@
     "check:corners": "bun scripts/check-corners.ts",
     "check:focus": "bun scripts/check-focus.ts --strict",
     "check:assemblies": "bun scripts/check-assemblies.ts --strict",
+    "check:coexistence": "bun scripts/check-overlay-coexistence.ts",
+    "check:forms": "bun scripts/check-form-controls.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
     "deploy": "bun run build && bun run check:registry-npm && cf deploy apps/showcase/out",
@@ -43,6 +45,7 @@
     "lint:icons": "bun scripts/lint-icons.ts"
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
     "@changesets/cli": "3.0.3",
     "@tailwindcss/cli": "4.3.5",
     "@types/node": "26.6.6",

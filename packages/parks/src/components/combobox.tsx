@@ -4,7 +4,8 @@ import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CloseIcon } from "@solar-icons/react/linear/close";
 import * as ComboboxPrimitive from "@ui-sdk/react/combobox";
-import type { ComponentProps, ReactNode } from "react";
+import { createContext, useContext, useState } from "react";
+import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 
 import {
   badgeDismiss,
@@ -19,7 +20,7 @@ import {
 } from "#components/input-group";
 import { groupLabel } from "#lib/header";
 import { trimLabel } from "#lib/label";
-import { listPopup } from "#lib/overlay-frame";
+import { isolateOverlayEscape, listPopup } from "#lib/overlay-frame";
 import {
   comboboxRowState,
   menuRowIndicator,
@@ -28,8 +29,54 @@ import {
 } from "#lib/row";
 import { cnState } from "#lib/utils";
 
-const Combobox = ComboboxPrimitive.Combobox;
+type ComboboxCloseHandle = Pick<
+  ReturnType<typeof ComboboxPrimitive.createComboboxController>,
+  "close" | "isOpen"
+>;
+
+const ComboboxControllerContext = createContext<ComboboxCloseHandle | null>(
+  null
+);
+
+function Combobox<T = string, Multiple extends boolean | undefined = false>(
+  props: ComponentProps<typeof ComboboxPrimitive.Combobox<T, Multiple>>
+) {
+  const [fallback] = useState(() =>
+    ComboboxPrimitive.createComboboxController()
+  );
+  const resolved = props.controller ?? fallback;
+  return (
+    <ComboboxControllerContext.Provider value={resolved}>
+      <ComboboxPrimitive.Combobox<T, Multiple>
+        {...props}
+        controller={resolved}
+      />
+    </ComboboxControllerContext.Provider>
+  );
+}
+
 const ComboboxValue = ComboboxPrimitive.ComboboxValue;
+
+function useComboboxEscape(
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
+) {
+  const controller = useContext(ComboboxControllerContext);
+  return (event: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(event);
+    if (
+      event.key !== "Escape" ||
+      event.nativeEvent.isComposing ||
+      !controller?.isOpen()
+    ) {
+      return;
+    }
+    if (controller.close({ reason: "escape-key", event: event.nativeEvent })) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.nativeEvent.stopPropagation();
+    }
+  };
+}
 
 function ComboboxTrigger({
   className,
@@ -87,6 +134,7 @@ function ComboboxInput({
   showClear = false,
   triggerLabel = "Show options",
   clearLabel = "Clear",
+  onKeyDown,
   ...props
 }: Omit<ComponentProps<typeof ComboboxPrimitive.ComboboxInput>, "className"> & {
   children?: ReactNode;
@@ -99,12 +147,14 @@ function ComboboxInput({
   /** Accessible name for the button that clears the field. */
   clearLabel?: string;
 }) {
+  const handleKeyDown = useComboboxEscape(onKeyDown);
   return (
     <InputGroup className={cnState("w-auto", className)}>
       <ComboboxPrimitive.ComboboxInput
         render={<InputGroupInput />}
         disabled={disabled}
         {...props}
+        onKeyDown={handleKeyDown}
       />
       <InputGroupAddon align="inline-end">
         {showTrigger && (
@@ -131,6 +181,7 @@ function ComboboxContent({
   sideOffset = 6,
   align = "start",
   alignOffset = 0,
+  onKeyDown,
   ...props
 }: ComponentProps<typeof ComboboxPrimitive.ComboboxContent>) {
   return (
@@ -146,6 +197,7 @@ function ComboboxContent({
         className
       )}
       {...props}
+      onKeyDown={isolateOverlayEscape(onKeyDown)}
     />
   );
 }
@@ -317,13 +369,16 @@ function ComboboxChip<T>({
 
 function ComboboxChipsInput({
   className,
+  onKeyDown,
   ...props
 }: ComponentProps<typeof ComboboxPrimitive.ComboboxInput>) {
+  const handleKeyDown = useComboboxEscape(onKeyDown);
   return (
     <ComboboxPrimitive.ComboboxInput
       data-slot="combobox-chip-input"
       className={cnState("min-w-16 flex-1 outline-none", className)}
       {...props}
+      onKeyDown={handleKeyDown}
     />
   );
 }

@@ -4,6 +4,7 @@ import * as SheetPrimitive from "@ui-sdk/react/dialog";
 import * as React from "react";
 
 import { DialogCloseButton } from "#components/dialog";
+import { isolateOverlayEscape } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
 // Drawer owns its edge at the root; Sheet keeps the existing content-side contract.
@@ -42,6 +43,7 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  onKeyDown,
   ...props
 }: Omit<
   React.ComponentProps<typeof SheetPrimitive.DialogContent>,
@@ -62,6 +64,7 @@ function SheetContent({
           className
         )}
         {...props}
+        onKeyDown={isolateOverlayEscape(onKeyDown)}
       >
         {children}
         {showCloseButton && (
