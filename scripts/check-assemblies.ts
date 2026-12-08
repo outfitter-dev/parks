@@ -15,8 +15,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-const SRC = path.join(import.meta.dirname, "../packages/parks/src");
+const REPO = path.join(import.meta.dirname, "..");
+const SRC = path.join(REPO, "packages/parks/src");
+const SHOWCASE = path.join(REPO, "apps/showcase");
 const MIN_SHARED = 10;
+const SKIP_DIRS = new Set(["node_modules", ".next", "out", "reui"]);
 
 /** Repeats that are deliberate, keyed by the sorted pair of files. */
 const ACCEPTED: Readonly<Record<string, string>> = {
@@ -53,13 +56,37 @@ interface Cluster {
 
 const classToken = /^[a-z*[\]@-][\w\-[\]:/=*>&.()!,%#@+]*$/u;
 
-function classStrings(dir: string): ClassString[] {
-  const found: ClassString[] = [];
-  for (const name of readdirSync(dir).toSorted()) {
-    if (!/\.tsx?$/u.test(name)) {
+function sourceFiles(dir: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true }).toSorted(
+    (a, b) => a.name.localeCompare(b.name)
+  )) {
+    if (SKIP_DIRS.has(entry.name)) {
       continue;
     }
-    const source = readFileSync(path.join(dir, name), "utf-8");
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      found.push(...sourceFiles(full));
+    } else if (/\.tsx?$/u.test(entry.name)) {
+      found.push(full);
+    }
+  }
+  return found;
+}
+
+function displayName(file: string): string {
+  const rel = path.relative(REPO, file);
+  if (rel.startsWith("packages/parks/src/")) {
+    return path.basename(file);
+  }
+  return rel.replace(/^apps\/showcase\//u, "showcase/");
+}
+
+function classStrings(dir: string): ClassString[] {
+  const found: ClassString[] = [];
+  for (const file of sourceFiles(dir)) {
+    const name = displayName(file);
+    const source = readFileSync(file, "utf-8");
     for (const match of source.matchAll(/["`]([^"`\n]{30,})["`]/gu)) {
       const classes = new Set(
         (match[1] ?? "").split(/\s+/u).filter((token) => classToken.test(token))
@@ -108,12 +135,69 @@ function clusters(strings: readonly ClassString[]): Cluster[] {
   );
 }
 
+/**
+ * Raw `<button>`, `<input>` or `<a>` elements in showcase demos that are
+ * deliberate (not wrapped in a Parks primitive via `render={...}`), keyed by
+ * `file:tag`.
+ */
+const ACCEPTED_RAW_CONTROLS: Readonly<Record<string, string>> = {
+  "showcase/demos/compositions.tsx:button":
+    "AskProgress renders a clickable segmented progress strip; Progress is non-interactive.",
+  "showcase/demos/content.tsx:a":
+    "Inline anchor inside a Prose paragraph demonstrating link styling.",
+  "showcase/demos/surfaces/blog.tsx:a":
+    "Editorial post index wraps multi-column cover/date/dek layouts in full-block links.",
+  "showcase/demos/surfaces/docs.tsx:a":
+    "On-this-page table-of-contents rail uses a left border track rather than NavItem pill fills.",
+};
+
+interface RawControl {
+  readonly file: string;
+  readonly line: number;
+  readonly tag: "a" | "button" | "input";
+}
+
+function rawControls(dir: string): RawControl[] {
+  const found: RawControl[] = [];
+  for (const file of sourceFiles(dir)) {
+    const name = displayName(file);
+    const source = readFileSync(file, "utf-8");
+    for (const match of source.matchAll(/<(button|input|a)\b/gu)) {
+      const raw = match[1];
+      if (raw !== "a" && raw !== "button" && raw !== "input") {
+        continue;
+      }
+      const tag = raw;
+      const before = source.slice(Math.max(0, match.index - 40), match.index);
+      // Skip JSX comments/docstrings and Parks `render={<a />}` / `render={<button />}` overrides.
+      if (/render=\{\s*$/u.test(before) || /[`*]\s*$/u.test(before)) {
+        continue;
+      }
+      found.push({
+        file: name,
+        line: source.slice(0, match.index).split("\n").length,
+        tag,
+      });
+    }
+  }
+  return found;
+}
+
 const found = clusters([
   ...classStrings(path.join(SRC, "components")),
   ...classStrings(path.join(SRC, "lib")),
+  ...classStrings(path.join(SHOWCASE, "app")),
+  ...classStrings(path.join(SHOWCASE, "demos")),
+  ...classStrings(path.join(SHOWCASE, "registry")),
 ]);
 const open = found.filter(
   (cluster) => ACCEPTED[cluster.files.join(" + ")] === undefined
+);
+
+const controls = rawControls(path.join(SHOWCASE, "demos"));
+const openControls = controls.filter(
+  (control) =>
+    ACCEPTED_RAW_CONTROLS[`${control.file}:${control.tag}`] === undefined
 );
 
 for (const cluster of found) {
@@ -126,13 +210,25 @@ for (const cluster of found) {
     console.log(`    why: ${reason}`);
   }
 }
+for (const control of controls) {
+  const reason = ACCEPTED_RAW_CONTROLS[`${control.file}:${control.tag}`];
+  console.log(
+    `${reason === undefined ? "RAW_CONTROL" : "accepted"}  <${control.tag}>  ${control.file}:${control.line}`
+  );
+  if (reason !== undefined) {
+    console.log(`    why: ${reason}`);
+  }
+}
 console.log(
-  `Assemblies: ${found.length} repeated clusters of ${MIN_SHARED}+ classes, ${open.length} not accepted`
+  `Assemblies: ${found.length} repeated clusters of ${MIN_SHARED}+ classes (${open.length} not accepted), ${controls.length} raw demo controls (${openControls.length} not accepted)`
 );
 
-if (process.argv.includes("--strict") && open.length > 0) {
+if (
+  process.argv.includes("--strict") &&
+  (open.length > 0 || openControls.length > 0)
+) {
   console.error(
-    "Move each repeated cluster into a shared utility or lib helper, or add it to ACCEPTED with the reason."
+    "Move each repeated cluster into a shared utility or lib helper, replace raw demo controls with Parks primitives, or add a documented exception."
   );
   process.exit(1);
 }
