@@ -79,7 +79,6 @@ const parserOptions: ParserOptions = {
 };
 
 const CLASS_HELPERS = new Set(["cn", "cnState", "clsx", "cx", "twMerge"]);
-const CLASS_TOKEN = /^[a-z*[\]@-][\w\-[\]:/=*>&.()!,%#@+]*$/u;
 const TYPOGRAPHY_TOKEN =
   /^(?:text-(?:xs|sm|base|lg|\d?xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|trim|trim-start|ui-[a-z-]+)(?:\/[\w.-]+)?|font-|leading-|tracking-|uppercase|lowercase|capitalize|normal-case|italic|not-italic|underline|no-underline|line-through|underline-offset-|truncate|line-clamp-|whitespace-|tabular-nums|antialiased|label-lift)/u;
 const SPACING_TOKEN =
@@ -87,9 +86,40 @@ const SPACING_TOKEN =
 const COLOUR_TOKEN =
   /^(?:bg-|text-|border-(?!0\b|2\b|4\b|8\b|x\b|y\b|t\b|b\b|l\b|r\b|s\b|e\b|solid|dashed|dotted|double|none|collapse|separate)|ring-(?!0\b|1\b|2\b|3\b|4\b|8\b|inset\b)|inset-ring-(?!0\b|1\b|2\b)|fill-|stroke-(?!0\b|1\b|2\b)|outline-(?!none|hidden|0\b|1\b|2\b|4\b|offset-)|decoration-(?!solid|double|dotted|dashed|wavy|\d)|accent-|caret-|from-|via-|to-|shadow(?:-|$)|opacity-)/u;
 
+/** Strips leading Tailwind variant prefixes while preserving colons inside `[...]` and `(...)`. */
 function stripVariants(token: string): string {
-  const index = token.lastIndexOf(":");
-  return index === -1 ? token : token.slice(index + 1);
+  let bracketDepth = 0;
+  let parenDepth = 0;
+  let quote: string | null = null;
+  let lastSeparator = -1;
+
+  for (let index = 0; index < token.length; index += 1) {
+    const ch = token[index];
+    if (ch === "\\") {
+      index += 1;
+      continue;
+    }
+    if (quote !== null) {
+      if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "[") {
+      bracketDepth += 1;
+    } else if (ch === "]") {
+      bracketDepth = Math.max(0, bracketDepth - 1);
+    } else if (ch === "(") {
+      parenDepth += 1;
+    } else if (ch === ")") {
+      parenDepth = Math.max(0, parenDepth - 1);
+    } else if (ch === ":" && bracketDepth === 0 && parenDepth === 0) {
+      lastSeparator = index;
+    }
+  }
+  return lastSeparator === -1 ? token : token.slice(lastSeparator + 1);
 }
 
 function classifyToken(token: string): ClassGroupCategory {
@@ -165,7 +195,7 @@ function normalizeClasses(chunks: readonly string[]): string[] {
   const tokens = new Set<string>();
   for (const chunk of chunks) {
     for (const raw of chunk.split(/\s+/u)) {
-      if (raw.length > 0 && CLASS_TOKEN.test(raw)) {
+      if (raw.length > 0) {
         tokens.add(raw);
       }
     }

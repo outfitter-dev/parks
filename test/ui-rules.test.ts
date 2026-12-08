@@ -434,6 +434,69 @@ describe("repeated class groups", () => {
     ).toBe(true);
   });
 
+  it("keeps numeric breakpoints, quoted selectors, and bracketed type hints intact", () => {
+    const files = [
+      {
+        file: "a.tsx",
+        content: `function A() {
+          return (
+            <>
+              <div className="flex 2xl:grid" />
+              <a className='[&[aria-current="page"]]:font-medium text-sm' />
+              <div className="hover:bg-[color:var(--panel)] text-card-foreground" />
+            </>
+          );
+        }`,
+      },
+      {
+        file: "b.tsx",
+        content: `function B() {
+          return (
+            <>
+              <div className="2xl:grid flex" />
+              <div className="flex 2xl:grid" />
+              <a className='text-sm [&[aria-current="page"]]:font-medium' />
+              <a className='text-sm [&[aria-current="page"]]:font-medium' />
+              <div className="text-card-foreground hover:bg-[color:var(--panel)]" />
+              <div className="hover:bg-[color:var(--panel)] text-card-foreground" />
+            </>
+          );
+        }`,
+      },
+    ];
+
+    const findings = findRepeatedClassGroups(files);
+    expect(findings.map((item) => item.classList)).toContain("2xl:grid flex");
+    expect(findings.map((item) => item.classList)).toContain(
+      '[&[aria-current="page"]]:font-medium text-sm'
+    );
+    const colourGroup = findings.find(
+      (item) =>
+        item.classList === "hover:bg-[color:var(--panel)] text-card-foreground"
+    );
+    expect(colourGroup).toMatchObject({
+      category: "colour",
+      tokenizable: true,
+    });
+  });
+
+  it("rejects malformed numeric thresholds in parks check", () => {
+    const repo = path.join(import.meta.dirname, "..");
+    const run = spawnSync(
+      process.execPath,
+      [
+        path.join(repo, "packages/parks/src/rules/cli.ts"),
+        "check",
+        "--min-count",
+        "2.5",
+        path.join(repo, "apps/showcase/demos/examples"),
+      ],
+      { encoding: "utf8" }
+    );
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain("--min-count expects a positive integer");
+  });
+
   it("reports advisories in parks check --json without failing exit code", () => {
     const repo = path.join(import.meta.dirname, "..");
     const run = spawnSync(

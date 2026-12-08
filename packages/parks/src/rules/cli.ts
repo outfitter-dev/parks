@@ -39,8 +39,9 @@ function files(target: string): string[] {
 }
 
 function parsePositiveInt(flag: string, raw: string | undefined): number {
-  const parsed = Number.parseInt(raw ?? "", 10);
-  if (!Number.isInteger(parsed) || parsed < 1) {
+  const value = raw?.trim() ?? "";
+  const parsed = Number(value);
+  if (!/^\+?\d+$/u.test(value) || !Number.isSafeInteger(parsed) || parsed < 1) {
     throw new Error(`${flag} expects a positive integer`);
   }
   return parsed;
