@@ -4,11 +4,11 @@ import { CheckCircleIcon } from "@solar-icons/react/bold/check-circle";
 import { CloseCircleIcon } from "@solar-icons/react/bold/close-circle";
 import { DangerTriangleIcon } from "@solar-icons/react/bold/danger-triangle";
 import { InfoCircleIcon } from "@solar-icons/react/bold/info-circle";
-import { CloseIcon } from "@solar-icons/react/linear/close";
 import * as ToastPrimitive from "@ui-sdk/react/toast";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "#components/button";
+import { CloseButton } from "#components/close-button";
 import { Spinner } from "#components/spinner";
 import { cnState } from "#lib/utils";
 
@@ -124,7 +124,11 @@ function ToastAction({
 function ToastClose({
   className,
   children,
-  render = <Button variant="ghost" size={children ? "sm" : "icon-sm"} />,
+  render = children ? (
+    <Button variant="ghost" size="sm" />
+  ) : (
+    <CloseButton className="relative after:absolute after:-inset-2 after:content-['']" />
+  ),
   ...props
 }: ComponentProps<typeof ToastPrimitive.ToastClose>) {
   return (
@@ -133,12 +137,13 @@ function ToastClose({
       aria-label={children ? undefined : "Close toast"}
       render={render}
       className={cnState(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        children &&
+          "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className
       )}
       {...props}
     >
-      {children ?? <CloseIcon aria-hidden="true" />}
+      {children}
     </ToastPrimitive.ToastClose>
   );
 }

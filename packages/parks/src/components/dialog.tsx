@@ -1,10 +1,10 @@
 "use client";
 
-import { CloseIcon } from "@solar-icons/react/linear/close";
 import * as DialogPrimitive from "@ui-sdk/react/dialog";
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "#components/button";
+import { CloseButton } from "#components/close-button";
 import { header, headerDescription, headerTitle } from "#lib/header";
 import {
   centeredDialogFrame,
@@ -31,8 +31,9 @@ function DialogClose(
 }
 
 /**
- * The corner close button of an overlay. Dialog and Sheet both render this one,
- * and each passes only where it sits.
+ * The corner close button of an overlay. Dialog and Sheet both render this one;
+ * `corner-seat` derives its inset from `--frame-radius` and the button's own
+ * `--corner-r` (`--seat = R − r`).
  */
 function DialogCloseButton({
   className,
@@ -40,18 +41,17 @@ function DialogCloseButton({
 }: ComponentProps<typeof DialogPrimitive.DialogClose>) {
   return (
     <DialogClose
+      aria-label="Close"
       render={
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className={cnState("absolute", className)}
+        <CloseButton
+          className={cnState(
+            "corner-seat absolute top-(--seat) end-(--seat)",
+            className
+          )}
         />
       }
       {...props}
-    >
-      <CloseIcon aria-hidden="true" />
-      <span className="sr-only">Close</span>
-    </DialogClose>
+    />
   );
 }
 
@@ -95,7 +95,7 @@ function DialogContent<Payload>({
         onKeyDown={isolateOverlayEscape(onKeyDown)}
       >
         {children}
-        {showCloseButton && <DialogCloseButton className="top-2 right-2" />}
+        {showCloseButton && <DialogCloseButton />}
       </DialogPrimitive.DialogContent>
     </>
   );

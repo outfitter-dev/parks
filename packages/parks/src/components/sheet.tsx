@@ -67,12 +67,7 @@ function SheetContent({
         onKeyDown={isolateOverlayEscape(onKeyDown)}
       >
         {children}
-        {showCloseButton && (
-          <DialogCloseButton
-            data-slot="sheet-close"
-            className="top-3 right-3"
-          />
-        )}
+        {showCloseButton && <DialogCloseButton data-slot="sheet-close" />}
       </SheetPrimitive.DialogContent>
     </>
   );
