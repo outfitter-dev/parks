@@ -7,7 +7,7 @@ import { header, headerDescription, headerTitle } from "#lib/header";
 import { floatingPanel, isolateOverlayEscape } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
-const Popover = PopoverPrimitive.Popover;
+const { Popover } = PopoverPrimitive;
 
 function PopoverTrigger(
   props: React.ComponentProps<typeof PopoverPrimitive.PopoverTrigger>

@@ -121,7 +121,8 @@ async function pagination(page: Page, url: string) {
 
   const lastLink = navigation.getByRole("link", { name: "Page 12" });
   const tabPromise = page.context().waitForEvent("page");
-  await lastLink.click({ modifiers: ["Control"] });
+  const openTabModifier = process.platform === "darwin" ? "Meta" : "Control";
+  await lastLink.click({ modifiers: [openTabModifier] });
   const tab = await tabPromise;
   await tab.waitForURL("**/groups?page=12#*");
   await tab

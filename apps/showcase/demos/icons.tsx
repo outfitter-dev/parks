@@ -61,7 +61,6 @@ import { MicrophoneIcon as MicrophoneSolid } from "@solar-icons/react/bold/micro
 import { PaletteIcon as PaletteSolid } from "@solar-icons/react/bold/palette";
 import { PanelLeftCloseIcon as PanelLeftCloseSolid } from "@solar-icons/react/bold/panel-left-close";
 import { PanelLeftOpenIcon as PanelLeftOpenSolid } from "@solar-icons/react/bold/panel-left-open";
-import { PauseIcon as PauseSolid } from "@solar-icons/react/bold/pause";
 import { PenIcon as PenSolid } from "@solar-icons/react/bold/pen";
 import { PenNewSquareIcon as PenNewSquareSolid } from "@solar-icons/react/bold/pen-new-square";
 import { RepeatIcon as RepeatSolid } from "@solar-icons/react/bold/repeat";
@@ -147,7 +146,6 @@ import { PaletteIcon as PaletteLinear } from "@solar-icons/react/linear/palette"
 import { PanelLeftCloseIcon as PanelLeftCloseLinear } from "@solar-icons/react/linear/panel-left-close";
 import { PanelLeftOpenIcon as PanelLeftOpenLinear } from "@solar-icons/react/linear/panel-left-open";
 import { PaperclipIcon as PaperclipLinear } from "@solar-icons/react/linear/paperclip";
-import { PauseIcon as PauseLinear } from "@solar-icons/react/linear/pause";
 import { PenIcon as PenLinear } from "@solar-icons/react/linear/pen";
 import { PenNewSquareIcon as PenNewSquareLinear } from "@solar-icons/react/linear/pen-new-square";
 import { RefreshIcon as RefreshLinear } from "@solar-icons/react/linear/refresh";
@@ -309,7 +307,6 @@ const icons = [
     solid: PanelLeftOpenSolid,
   },
   { name: "paperclip", linear: PaperclipLinear, solid: PaperclipLinear },
-  { name: "pause", linear: PauseLinear, solid: PauseSolid },
   { name: "pen", linear: PenLinear, solid: PenSolid },
   {
     name: "pen-new-square",

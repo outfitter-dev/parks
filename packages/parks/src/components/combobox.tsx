@@ -56,7 +56,7 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>(
   );
 }
 
-const ComboboxValue = ComboboxPrimitive.ComboboxValue;
+const { ComboboxValue } = ComboboxPrimitive;
 
 function useComboboxEscape(
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void

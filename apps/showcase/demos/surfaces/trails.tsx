@@ -261,21 +261,26 @@ export function TrailsSurface() {
               <CardHeader>
                 <CardTitle>Composes and fires</CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-2 px-(--frame-space)">
-                <Node label="agent.get" kind="trail" />
-                <ArrowRightIcon className="text-muted-foreground size-4" />
-                <Node label="ask.create" kind="trail" current />
-                <ArrowRightIcon className="text-muted-foreground size-4" />
-                <Node label="board" kind="resource" />
-                <ArrowRightIcon className="text-muted-foreground size-4" />
-                <Node label="ask.opened" kind="signal" />
+              <CardContent className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Node label="agent.get" kind="trail" />
+                  <ArrowRightIcon className="text-muted-foreground size-4" />
+                  <Node label="ask.create" kind="trail" current />
+                  <ArrowRightIcon className="text-muted-foreground size-4" />
+                  <Node label="board" kind="resource" />
+                  <ArrowRightIcon className="text-muted-foreground size-4" />
+                  <Node label="ask.opened" kind="signal" />
+                </div>
+                <p className="text-muted-foreground text-xs">
+                  Reads 1 contract · writes 1 resource · fires 1 signal
+                </p>
               </CardContent>
             </Card>
             <Card size="sm">
               <CardHeader>
                 <CardTitle>Warden</CardTitle>
               </CardHeader>
-              <CardContent className="flex items-start gap-2 px-(--frame-space)">
+              <CardContent className="flex items-start gap-2">
                 <DangerTriangleIcon className="text-warning-strong mt-0.5 size-4 shrink-0" />
                 <span>
                   <span className="font-mono text-xs">

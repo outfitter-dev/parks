@@ -169,7 +169,7 @@ function TaskCard({ task }: { task: Task }) {
         <CardDescription className="mt-0 truncate text-xs">
           {task.project}
         </CardDescription>
-        <CardAction className="size-4 justify-center">
+        <CardAction>
           {task.lane === "working" ? (
             <HaloSignal label={`${task.agent} is working`} />
           ) : (
@@ -301,7 +301,7 @@ export function BoardSurface() {
             >
               {lanes.map((lane) => (
                 <div key={lane.id} className="flex flex-col gap-2">
-                  <span className="text-muted-foreground flex items-center gap-2 px-1">
+                  <span className="text-muted-foreground flex items-center gap-2 px-1 pt-0.75">
                     {lane.title}
                     <Badge
                       count={
@@ -310,11 +310,13 @@ export function BoardSurface() {
                       className="ms-auto"
                     />
                   </span>
-                  {tasks
-                    .filter((task) => task.lane === lane.id)
-                    .map((task) => (
-                      <TaskCard key={task.title} task={task} />
-                    ))}
+                  <div className="grid flex-1 gap-2 @3xl:grid-rows-2">
+                    {tasks
+                      .filter((task) => task.lane === lane.id)
+                      .map((task) => (
+                        <TaskCard key={task.title} task={task} />
+                      ))}
+                  </div>
                 </div>
               ))}
             </Card>
@@ -337,58 +339,56 @@ export function BoardSurface() {
                 <CardTitle>Linked</CardTitle>
                 <CardDescription>Objects this run touches</CardDescription>
               </CardHeader>
-              <CardContent className="px-(--frame-space)">
-                <ItemGroup variant="open" className="gap-1">
-                  <Item size="xs" className="px-0">
-                    <ItemMedia variant="icon">
-                      <GitBranchIcon className="text-muted-foreground" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle className="font-normal">denali#91</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                      <Badge tone="warning" dot>
-                        Changes requested
-                      </Badge>
-                    </ItemActions>
-                  </Item>
-                  <Item size="xs" className="px-0">
-                    <ItemMedia variant="icon">
-                      <CodeSquareIcon className="text-muted-foreground" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle className="font-normal">CI · check</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                      <Badge
-                        tone="info"
-                        icon={
-                          <HaloSignal
-                            size={12}
-                            label="Running"
-                            className="text-tone-mark"
-                          />
-                        }
-                      >
-                        2 of 4
-                      </Badge>
-                    </ItemActions>
-                  </Item>
-                  <Item size="xs" className="px-0">
-                    <ItemMedia variant="icon">
-                      <CheckCircleIcon className="text-muted-foreground" />
-                    </ItemMedia>
-                    <ItemContent>
-                      <ItemTitle className="font-normal">DENA-44</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                      <Badge tone="info" live>
-                        In progress
-                      </Badge>
-                    </ItemActions>
-                  </Item>
-                </ItemGroup>
-              </CardContent>
+              <ItemGroup variant="open" className="gap-1">
+                <Item size="xs">
+                  <ItemMedia variant="icon">
+                    <GitBranchIcon className="text-muted-foreground" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle className="font-normal">denali#91</ItemTitle>
+                  </ItemContent>
+                  <ItemActions>
+                    <Badge tone="warning" dot>
+                      Changes requested
+                    </Badge>
+                  </ItemActions>
+                </Item>
+                <Item size="xs">
+                  <ItemMedia variant="icon">
+                    <CodeSquareIcon className="text-muted-foreground" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle className="font-normal">CI · check</ItemTitle>
+                  </ItemContent>
+                  <ItemActions>
+                    <Badge
+                      tone="info"
+                      icon={
+                        <HaloSignal
+                          size={12}
+                          label="Running"
+                          className="text-tone-mark"
+                        />
+                      }
+                    >
+                      2 of 4
+                    </Badge>
+                  </ItemActions>
+                </Item>
+                <Item size="xs">
+                  <ItemMedia variant="icon">
+                    <CheckCircleIcon className="text-muted-foreground" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle className="font-normal">DENA-44</ItemTitle>
+                  </ItemContent>
+                  <ItemActions>
+                    <Badge tone="info" live>
+                      In progress
+                    </Badge>
+                  </ItemActions>
+                </Item>
+              </ItemGroup>
             </Card>
           </div>
         </div>

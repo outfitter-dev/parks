@@ -6,7 +6,7 @@ import type { ComponentProps } from "react";
 import { floatingPanel, isolateOverlayEscape } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
-const HoverCard = HoverCardPrimitive.HoverCard;
+const { HoverCard } = HoverCardPrimitive;
 
 function HoverCardTrigger(
   props: ComponentProps<typeof HoverCardPrimitive.HoverCardTrigger>

@@ -57,6 +57,9 @@ jobs:
       - run: bun scripts/check-questionnaire.ts
       - run: bun run check:forms
       - run: bun run check:coexistence
+      - run: bun run check:navigation
+      - run: bun run check:overlays
+      - run: bun run check:conversation
       # Measures rendered buttons and badges against the optical spacing model.
       - run: bun run check:spacing
       # Fails when the generated glyph offsets no longer match the Solar glyphs.
@@ -64,10 +67,8 @@ jobs:
       # Focuses every element on the built showcase: one indicator each, in a shared shape.
       - run: bun run check:focus
       - run: bun run check:assemblies
-      # Report-only until the findings it lists are fixed (docs/ui.md, "Corners").
-      - name: Corners (report only)
-        continue-on-error: true
-        run: bun run check:corners
+      # Measures every Card, Popover, Dialog, Alert dialog, Sheet, Item and .panel corner.
+      - run: bun run check:corners
       # Report-only: contrast findings warn but do not block a merge.
       - name: Contrast (report only)
         continue-on-error: true

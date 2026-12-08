@@ -25,7 +25,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cnState(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
+        "frame flex size-full flex-col overflow-hidden bg-popover p-1 text-popover-foreground [--frame-pad:--spacing(2)]",
         className
       )}
       {...props}
@@ -51,7 +51,7 @@ function CommandDialog({
     <Dialog {...props}>
       <DialogContent
         className={cnState(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          "top-1/3 translate-y-0 overflow-hidden p-0 [--frame-pad:--spacing(2)]",
           className
         )}
         showCloseButton={showCloseButton}

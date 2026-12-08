@@ -8,7 +8,7 @@ Parks is MIT licensed (see `LICENSE`). It includes or depends on the following t
 | --- | --- | --- | --- |
 | shadcn/ui components, adapted | `packages/parks/src/components` (started from the shadcn CLI, base flavour) | [shadcn-ui/ui](https://github.com/shadcn-ui/ui), © 2023 shadcn | MIT |
 | shadcn utility classes | `packages/parks/src/styles/shadcn-utilities.css` | shadcn 4.23.0 `dist/tailwind.css`, © 2023 shadcn | MIT |
-| ReUI components: file type, icon stack, icon tile, scrollspy, stepper, timeline | `apps/showcase/demos/reui` (showcase only, not published) | [keenthemes/reui](https://github.com/keenthemes/reui) free components, © KeenThemes Inc. | MIT |
+| ReUI components: file type, timeline | `apps/showcase/demos/reui` (showcase only, not published) | [keenthemes/reui](https://github.com/keenthemes/reui) free components, © KeenThemes Inc. | MIT |
 
 The ReUI pieces above are from the public, MIT-licensed ReUI repository.
 

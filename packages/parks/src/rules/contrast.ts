@@ -153,8 +153,6 @@ function probeContrast({
     element.remove();
     return colour;
   };
-  const transparent = (colour: string) =>
-    /^rgba\(0, 0, 0, 0\)$|^transparent$/u.test(colour);
   const page = surfaceOf("background");
   const card = surfaceOf("card");
   const samples: Sample[] = [];
@@ -163,7 +161,7 @@ function probeContrast({
     const text = textOf(pair.text, pair.tone);
     const base = pair.tone ? [page, card] : [page];
     let invalid: string | undefined;
-    if (transparent(surface)) {
+    if (/^rgba\(0, 0, 0, 0\)$|^transparent$/u.test(surface)) {
       invalid = `--${pair.surface} does not resolve to a colour`;
     } else if (text === sentinel) {
       invalid = `--${pair.text} does not resolve to a colour`;

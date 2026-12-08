@@ -241,6 +241,45 @@ function isAstNode(value: unknown): value is Node {
   );
 }
 
+function extractOpeningElementOccurrences(
+  node: Extract<Node, { type: "JSXOpeningElement" }>,
+  file: string,
+  component: string,
+  occurrences: RawOccurrence[]
+): void {
+  for (const attr of node.attributes) {
+    if (
+      !isJSXAttribute(attr) ||
+      !isJSXIdentifier(attr.name, { name: "className" }) ||
+      !attr.value
+    ) {
+      continue;
+    }
+    let chunks: string[] = [];
+    if (isStringLiteral(attr.value)) {
+      chunks = [attr.value.value];
+    } else if (
+      isJSXExpressionContainer(attr.value) &&
+      attr.value.expression.type !== "JSXEmptyExpression"
+    ) {
+      chunks = extractStaticStrings(attr.value.expression);
+    }
+    const classes = normalizeClasses(chunks);
+    if (classes.length > 0) {
+      occurrences.push({
+        classes,
+        location: {
+          file,
+          line: attr.loc?.start.line ?? node.loc?.start.line ?? 1,
+          component,
+        },
+      });
+    }
+  }
+}
+
+const AST_METADATA_KEYS = new Set(["loc", "start", "end", "extra"]);
+
 function scanFile(file: string, content: string): RawOccurrence[] {
   let ast: Node;
   try {
@@ -264,44 +303,11 @@ function scanFile(file: string, content: string): RawOccurrence[] {
     const nextComponent = enclosingComponent(node) ?? currentComponent;
 
     if (isJSXOpeningElement(node)) {
-      for (const attr of node.attributes) {
-        if (
-          !isJSXAttribute(attr) ||
-          !isJSXIdentifier(attr.name, { name: "className" }) ||
-          !attr.value
-        ) {
-          continue;
-        }
-        let chunks: string[] = [];
-        if (isStringLiteral(attr.value)) {
-          chunks = [attr.value.value];
-        } else if (
-          isJSXExpressionContainer(attr.value) &&
-          attr.value.expression.type !== "JSXEmptyExpression"
-        ) {
-          chunks = extractStaticStrings(attr.value.expression);
-        }
-        const classes = normalizeClasses(chunks);
-        if (classes.length > 0) {
-          occurrences.push({
-            classes,
-            location: {
-              file,
-              line: attr.loc?.start.line ?? node.loc?.start.line ?? 1,
-              component: nextComponent,
-            },
-          });
-        }
-      }
+      extractOpeningElementOccurrences(node, file, nextComponent, occurrences);
     }
 
     for (const [key, value] of Object.entries(node)) {
-      if (
-        key === "loc" ||
-        key === "start" ||
-        key === "end" ||
-        key === "extra"
-      ) {
+      if (AST_METADATA_KEYS.has(key)) {
         continue;
       }
       visit(value, nextComponent);

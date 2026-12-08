@@ -248,7 +248,7 @@ function Sidebar() {
         <CardHeader>
           <CardTitle>Who to follow</CardTitle>
         </CardHeader>
-        <ItemGroup role="list">
+        <ItemGroup variant="list" role="list">
           {suggested.map((person) => (
             <Item key={person.handle} size="sm" role="listitem">
               <ItemMedia>
