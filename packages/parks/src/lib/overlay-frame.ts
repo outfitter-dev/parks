@@ -33,11 +33,11 @@ export const dialogBackdrop =
   "fixed inset-0 isolate z-50 bg-overlay duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0";
 
 export const centeredDialogFrame =
-  "fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-border-muted duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95";
+  "frame fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 bg-popover p-4 text-popover-foreground ring-1 ring-border-muted duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95";
 
 /** The tinted action bar that closes a Dialog or Alert Dialog. */
 export const dialogFooter =
-  "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-fill-subtle p-4 sm:flex-row sm:justify-end";
+  "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-frame border-t bg-fill-subtle p-4 sm:flex-row sm:justify-end";
 
 /**
  * Stops `Escape` from bubbling out of a Parks overlay into an outer overlay

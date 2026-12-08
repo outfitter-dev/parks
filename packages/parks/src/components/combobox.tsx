@@ -12,6 +12,7 @@ import {
   badgeLabelClass,
   badgeVariants,
 } from "#components/badge";
+import { CloseButton } from "#components/close-button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -112,17 +113,15 @@ function ComboboxClear({
       data-slot="combobox-clear"
       aria-label="Clear"
       render={
-        <InputGroupButton
-          variant="ghost"
+        <CloseButton
           size="icon-xs"
           data-combobox-clear=""
+          className="rounded-md p-0 shadow-none has-[>svg]:p-0"
         />
       }
       className={cnState(className)}
       {...props}
-    >
-      <CloseIcon aria-hidden="true" className="pointer-events-none" />
-    </ComboboxPrimitive.ComboboxClear>
+    />
   );
 }
 

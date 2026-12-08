@@ -115,8 +115,8 @@ function SelectContent({
         <AltArrowUpIcon aria-hidden="true" />
       </SelectPrimitive.SelectScrollUpArrow>
       {/* Scroll arrows overlay the list so showing them can't shift the aligned row. */}
-      {/* The list inset covers the trigger edge when an end option is aligned. */}
-      <SelectPrimitive.SelectList className="max-h-(--select-list-height) overflow-x-hidden overflow-y-auto overscroll-contain px-[calc(var(--spacing)+1px)] py-1.5">
+      {/* The even inset (1px inset-ring + --spacing) matches Menu/Combobox p-1 + outer ring and aligns SelectItem text with SelectTrigger. */}
+      <SelectPrimitive.SelectList className="max-h-(--select-list-height) overflow-x-hidden overflow-y-auto overscroll-contain p-[calc(var(--spacing)+1px)]">
         {children}
       </SelectPrimitive.SelectList>
       <SelectPrimitive.SelectScrollDownArrow
