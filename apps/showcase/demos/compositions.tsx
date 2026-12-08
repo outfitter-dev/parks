@@ -225,14 +225,7 @@ function markFor(
  * Tray is the stacked box set in a muted tray, so it takes the stacked rows.
  */
 const stackedBox =
-  "gap-0 overflow-hidden rounded-lg border border-border-muted bg-card";
-const stackedRow =
-  "rounded-none border-x-0 border-t-0 border-b-border-muted last:border-b-0 data-checked:border-b-border-muted data-checked:bg-brand-fill data-checked:ring-0 hover:data-checked:bg-brand-fill";
-const choiceClass: Record<OptionStyle, string> = {
-  cards: "",
-  stacked: stackedRow,
-  tray: stackedRow,
-};
+  "overflow-hidden rounded-lg border border-border-muted bg-card";
 
 function OptionText({ option }: { option: Ask["options"][number] }) {
   return (
@@ -283,7 +276,8 @@ function AskOptions({
   const choices = (
     <QuestionnaireChoices
       aria-label="Options"
-      className={boxed && !inBox ? stackedBox : boxed ? "gap-0" : undefined}
+      variant={boxed ? "list" : "default"}
+      className={boxed && !inBox ? stackedBox : undefined}
     >
       {ask.options.map((option, index) => {
         const mark = markFor(
@@ -304,7 +298,6 @@ function AskOptions({
             onChange={() => toggle(option.label)}
             mark={passMark ? mark.content : undefined}
             tone={tone}
-            className={choiceClass[look.style]}
           >
             <OptionText option={option} />
           </QuestionnaireChoice>
@@ -434,13 +427,13 @@ function AskSubtext({
         <>
           {" "}
           Or{" "}
-          <button
-            type="button"
+          <Button
+            variant="link"
             onClick={() => setReplying(true)}
-            className="text-foreground decoration-border-strong hover:decoration-foreground underline underline-offset-4"
+            className="text-foreground decoration-border-strong hover:decoration-foreground h-auto p-0 font-normal underline underline-offset-4"
           >
             reply in chat
-          </button>
+          </Button>
           .
         </>
       ) : null}

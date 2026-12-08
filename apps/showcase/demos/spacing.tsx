@@ -2,6 +2,8 @@
 
 import { Badge } from "@outfitter/parks/components/badge";
 import { Button } from "@outfitter/parks/components/button";
+import { Checkbox } from "@outfitter/parks/components/checkbox";
+import { Label } from "@outfitter/parks/components/label";
 import { cn } from "@outfitter/parks/lib/utils";
 import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
@@ -173,14 +175,13 @@ function ButtonComparison() {
       note="Before: padding 2px inside the end radius, 12/14/16/16px glyphs, 4/4/6/6px gaps, a 14px lg label. After: the label's end space is the air around its capitals, glyphs are 16/16/20/24px, the gap is 0.6 of the glyph's inset, and lg labels are 16px. Turn on Inspect to read the numbers."
     >
       <div className="flex w-full flex-col gap-6">
-        <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
+        <Label className="flex items-center gap-2 text-xs font-normal">
+          <Checkbox
             checked={compact}
-            onChange={(event) => setCompact(event.target.checked)}
+            onCheckedChange={(checked) => setCompact(checked === true)}
           />
           Show the after column at compact density
-        </label>
+        </Label>
         {(["pill", "rect"] as const).map((shape) => (
           <div key={shape} className="flex flex-col gap-3">
             <h3 className="text-sm font-medium">
