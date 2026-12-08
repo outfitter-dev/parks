@@ -19,7 +19,11 @@ import {
 } from "#components/input-group";
 import { groupLabel } from "#lib/header";
 import { trimLabel } from "#lib/label";
-import { listPopup } from "#lib/overlay-frame";
+import {
+  isolateExpandedTriggerEscape,
+  isolateOverlayEscape,
+  listPopup,
+} from "#lib/overlay-frame";
 import {
   comboboxRowState,
   menuRowIndicator,
@@ -87,6 +91,7 @@ function ComboboxInput({
   showClear = false,
   triggerLabel = "Show options",
   clearLabel = "Clear",
+  onKeyDown,
   ...props
 }: Omit<ComponentProps<typeof ComboboxPrimitive.ComboboxInput>, "className"> & {
   children?: ReactNode;
@@ -105,6 +110,7 @@ function ComboboxInput({
         render={<InputGroupInput />}
         disabled={disabled}
         {...props}
+        onKeyDown={isolateExpandedTriggerEscape(onKeyDown)}
       />
       <InputGroupAddon align="inline-end">
         {showTrigger && (
@@ -131,6 +137,7 @@ function ComboboxContent({
   sideOffset = 6,
   align = "start",
   alignOffset = 0,
+  onKeyDown,
   ...props
 }: ComponentProps<typeof ComboboxPrimitive.ComboboxContent>) {
   return (
@@ -146,6 +153,7 @@ function ComboboxContent({
         className
       )}
       {...props}
+      onKeyDown={isolateOverlayEscape(onKeyDown)}
     />
   );
 }

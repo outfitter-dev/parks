@@ -7,7 +7,11 @@ import * as SelectPrimitive from "@ui-sdk/react/select";
 import type { ComponentProps, ReactNode } from "react";
 
 import { groupLabel } from "#lib/header";
-import { listPopup } from "#lib/overlay-frame";
+import {
+  isolateExpandedTriggerEscape,
+  isolateOverlayEscape,
+  listPopup,
+} from "#lib/overlay-frame";
 import {
   comboboxRowState,
   menuRowIndicator,
@@ -50,6 +54,7 @@ function SelectTrigger({
   className,
   size = "default",
   children,
+  onKeyDown,
   ...props
 }: Omit<ComponentProps<typeof SelectPrimitive.SelectTrigger>, "children"> & {
   children?: ReactNode;
@@ -65,6 +70,7 @@ function SelectTrigger({
         className
       )}
       {...props}
+      onKeyDown={isolateExpandedTriggerEscape(onKeyDown)}
     >
       {children}
       <AltArrowDownIcon
@@ -82,6 +88,7 @@ function SelectContent({
   sideOffset = 4,
   align = "start",
   alignItemWithTrigger = true,
+  onKeyDown,
   ...props
 }: Omit<ComponentProps<typeof SelectPrimitive.SelectContent>, "children"> & {
   children: ReactNode;
@@ -100,6 +107,7 @@ function SelectContent({
         className
       )}
       {...props}
+      onKeyDown={isolateOverlayEscape(onKeyDown)}
     >
       <SelectPrimitive.SelectScrollUpArrow
         className={cnState(scrollArrow, "top-0")}

@@ -165,6 +165,8 @@ async function otp(page: Page) {
     "Enter the eight digits shown on the device."
   );
   assert.equal(await code.getAttribute("autocomplete"), "one-time-code");
+  assert.equal(await code.getAttribute("inputmode"), "numeric");
+  assert.equal(await code.getAttribute("maxlength"), "8");
   await verify.click();
   assert.equal(await submitted.textContent(), "", "empty code does not submit");
   await form.getByText("Device code", { exact: true }).click();
@@ -172,12 +174,20 @@ async function otp(page: Page) {
   assert.equal(await slots.nth(0).getAttribute("data-active"), "");
 
   await page.evaluate(() => navigator.clipboard.writeText("0012-3456"));
-  await code.press("Control+v");
+  await code.press("ControlOrMeta+v");
   assert.equal(await code.inputValue(), "00123456");
   assert.equal(await slotText(), "00123456");
   await verify.click();
+  const waitEmptySlots = () =>
+    page.waitForFunction(() => {
+      const els = document.querySelectorAll(
+        '[aria-label="Device verification"] [data-slot=otp-input-slot]'
+      );
+      return els.length > 0 && [...els].every((el) => el.textContent === "");
+    });
   assert.equal(await submitted.textContent(), "00123456");
   await reset.click();
+  await waitEmptySlots();
   assert.equal(await code.inputValue(), "");
   assert.equal(await slotText(), "");
 
@@ -198,6 +208,22 @@ async function otp(page: Page) {
   assert.equal(await slotText(), "00006789");
   await verify.click();
   assert.equal(await submitted.textContent(), "00006789");
+
+  // WebKit/Safari AutoFill may set a formatted value and dispatch a plain input Event.
+  await reset.click();
+  await waitEmptySlots();
+  assert.equal(await code.inputValue(), "");
+  await code.evaluate((element) => {
+    if (!(element instanceof HTMLInputElement)) {
+      throw new TypeError("Device code must use a native input");
+    }
+    element.value = "0042-9010";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  assert.equal(await code.inputValue(), "00429010");
+  assert.equal(await slotText(), "00429010");
+  await verify.click();
+  assert.equal(await submitted.textContent(), "00429010");
 }
 
 async function formExamples(page: Page) {

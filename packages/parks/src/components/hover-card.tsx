@@ -3,7 +3,7 @@
 import * as HoverCardPrimitive from "@ui-sdk/react/hover-card";
 import type { ComponentProps } from "react";
 
-import { floatingPanel } from "#lib/overlay-frame";
+import { floatingPanel, isolateOverlayEscape } from "#lib/overlay-frame";
 import { cnState } from "#lib/utils";
 
 const HoverCard = HoverCardPrimitive.HoverCard;
@@ -25,6 +25,7 @@ function HoverCardContent({
   sideOffset = 4,
   align = "center",
   alignOffset = 4,
+  onKeyDown,
   ...props
 }: ComponentProps<typeof HoverCardPrimitive.HoverCardContent>) {
   return (
@@ -40,6 +41,7 @@ function HoverCardContent({
         className
       )}
       {...props}
+      onKeyDown={isolateOverlayEscape(onKeyDown)}
     />
   );
 }

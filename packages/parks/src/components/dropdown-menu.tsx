@@ -6,7 +6,7 @@ import * as MenuPrimitive from "@ui-sdk/react/menu";
 import * as React from "react";
 
 import { groupLabel } from "#lib/header";
-import { listPopup } from "#lib/overlay-frame";
+import { isolateOverlayEscape, listPopup } from "#lib/overlay-frame";
 import {
   menuRow,
   menuRowFocusChildren,
@@ -33,6 +33,7 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   className,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
   return (
@@ -48,6 +49,7 @@ function DropdownMenuContent({
         className
       )}
       {...props}
+      onKeyDown={isolateOverlayEscape(onKeyDown)}
     />
   );
 }
