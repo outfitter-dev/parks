@@ -32,6 +32,34 @@ function isPlainRecord(value: unknown): value is AnyProps {
   return typeof value === "object" && value !== null;
 }
 
+const REACT_LAZY = Symbol.for("react.lazy");
+
+type LazyWrapper = {
+  $$typeof: symbol;
+  _init: (payload: unknown) => unknown;
+  _payload: unknown;
+};
+
+function isLazyWrapper(value: unknown): value is LazyWrapper {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "$$typeof" in value &&
+    value.$$typeof === REACT_LAZY &&
+    "_init" in value &&
+    typeof value._init === "function" &&
+    "_payload" in value
+  );
+}
+
+function unwrapLazy(value: unknown): unknown {
+  let current = value;
+  while (isLazyWrapper(current)) {
+    current = current._init(current._payload);
+  }
+  return current;
+}
+
 /**
  * Merges prop objects left-to-right. Later props win, except `className`,
  * `style`, `ref` (merged via `@ui-sdk/react/primitive`), and event handlers
@@ -148,12 +176,22 @@ export function renderComponent<
     };
   }
 
-  if (React.isValidElement(render)) {
-    const targetProps = isPlainRecord(render.props) ? render.props : {};
-    return React.cloneElement(render, mergeProps(resolvedProps, targetProps));
+  if (typeof render === "function") {
+    return renderElement(defaultTagName, resolvedProps, render, state);
   }
 
-  return renderElement(defaultTagName, resolvedProps, render, state);
+  const resolvedRender = unwrapLazy(render);
+  if (React.isValidElement(resolvedRender)) {
+    const targetProps = isPlainRecord(resolvedRender.props)
+      ? resolvedRender.props
+      : {};
+    return React.cloneElement(
+      resolvedRender,
+      mergeProps(resolvedProps, targetProps)
+    );
+  }
+
+  return renderElement(defaultTagName, resolvedProps, undefined, state);
 }
 
 export type { RenderProp } from "@ui-sdk/react/primitive";

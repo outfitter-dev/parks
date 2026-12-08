@@ -103,4 +103,52 @@ describe("ButtonGroupText render composition", () => {
     expect(nativeEvent.defaultPrevented).toBe(true);
     expect(calls).toEqual(["link", "wrapper"]);
   });
+
+  it("runs the wrapper click when a lazy render target cancels navigation", () => {
+    const calls: string[] = [];
+    const captureClick =
+      vi.fn<(handler: ComponentProps<"a">["onClick"]) => void>();
+    function Link({ onClick, ...props }: ComponentProps<"a">) {
+      captureClick(onClick);
+      return <a {...props} onClick={onClick} />;
+    }
+
+    const lazyTarget = {
+      $$typeof: Symbol.for("react.lazy"),
+      _payload: (
+        <Link
+          href="/audit"
+          onClick={(event) => {
+            calls.push("link");
+            event.preventDefault();
+          }}
+        />
+      ),
+      _init: (payload: unknown) => payload,
+    };
+
+    const html = renderToStaticMarkup(
+      <ButtonGroupText
+        onClick={() => calls.push("wrapper")}
+        render={
+          lazyTarget as unknown as ComponentProps<
+            typeof ButtonGroupText
+          >["render"]
+        }
+      >
+        Audit log
+      </ButtonGroupText>
+    );
+    expect(html).toMatch(/<a[^>]+href="\/audit"[^>]*>Audit log<\/a>/u);
+    const click = captureClick.mock.lastCall?.[0];
+    if (!click) {
+      throw new Error("The composed lazy link has no click handler.");
+    }
+    const nativeEvent = new Event("click", { cancelable: true });
+    Reflect.apply(click, undefined, [
+      Object.assign(nativeEvent, { nativeEvent }),
+    ]);
+    expect(nativeEvent.defaultPrevented).toBe(true);
+    expect(calls).toEqual(["link", "wrapper"]);
+  });
 });

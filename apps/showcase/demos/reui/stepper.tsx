@@ -288,6 +288,7 @@ function StepperTrigger({
   };
 
   const defaultProps = {
+    ...(!render && { type: "button" as const }),
     role: "tab",
     id,
     "aria-selected": isSelected,
