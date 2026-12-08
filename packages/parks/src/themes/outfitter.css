@@ -4,7 +4,7 @@
   --pad: 12px;
   --panel-pad-base: 8px;
   --inset-ratio: 0.4;
-  --control-h: 32px;
+  --control-h: var(--control-h-default);
   --field-radius: 8px;
   --corner-smoothing: 2;
   --font-ui: "Allo", ui-sans-serif, system-ui, sans-serif;

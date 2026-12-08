@@ -13,6 +13,13 @@ export type Mode = "system" | "light" | "dark";
 export type UiFont = "allo" | "inter";
 export type MonoFont = "jetbrains";
 export type PrimaryStyle = "ink" | "brand";
+export type ControlStep = "sm" | "default" | "lg";
+
+export const controlSteps = ["sm", "default", "lg"] as const;
+
+export function isControlStep(value: unknown): value is ControlStep {
+  return value === "sm" || value === "default" || value === "lg";
+}
 
 export type ThemeTokens = {
   mode: Mode;
@@ -21,7 +28,8 @@ export type ThemeTokens = {
     pad: number;
     panelPad: number;
     textInset: number;
-    control: number;
+    /** Which step on the control ladder (28 / 32 / 36px) acts as the theme default. */
+    control: ControlStep;
     field: number;
     smooth: number;
   };
@@ -51,7 +59,7 @@ export const presets: Record<
         pad: 12,
         panelPad: 8,
         textInset: 0.4,
-        control: 32,
+        control: "default",
         field: 8,
         smooth: 2,
       },
@@ -74,7 +82,7 @@ export const presets: Record<
         pad: 8,
         panelPad: 6,
         textInset: 0.4,
-        control: 28,
+        control: "sm",
         field: 6,
         smooth: 2,
       },
@@ -122,7 +130,7 @@ export function compileTheme(tokens: PresetValues): string {
     "--pad": `${shape.pad}px`,
     "--panel-pad-base": `${shape.panelPad}px`,
     "--inset-ratio": `${shape.textInset}`,
-    "--control-h": `${shape.control}px`,
+    "--control-h": `var(--control-h-${shape.control})`,
     "--field-radius": `${shape.field}px`,
     "--corner-smoothing": `${shape.smooth}`,
     "--font-ui": uiFonts[type.font],

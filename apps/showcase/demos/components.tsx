@@ -1184,6 +1184,20 @@ export function FeedbackDemo() {
         </section>
       </Specimen>
       <Specimen title="Avatar and keys">
+        <div className="flex flex-wrap items-center gap-3">
+          {(["xs", "sm", "default", "lg", "xl"] as const).map((size) => (
+            <Avatar
+              key={size}
+              size={size}
+              role="img"
+              aria-label={`Avatar ${size}`}
+            >
+              <AvatarFallback aria-hidden>
+                {size === "default" ? "MD" : size.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          ))}
+        </div>
         <AvatarGroup role="group" aria-label="Expedition members">
           {agents.slice(0, 4).map((agent) => (
             <Avatar key={agent.name} role="img" aria-label={agent.name}>

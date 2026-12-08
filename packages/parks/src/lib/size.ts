@@ -1,12 +1,12 @@
 /*
  * One size scale for controls: xs, sm, default, lg and xl, at 24, 28,
- * 32 (the theme's --control-h), 36 and 40px. The table itself lives once,
- * in the `control-*` utilities in styles/globals.css: each step sets the
- * height (--size-h), glyph box (--size-glyph) and label size (--size-text).
- * Button, Toggle, Input, Select and the segmented control read those
- * variables, so any two controls of the same size line up in a row and
- * carry the same glyph and label. Components that are not controls (Badge,
- * Avatar, Item) use the same names for their own steps.
+ * --control-h (a theme-chosen step: sm 28, default 32, or lg 36px), 36 and
+ * 40px. The table itself lives once, in the `control-*` utilities in
+ * styles/globals.css: each step sets the height (--size-h), glyph box
+ * (--size-glyph) and label size (--size-text). Button, Toggle, Input, Select,
+ * Avatar and the segmented control read those variables, so any two controls
+ * or avatars of the same size line up in a row. Badge and Item use the same
+ * names for their own steps.
  *
  * Icon-only is a size on the components that take one: `icon`, `icon-xs`,
  * `icon-sm`, `icon-lg` and `icon-xl` keep the height and make the control
