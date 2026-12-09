@@ -47,6 +47,7 @@ function Cover({ className }: { className?: string }) {
       aria-hidden
       className={cn(
         "bg-muted text-brand-strong ring-border-muted rounded-xl ring-1",
+        // parks-ignore decorative-gradient: dot-matrix cover pattern
         "bg-[radial-gradient(currentColor_1.5px,transparent_1.5px)] bg-size-[--spacing(3)_--spacing(3)]",
         "mask-radial-from-30% mask-radial-at-[70%_40%]",
         className
@@ -62,7 +63,7 @@ function Index() {
   }
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <p className="text-muted-foreground">Field notes</p>
+      <p className="text-ui-label text-muted-foreground">Field notes</p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight">
         Building Outfitter in the open
       </h1>

@@ -59,7 +59,7 @@ function SettingsAgent({
   return (
     <div className="grid gap-2">
       <p className="text-muted-foreground text-sm">
-        This fixture lets the agent save Mountain time only.
+        The settings agent can only save Mountain time.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button

@@ -1,6 +1,6 @@
 # @outfitter/parks
 
-Outfitter's design system for React and Tailwind CSS v4: tokens, the theme stylesheet, UI SDK-backed controls, and React compositions. Some frames still use Base UI's rendering helpers. See the [showcase](https://parks.outfitter.dev) and the [repository](https://github.com/outfitter-dev/parks).
+Outfitter's design system for React and Tailwind CSS v4: tokens, the theme stylesheet, UI SDK-backed controls, and React compositions. See the [showcase](https://parks.outfitter.dev) and the [repository](https://github.com/outfitter-dev/parks).
 
 ## Install
 
@@ -69,6 +69,10 @@ It flags class names that drift off the theme:
 - `focus-indicator`: a ring width, ring colour or outline written under a focus variant. Use `focus-ring` for a bordered control, `focus-ring-sm` for a row or small button inside a surface, or `focus-outline` for text, as in `focus-visible:focus-ring`.
 - `selected-fill`: a fill under a selected, checked or pressed state that is not one of the shared ones. Use `bg-fill` for a selected row, item or toggle and `bg-selection` for a checked control.
 - `inset-on-corner-slot`: `ps-`, `px-` or `pe-inset` on a lead or action slot. Frames pad evenly so a box in a corner shares its centre; only text takes the inset.
+- `ui-emoji`: emoji characters in UI copy or controls. Use a Solar icon or plain text instead.
+- `decorative-gradient`: Tailwind gradient utilities (`bg-linear-to-*`, `bg-gradient-to-*`, `bg-radial`, `bg-conic`) or CSS gradient functions (`linear-gradient(`, `radial-gradient(`, `conic-gradient(`). Use a flat colour role instead.
+- `tactical-eyebrow`: decorative numbered or slash-prefixed headings (`01 // …`, `02 — …`, `// SYSTEM`). Use plain words with `SectionHeader`, `GroupLabel` or `text-ui-label`.
+- `steady-live-badge`: `live` pulsing on a `Badge` or `StatusDot` paired with a settled state label (`Synced`, `Active`, `Verified`, `Ready`, etc.). Reserve `live` for active in-flight work.
 
 To keep a deliberate exception, put `// parks-ignore <rule>: <reason>` on the line above or on the same line.
 

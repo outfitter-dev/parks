@@ -7,10 +7,10 @@ export default function Overview() {
     <div className="mx-auto max-w-5xl">
       <h1 className="text-2xl font-semibold tracking-tight">Parks showcase</h1>
       <p className="text-muted-foreground mt-2 max-w-prose">
-        Every screen and part of Parks, drawn from packages/parks. Open the
-        panel in the corner to switch between the Outfitter default and
-        Linear-like presets, or tune any token live. &ldquo;Copy tokens&rdquo;
-        copies the CSS for what you see.
+        Every screen, component and token in Parks. Open the panel in the corner
+        to switch between the Outfitter default and Linear-like presets, or tune
+        any token live. &ldquo;Copy tokens&rdquo; copies the CSS for what you
+        see.
       </p>
       {sections.map((section) => (
         <section key={section.id} className="mt-8">

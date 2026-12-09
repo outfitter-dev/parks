@@ -19,7 +19,6 @@ import {
   ItemTitle,
 } from "@outfitter/parks/components/item";
 import { Progress } from "@outfitter/parks/components/progress";
-import { StatusDot } from "@outfitter/parks/components/status-dot";
 import { cn } from "@outfitter/parks/lib/utils";
 import { Widget2Icon as Widget2Bold } from "@solar-icons/react/bold/widget-2";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
@@ -262,15 +261,7 @@ export function BoardSurface() {
         navigation={navigation}
         place="overview"
         title="Overview"
-        actions={
-          <>
-            <span className="text-muted-foreground flex items-center gap-2 text-sm">
-              <StatusDot tone="success" />
-              Synced
-            </span>
-            <Button size="sm">New task</Button>
-          </>
-        }
+        actions={<Button size="sm">New task</Button>}
       >
         <div className="flex flex-col gap-6 p-4">
           <dl className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
@@ -327,7 +318,7 @@ export function BoardSurface() {
               <CardHeader>
                 <CardTitle>Denali lead · fix the parent-cycle hang</CardTitle>
                 <CardDescription>
-                  Run card, edited in place as the run moves
+                  DENA-44 · denali#91 · started 10:02
                 </CardDescription>
               </CardHeader>
               <CardContent className="*:px-inset px-(--frame-space)">

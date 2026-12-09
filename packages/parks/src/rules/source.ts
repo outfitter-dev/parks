@@ -7,11 +7,15 @@
  */
 
 import { buttonGroups } from "#rules/button-groups";
+import { steadyLiveBadges, tacticalEyebrows, uiEmojis } from "#rules/restraint";
 
 type Rule = {
   id: string;
   message: string;
-  find: (text: string) => Iterable<{ index: number; match: string }>;
+  find: (
+    text: string,
+    raw?: string
+  ) => Iterable<{ index: number; match: string }>;
 };
 
 type Violation = {
@@ -214,6 +218,9 @@ const selectedFill = new RegExp(
 const focusIndicator =
   /[^\s"'`]*focus[^\s"'`]*:(?<!(?:after|before):)(?:ring|ring-[1-9]\d*|ring-(?:focus-)?ring|border-ring|outline|outline-[1-9]\d*|outline-offset-\d+|outline-(?:focus-)?ring)(?![\w-])/gu;
 
+const decorativeGradient =
+  /\b(?:bg-(?:gradient|linear)-to-[a-z]+|bg-(?:radial|conic)(?![\w-])|(?:linear|radial|conic)-gradient\()/gu;
+
 const rules: readonly Rule[] = [
   {
     id: "colour-opacity",
@@ -278,6 +285,29 @@ const rules: readonly Rule[] = [
       "A lead or action sits at the frame's even padding to share its corner; only text takes ps-/px-/pe-inset.",
     find: insetsOnCornerSlots,
   },
+  {
+    id: "ui-emoji",
+    message:
+      "Use a Solar icon or plain text instead of emoji in UI copy and controls.",
+    find: uiEmojis,
+  },
+  {
+    id: "decorative-gradient",
+    message: "Use a flat colour role instead of a decorative gradient.",
+    find: matches(decorativeGradient),
+  },
+  {
+    id: "tactical-eyebrow",
+    message:
+      "Use plain words with SectionHeader, GroupLabel or text-ui-label instead of decorative numbered or slash prefixes.",
+    find: tacticalEyebrows,
+  },
+  {
+    id: "steady-live-badge",
+    message:
+      "Reserve live pulsing for active in-flight work; settled states should stay static or be omitted.",
+    find: steadyLiveBadges,
+  },
 ];
 
 function lineOf(text: string, index: number) {
@@ -315,7 +345,8 @@ function checkSource(text: string, only?: readonly string[]): Violation[] {
   const active = only ? rules.filter((rule) => only.includes(rule.id)) : rules;
   const found: Violation[] = [];
   for (const rule of active) {
-    for (const { index, match } of rule.find(code)) {
+    const { find } = rule;
+    for (const { index, match } of find(code, text)) {
       const line = lineOf(text, index);
       if (!ignored(lines, line, rule.id)) {
         found.push({ rule: rule.id, message: rule.message, line, match });
