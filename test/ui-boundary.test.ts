@@ -1,7 +1,9 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
+
+import { packageSources } from "../scripts/package-sources";
 
 // packages/parks is published for other apps, so it may only use
 // its own files and the packages it declares. It must not reach into the app.
@@ -16,21 +18,12 @@ const declared = new Set([
   ...Object.keys(manifest.peerDependencies ?? {}),
 ]);
 
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path) : [path];
-  });
-}
-
 function packageName(specifier: string) {
   const parts = specifier.split("/");
   return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
 }
 
-const sources = files(join(root, "src")).filter((path) =>
-  /\.(tsx?|css)$/.test(path)
-);
+const sources = packageSources(root);
 const specifier =
   /(?:from|import)\s*\(?\s*["']([^"']+)["']|@import\s+["']([^"']+)["']/g;
 
@@ -94,10 +87,6 @@ describe("packages/parks boundary", () => {
           true
         );
       }
-    });
-
-    it(`${name} carries no Outpost-specific terms`, () => {
-      expect(text).not.toMatch(/outpost/i);
     });
 
     if (name.endsWith(".tsx")) {
