@@ -155,18 +155,37 @@ function hasEnabledLiveAttribute(element: JSXElement): boolean {
   return false;
 }
 
-function badgeLabelText(element: JSXElement): string | null {
-  const parts: string[] = [];
-  for (const child of element.children) {
+function collectStaticChildText(
+  children: JSXElement["children"],
+  parts: string[]
+): boolean {
+  for (const child of children) {
     if (isJSXText(child)) {
       parts.push(child.value);
     } else if (isJSXExpressionContainer(child)) {
+      if (child.expression.type === "JSXEmptyExpression") {
+        continue;
+      }
       const literal = staticLiteralText(child.expression);
       if (literal === null) {
-        return null;
+        return false;
       }
       parts.push(literal);
+    } else if (isJSXElement(child) || isJSXFragment(child)) {
+      if (!collectStaticChildText(child.children, parts)) {
+        return false;
+      }
+    } else {
+      return false;
     }
+  }
+  return true;
+}
+
+function badgeLabelText(element: JSXElement): string | null {
+  const parts: string[] = [];
+  if (!collectStaticChildText(element.children, parts)) {
+    return null;
   }
   const text = parts.join(" ").replaceAll(/\s+/gu, " ").trim();
   return text || null;

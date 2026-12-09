@@ -315,12 +315,15 @@ describe("parks source rules", () => {
     expect(rulesIn(`<Badge live={true}>Verified</Badge>`)).toEqual([
       "steady-live-badge",
     ]);
+    expect(rulesIn(`<Badge live><span>Synced</span></Badge>`)).toEqual([
+      "steady-live-badge",
+    ]);
     expect(
       rulesIn(`<StatusDot tone="success" live label="System ready" />`)
     ).toEqual(["steady-live-badge"]);
     expect(
       rulesIn(
-        `<><Badge title="Go live soon">Ready</Badge><Badge live = {false}>Synced</Badge><Badge live={isLive}>Synced</Badge><Badge tone="info" live>Deploying</Badge><Badge tone="success" live>Live</Badge><Badge tone="info" live>In progress</Badge><Badge tone="success" dot>Synced</Badge><StatusDot tone="success" live={false} label="Synced" /></>`
+        `<><Badge live>Active <span>recording</span></Badge><Badge live>Active {status}</Badge><Badge title="Go live soon">Ready</Badge><Badge live = {false}>Synced</Badge><Badge live={isLive}>Synced</Badge><Badge tone="info" live>Deploying</Badge><Badge tone="success" live>Live</Badge><Badge tone="info" live>In progress</Badge><Badge tone="success" dot>Synced</Badge><StatusDot tone="success" live={false} label="Synced" /></>`
       )
     ).toEqual([]);
   });
