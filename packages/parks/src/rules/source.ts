@@ -7,6 +7,7 @@
  */
 
 import { buttonGroups } from "#rules/button-groups";
+import { steadyLiveBadges, tacticalEyebrows, uiEmojis } from "#rules/restraint";
 
 type Rule = {
   id: string;
@@ -217,74 +218,8 @@ const selectedFill = new RegExp(
 const focusIndicator =
   /[^\s"'`]*focus[^\s"'`]*:(?<!(?:after|before):)(?:ring|ring-[1-9]\d*|ring-(?:focus-)?ring|border-ring|outline|outline-[1-9]\d*|outline-offset-\d+|outline-(?:focus-)?ring)(?![\w-])/gu;
 
-const uiEmoji =
-  /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:[\u{1F3FB}-\u{1F3FF}]|\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F?))*/gu;
-
 const decorativeGradient =
   /\b(?:bg-(?:gradient|linear)-to-[a-z]+|bg-(?:radial|conic)(?![\w-])|(?:linear|radial|conic)-gradient\()/gu;
-
-const tacticalEyebrowPattern =
-  /^\s*(?:\d{2}[ \t]*(?:\/\/|[—–-])[ \t]*[A-Z][A-Z0-9_-]+|\/\/[ \t]*(?:\d{2}[ \t]*[—–-][ \t]*)?[A-Z][A-Z0-9_-]{2,})/u;
-
-/** Scans quoted strings and JSX text nodes on raw source, skipping JS comments. */
-const jsxTextOrString =
-  /\/\*[\s\S]*?\*\/|^[ \t]*\/\/[^\n]*|"(?<dq>(?:\\.|[^"\\\n])*)"|'(?<sq>(?:\\.|[^'\\\n])*)'|`(?<tpl>(?:\\.|[^`\\])*)`|>(?<jsx>[^<>\n{}]+)</gmu;
-
-function* tacticalEyebrows(code: string, raw = code) {
-  for (const found of raw.matchAll(jsxTextOrString)) {
-    const { groups } = found;
-    const text = groups?.dq ?? groups?.sq ?? groups?.tpl ?? groups?.jsx;
-    if (!text) {
-      continue;
-    }
-    const hit = tacticalEyebrowPattern.exec(text);
-    if (hit) {
-      const prefixOffset = found[0].indexOf(text);
-      const trimmed = hit[0].trimStart();
-      const trimOffset = hit[0].length - trimmed.length;
-      yield {
-        index: found.index + prefixOffset + trimOffset,
-        match: trimmed,
-      };
-    }
-  }
-}
-
-const liveBadgeOrDot =
-  /<(?:Badge|StatusDot)\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/gu;
-const hasStaticLiveProp = /\blive(?:\s*=\s*\{\s*true\s*\})?(?=[\s/>])/u;
-const labelProp = /\blabel=(?:\{\s*)?["'`](?<label>[^"'`]+)["'`]/u;
-const settledStateLabel =
-  /^(?:synced|in sync|active|verified|ready|connected|saved|done|complete|completed|idle|healthy|online|ok|system ready)$/iu;
-
-function* steadyLiveBadges(text: string) {
-  for (const found of text.matchAll(liveBadgeOrDot)) {
-    const [tag] = found;
-    if (!hasStaticLiveProp.test(tag)) {
-      continue;
-    }
-    let label: string | undefined;
-    if (tag.startsWith("<StatusDot")) {
-      label = labelProp.exec(tag)?.groups?.label?.trim();
-    } else if (!tag.endsWith("/>")) {
-      const start = found.index + tag.length;
-      const end = text.indexOf("</Badge>", start);
-      if (end !== -1) {
-        const inner = text
-          .slice(start, end)
-          .replaceAll(/<[^>]+>/gu, " ")
-          .replaceAll(/\s+/gu, " ")
-          .trim();
-        if (inner && !inner.includes("{")) {
-          label = inner;
-        }
-      }
-    }
-    if (label && settledStateLabel.test(label)) {
-      yield { index: found.index, match: `${tag} (${label})` };
-    }
-  }
-}
 
 const rules: readonly Rule[] = [
   {
@@ -354,7 +289,7 @@ const rules: readonly Rule[] = [
     id: "ui-emoji",
     message:
       "Use a Solar icon or plain text instead of emoji in UI copy and controls.",
-    find: matches(uiEmoji),
+    find: uiEmojis,
   },
   {
     id: "decorative-gradient",

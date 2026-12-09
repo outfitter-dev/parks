@@ -253,13 +253,17 @@ describe("parks source rules", () => {
     ).toEqual([]);
   });
 
-  it("flags emoji in UI copy while keeping typographic symbols and shortcuts", () => {
+  it("flags emoji in UI copy while keeping typographic symbols, shortcuts, and non-UI data", () => {
     expect(rulesIn(`<h2>🚀 Fast setup</h2>`)).toEqual(["ui-emoji"]);
     expect(rulesIn(`<Button>✨ Generate</Button>`)).toEqual(["ui-emoji"]);
+    expect(rulesIn(`<Input placeholder="🔍 Search" />`)).toEqual(["ui-emoji"]);
     expect(rulesIn(`<span>⚠️ Warning</span>`)).toEqual(["ui-emoji"]);
     expect(
-      rulesIn(`<><Kbd>⌘</Kbd><Kbd>K</Kbd><span>✓ Saved · © 2026 — ◆</span></>`)
+      rulesIn(
+        `const send = () => postReaction({ reaction: "👍" });\n<><Kbd>⌘</Kbd><Kbd>K</Kbd><span>✓ Saved · © 2026 — ◆</span></>`
+      )
     ).toEqual([]);
+    expect(rulesIn(`export const reaction = "👍";`)).toEqual([]);
   });
 
   it("flags decorative gradients while allowing flat colour roles and parks-ignore", () => {
@@ -288,23 +292,23 @@ describe("parks source rules", () => {
     ).toEqual([]);
   });
 
-  it("flags decorative numbered or slash eyebrow prefixes without flagging URLs or plain headings", () => {
+  it("flags decorative numbered or slash eyebrow prefixes without flagging comments, URLs, or plain headings", () => {
     expect(rulesIn(`<p>01 // OVERVIEW</p>`)).toEqual(["tactical-eyebrow"]);
     expect(rulesIn(`<p>02 — CONFIGURATION</p>`)).toEqual(["tactical-eyebrow"]);
     expect(rulesIn(`<span>// SYSTEM STATUS</span>`)).toEqual([
       "tactical-eyebrow",
     ]);
-    expect(rulesIn(`const heading = "// 01 — OVERVIEW";`)).toEqual([
-      "tactical-eyebrow",
-    ]);
+    expect(
+      rulesIn(`<SectionHeaderTitle>{"// 01 — OVERVIEW"}</SectionHeaderTitle>`)
+    ).toEqual(["tactical-eyebrow"]);
     expect(
       rulesIn(
-        `// SYSTEM STATUS\n<><a href="https://EXAMPLE.COM">//cdn.example.com</a><p>Field report</p><time>2026-12-09</time></>`
+        `// SYSTEM STATUS\nconst title = <h2>Overview</h2>; // Replaces "01 // OVERVIEW"\n<><a href="https://EXAMPLE.COM">//cdn.example.com</a><p>Field report</p><time>2026-12-09</time></>`
       )
     ).toEqual([]);
   });
 
-  it("flags live pulsing badges on settled states while allowing active in-flight work", () => {
+  it("flags live pulsing badges on settled states while allowing active in-flight work and non-live props", () => {
     expect(rulesIn(`<Badge tone="success" live>Synced</Badge>`)).toEqual([
       "steady-live-badge",
     ]);
@@ -316,7 +320,7 @@ describe("parks source rules", () => {
     ).toEqual(["steady-live-badge"]);
     expect(
       rulesIn(
-        `<><Badge tone="info" live>Deploying</Badge><Badge tone="success" live>Live</Badge><Badge tone="info" live>In progress</Badge><Badge tone="success" dot>Synced</Badge><StatusDot tone="success" live={false} label="Synced" /></>`
+        `<><Badge title="Go live soon">Ready</Badge><Badge live = {false}>Synced</Badge><Badge live={isLive}>Synced</Badge><Badge tone="info" live>Deploying</Badge><Badge tone="success" live>Live</Badge><Badge tone="info" live>In progress</Badge><Badge tone="success" dot>Synced</Badge><StatusDot tone="success" live={false} label="Synced" /></>`
       )
     ).toEqual([]);
   });
