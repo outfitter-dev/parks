@@ -81,6 +81,43 @@ export function HeadersDemo() {
         </SectionHeader>
       </Specimen>
       <Specimen
+        title="Overline label"
+        note="text-ui-label is the uppercase tracked primitive for a quiet category kicker above a title or column labels in a dense spec block. Use SectionHeader for page sections and GroupLabel for lists and menus."
+        className="block"
+      >
+        <div className="grid max-w-md gap-6">
+          <div>
+            <p className="text-ui-label text-muted-foreground mb-1">
+              Field report
+            </p>
+            <SectionHeader>
+              <SectionHeaderTitle render={<h3 />}>
+                Cascade Pass
+              </SectionHeaderTitle>
+              <SectionHeaderDescription>
+                Snow line sits at 5,200 ft; switchbacks are clear.
+              </SectionHeaderDescription>
+            </SectionHeader>
+          </div>
+          <dl className="border-border-muted grid grid-cols-3 gap-4 border-t pt-4">
+            <div>
+              <dt className="text-ui-label text-muted-foreground">Region</dt>
+              <dd className="mt-1 text-sm font-medium">North Cascades</dd>
+            </div>
+            <div>
+              <dt className="text-ui-label text-muted-foreground">Elevation</dt>
+              <dd className="mt-1 text-sm font-medium tabular-nums">
+                5,392 ft
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ui-label text-muted-foreground">Access</dt>
+              <dd className="mt-1 text-sm font-medium">Permit required</dd>
+            </div>
+          </dl>
+        </div>
+      </Specimen>
+      <Specimen
         title="Card header"
         note="The same slots inside a card, where the frame sets the corner insets."
         className="block"

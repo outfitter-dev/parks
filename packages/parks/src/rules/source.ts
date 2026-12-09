@@ -11,7 +11,10 @@ import { buttonGroups } from "#rules/button-groups";
 type Rule = {
   id: string;
   message: string;
-  find: (text: string) => Iterable<{ index: number; match: string }>;
+  find: (
+    text: string,
+    raw?: string
+  ) => Iterable<{ index: number; match: string }>;
 };
 
 type Violation = {
@@ -214,6 +217,75 @@ const selectedFill = new RegExp(
 const focusIndicator =
   /[^\s"'`]*focus[^\s"'`]*:(?<!(?:after|before):)(?:ring|ring-[1-9]\d*|ring-(?:focus-)?ring|border-ring|outline|outline-[1-9]\d*|outline-offset-\d+|outline-(?:focus-)?ring)(?![\w-])/gu;
 
+const uiEmoji =
+  /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:[\u{1F3FB}-\u{1F3FF}]|\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F?))*/gu;
+
+const decorativeGradient =
+  /\b(?:bg-(?:gradient|linear)-to-[a-z]+|bg-(?:radial|conic)(?![\w-])|(?:linear|radial|conic)-gradient\()/gu;
+
+const tacticalEyebrowPattern =
+  /^\s*(?:\d{2}[ \t]*(?:\/\/|[—–-])[ \t]*[A-Z][A-Z0-9_-]+|\/\/[ \t]*(?:\d{2}[ \t]*[—–-][ \t]*)?[A-Z][A-Z0-9_-]{2,})/u;
+
+/** Scans quoted strings and JSX text nodes on raw source, skipping JS comments. */
+const jsxTextOrString =
+  /\/\*[\s\S]*?\*\/|^[ \t]*\/\/[^\n]*|"(?<dq>(?:\\.|[^"\\\n])*)"|'(?<sq>(?:\\.|[^'\\\n])*)'|`(?<tpl>(?:\\.|[^`\\])*)`|>(?<jsx>[^<>\n{}]+)</gmu;
+
+function* tacticalEyebrows(code: string, raw = code) {
+  for (const found of raw.matchAll(jsxTextOrString)) {
+    const { groups } = found;
+    const text = groups?.dq ?? groups?.sq ?? groups?.tpl ?? groups?.jsx;
+    if (!text) {
+      continue;
+    }
+    const hit = tacticalEyebrowPattern.exec(text);
+    if (hit) {
+      const prefixOffset = found[0].indexOf(text);
+      const trimmed = hit[0].trimStart();
+      const trimOffset = hit[0].length - trimmed.length;
+      yield {
+        index: found.index + prefixOffset + trimOffset,
+        match: trimmed,
+      };
+    }
+  }
+}
+
+const liveBadgeOrDot =
+  /<(?:Badge|StatusDot)\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/gu;
+const hasStaticLiveProp = /\blive(?:\s*=\s*\{\s*true\s*\})?(?=[\s/>])/u;
+const labelProp = /\blabel=(?:\{\s*)?["'`](?<label>[^"'`]+)["'`]/u;
+const settledStateLabel =
+  /^(?:synced|in sync|active|verified|ready|connected|saved|done|complete|completed|idle|healthy|online|ok|system ready)$/iu;
+
+function* steadyLiveBadges(text: string) {
+  for (const found of text.matchAll(liveBadgeOrDot)) {
+    const [tag] = found;
+    if (!hasStaticLiveProp.test(tag)) {
+      continue;
+    }
+    let label: string | undefined;
+    if (tag.startsWith("<StatusDot")) {
+      label = labelProp.exec(tag)?.groups?.label?.trim();
+    } else if (!tag.endsWith("/>")) {
+      const start = found.index + tag.length;
+      const end = text.indexOf("</Badge>", start);
+      if (end !== -1) {
+        const inner = text
+          .slice(start, end)
+          .replaceAll(/<[^>]+>/gu, " ")
+          .replaceAll(/\s+/gu, " ")
+          .trim();
+        if (inner && !inner.includes("{")) {
+          label = inner;
+        }
+      }
+    }
+    if (label && settledStateLabel.test(label)) {
+      yield { index: found.index, match: `${tag} (${label})` };
+    }
+  }
+}
+
 const rules: readonly Rule[] = [
   {
     id: "colour-opacity",
@@ -278,6 +350,29 @@ const rules: readonly Rule[] = [
       "A lead or action sits at the frame's even padding to share its corner; only text takes ps-/px-/pe-inset.",
     find: insetsOnCornerSlots,
   },
+  {
+    id: "ui-emoji",
+    message:
+      "Use a Solar icon or plain text instead of emoji in UI copy and controls.",
+    find: matches(uiEmoji),
+  },
+  {
+    id: "decorative-gradient",
+    message: "Use a flat colour role instead of a decorative gradient.",
+    find: matches(decorativeGradient),
+  },
+  {
+    id: "tactical-eyebrow",
+    message:
+      "Use plain words with SectionHeader, GroupLabel or text-ui-label instead of decorative numbered or slash prefixes.",
+    find: tacticalEyebrows,
+  },
+  {
+    id: "steady-live-badge",
+    message:
+      "Reserve live pulsing for active in-flight work; settled states should stay static or be omitted.",
+    find: steadyLiveBadges,
+  },
 ];
 
 function lineOf(text: string, index: number) {
@@ -315,7 +410,8 @@ function checkSource(text: string, only?: readonly string[]): Violation[] {
   const active = only ? rules.filter((rule) => only.includes(rule.id)) : rules;
   const found: Violation[] = [];
   for (const rule of active) {
-    for (const { index, match } of rule.find(code)) {
+    const { find } = rule;
+    for (const { index, match } of find(code, text)) {
       const line = lineOf(text, index);
       if (!ignored(lines, line, rule.id)) {
         found.push({ rule: rule.id, message: rule.message, line, match });

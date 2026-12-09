@@ -99,7 +99,7 @@ Card, Dialog, Popover and Alert headers share one grid (`packages/parks/src/lib/
 
 A section or detail header on the page, outside a frame, is a `SectionHeader` (`packages/parks/src/components/section-header.tsx`) on the same grid: `SectionHeaderTitle` (an `h2` by default, `render` for another level), `SectionHeaderDescription`, `SectionHeaderMeta` and `SectionHeaderAction`. `size="default"` is a section heading in `font-medium`; `size="lg"` titles a detail view in `text-lg font-semibold`. Badges that qualify the title go inside `SectionHeaderTitle`, after the text.
 
-Choose heading levels by document outline, not size. `SectionHeaderTitle` defaults to `h2`. `CardTitle` and `EmptyTitle` default to `div` because a caption or status does not always start a section. Pass a heading, such as `render={<h3 />}`, when one of these titles starts a subsection. Keep an empty state's actions in `EmptyContent` as normal buttons or links. `GroupLabel` is styled text; give it an `id` and connect the group with `aria-labelledby` if there is no owning widget with its own label part.
+Choose heading levels by document outline, not size. `SectionHeaderTitle` defaults to `h2`. `CardTitle` and `EmptyTitle` default to `div` because a caption or status does not always start a section. Pass a heading, such as `render={<h3 />}`, when one of these titles starts a subsection. Keep an empty state's actions in `EmptyContent` as normal buttons or links. `GroupLabel` is styled text; give it an `id` and connect the group with `aria-labelledby` if there is no owning widget with its own label part. For a quiet uppercase tracked category kicker above a title or column labels in a dense spec block, use the `text-ui-label` utility with plain words—never decorative numbered or slash-prefixed eyebrows.
 
 ## Corners
 
@@ -140,7 +140,7 @@ A Badge or Mark does not announce status changes. Keep decorative marks inside t
 
 `Alert` is quiet by default, regardless of tone. When dynamically changing feedback must be announced, opt into `role="status"` for routine updates or `role="alert"` for urgent interruption.
 
-`Skeleton` and `Spinner` are decorative by default and stop animating under reduced motion. Set `aria-busy` on a region that is loading, and name the owning action or status in text. If a spinner is the only status, give it a `label`. A `StatusDot` or `HaloSignal` inside an already named row or badge should not have its own label.
+`Skeleton` and `Spinner` are decorative by default and stop animating under reduced motion. Set `aria-busy` on a region that is loading, and name the owning action or status in text. If a spinner is the only status, give it a `label`. A `StatusDot` or `HaloSignal` inside an already named row or badge should not have its own label. Reserve `live` pulsing on `Badge` and `StatusDot` for genuinely active, in-flight work rather than settled states such as `Synced` or `Verified`.
 
 `Avatar` uses UI SDK to swap the native image and fallback. Give both states the same accessible name, or hide both when adjacent text already names the person.
 

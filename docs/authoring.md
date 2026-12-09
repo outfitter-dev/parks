@@ -10,6 +10,17 @@ Use the existing primitive directly or compose its public parts. Keep product da
 
 **A second independent implementation of the same affordance is a review blocker.** If the first implementation lives inside a screen, extract the smallest shared primitive or composition and move both callers onto it in the same change. Put a design-system interaction in Parks and a product-specific composition in the app. Reviewers should be able to answer “Which primitive owns this interaction, and do the other instances use it?”
 
+## Keep screens quiet
+
+Every border, badge, animation and line of copy should orient the person using the screen or signal a state they need to act on. If removing an element leaves the screen just as clear, leave it out.
+
+- **Separate with space and type before adding boxes.** Prefer spacing, hairlines and typographic scale over wrapping every block in another bordered card, decorative gradient or blur.
+- **Show status when it matters, not as reassurance.** Skip badges and dots for normal, perpetual states such as `Synced`, `Active` or `Verified`. Reserve `Badge` and `StatusDot` for states the user needs to notice or act on, and reserve `live` pulsing (or `HaloSignal`) for genuinely active, in-flight work such as deploying, running or recording.
+- **Speak to the task, not the implementation.** Write plain, literal labels and descriptions about what the user is doing. Leave build tools, storage details, fixture wiring and UI mechanics out of user-facing copy, and skip filler taglines.
+- **Stay in one visual language.** Use Solar icons instead of emoji in controls and headings. Use `SectionHeader` for page sections, `GroupLabel` for lists and menus, and `text-ui-label` for a quiet category overline or metadata column label—never decorative numbered or slash-prefixed eyebrows (`01 // …`).
+
+`parks check` enforces the mechanical part of these rules automatically (`ui-emoji`, `decorative-gradient`, `tactical-eyebrow` and `steady-live-badge`).
+
 ## Settings Select
 
 The showcase's [settings example](../apps/showcase/demos/examples/settings.tsx) composes a labelled time-zone field from the [Select family](../packages/parks/src/components/select.tsx). Open **Examples → Settings** in the showcase.

@@ -253,6 +253,74 @@ describe("parks source rules", () => {
     ).toEqual([]);
   });
 
+  it("flags emoji in UI copy while keeping typographic symbols and shortcuts", () => {
+    expect(rulesIn(`<h2>🚀 Fast setup</h2>`)).toEqual(["ui-emoji"]);
+    expect(rulesIn(`<Button>✨ Generate</Button>`)).toEqual(["ui-emoji"]);
+    expect(rulesIn(`<span>⚠️ Warning</span>`)).toEqual(["ui-emoji"]);
+    expect(
+      rulesIn(`<><Kbd>⌘</Kbd><Kbd>K</Kbd><span>✓ Saved · © 2026 — ◆</span></>`)
+    ).toEqual([]);
+  });
+
+  it("flags decorative gradients while allowing flat colour roles and parks-ignore", () => {
+    expect(
+      rulesIn(
+        `<div className="bg-linear-to-r bg-gradient-to-br bg-radial bg-conic" />`
+      )
+    ).toEqual([
+      "decorative-gradient",
+      "decorative-gradient",
+      "decorative-gradient",
+      "decorative-gradient",
+    ]);
+    expect(
+      rulesIn(
+        `<div className="bg-[linear-gradient(135deg,var(--brand),var(--primary))]" />`
+      )
+    ).toEqual(["decorative-gradient"]);
+    expect(
+      rulesIn(
+        `// parks-ignore decorative-gradient: dot-matrix cover\n<div className="bg-[radial-gradient(currentColor_1px,transparent_1px)]" />`
+      )
+    ).toEqual([]);
+    expect(
+      rulesIn(`<div className="bg-card bg-panel-fill bg-tone-fill" />`)
+    ).toEqual([]);
+  });
+
+  it("flags decorative numbered or slash eyebrow prefixes without flagging URLs or plain headings", () => {
+    expect(rulesIn(`<p>01 // OVERVIEW</p>`)).toEqual(["tactical-eyebrow"]);
+    expect(rulesIn(`<p>02 — CONFIGURATION</p>`)).toEqual(["tactical-eyebrow"]);
+    expect(rulesIn(`<span>// SYSTEM STATUS</span>`)).toEqual([
+      "tactical-eyebrow",
+    ]);
+    expect(rulesIn(`const heading = "// 01 — OVERVIEW";`)).toEqual([
+      "tactical-eyebrow",
+    ]);
+    expect(
+      rulesIn(
+        `// SYSTEM STATUS\n<><a href="https://EXAMPLE.COM">//cdn.example.com</a><p>Field report</p><time>2026-12-09</time></>`
+      )
+    ).toEqual([]);
+  });
+
+  it("flags live pulsing badges on settled states while allowing active in-flight work", () => {
+    expect(rulesIn(`<Badge tone="success" live>Synced</Badge>`)).toEqual([
+      "steady-live-badge",
+    ]);
+    expect(rulesIn(`<Badge live={true}>Verified</Badge>`)).toEqual([
+      "steady-live-badge",
+    ]);
+    expect(
+      rulesIn(`<StatusDot tone="success" live label="System ready" />`)
+    ).toEqual(["steady-live-badge"]);
+    expect(
+      rulesIn(
+        `<><Badge tone="info" live>Deploying</Badge><Badge tone="success" live>Live</Badge><Badge tone="info" live>In progress</Badge><Badge tone="success" dot>Synced</Badge><StatusDot tone="success" live={false} label="Synced" /></>`
+      )
+    ).toEqual([]);
+  });
+
   it("ignores fragment links and comments", () => {
     expect(
       rulesIn(`<a href="#add" className="text-foreground">Add</a>`)

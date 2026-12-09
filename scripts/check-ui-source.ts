@@ -70,6 +70,10 @@ function check() {
       "selected-fill",
       "inset-on-corner-slot",
       "selection-colour",
+      "ui-emoji",
+      "decorative-gradient",
+      "tactical-eyebrow",
+      "steady-live-badge",
     ]);
   console.log(
     `UI source rules: ${paths.size} package/registry files, ${showcase.length} showcase files, ${count} problems`
