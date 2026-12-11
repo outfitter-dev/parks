@@ -247,7 +247,7 @@ try {
     page.setDefaultTimeout(5000);
     const errors: Error[] = [];
     page.on("pageerror", (error) => errors.push(error));
-    await page.goto(url, { waitUntil: "networkidle" });
+    await page.goto(url, { waitUntil: "load" });
 
     // Order A: Base UI Dialog outer -> Parks Menu, Popover, Select inner
     const openBase = page.getByRole("button", { name: "Open Base UI Dialog" });

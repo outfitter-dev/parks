@@ -41,6 +41,7 @@
     "check:navigation": "bun scripts/check-navigation.ts",
     "check:overlays": "bun scripts/check-menu-overlays.ts",
     "check:conversation": "bun scripts/check-conversation.ts",
+    "check:rendered": "bun scripts/check-rendered.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
     "deploy": "bun run build && bun run check:registry-npm && cf deploy apps/showcase/out",

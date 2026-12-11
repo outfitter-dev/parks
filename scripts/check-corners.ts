@@ -15,17 +15,23 @@
  *   bun scripts/check-corners.ts            report findings, exit 0
  *   bun scripts/check-corners.ts --strict   exit 1 on any finding
  */
-// One page drives the browser, so pages and overlays are visited in order.
+// Workers visit pages in parallel; each worker drives one page and its overlays in order.
 /* eslint-disable no-await-in-loop */
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { createServer } from "node:http";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
 import { chromium } from "playwright-core";
+import type { Page } from "playwright-core";
+
+import { resolveShowcaseUrl } from "./showcase-server";
 
 const out = path.join(import.meta.dirname, "../apps/showcase/out");
 const strict = process.argv.includes("--strict");
+const urlArg = process.argv
+  .slice(2)
+  .find((argument) => !argument.startsWith("--"));
 /** Distances may differ by this much, in px, before they count as drift. */
 const tolerance = 1;
 
@@ -53,16 +59,6 @@ const overlays = [
   "[data-slot=alert-dialog-content]",
   "[data-slot=sheet-content]",
 ].join(", ");
-
-const mime: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".svg": "image/svg+xml",
-  ".woff2": "font/woff2",
-  ".png": "image/png",
-  ".json": "application/json",
-};
 
 type Finding = {
   page: string;
@@ -249,32 +245,26 @@ if (!existsSync(out)) {
   process.exit(1);
 }
 
-const server = createServer((request, response) => {
-  const name = decodeURIComponent(
-    new URL(request.url ?? "/", "http://localhost").pathname
-  ).replace(/^\/+/u, "");
-  for (const candidate of [
-    name,
-    `${name}.html`,
-    path.join(name, "index.html"),
-  ]) {
-    const file = path.join(out, candidate);
-    if (file.startsWith(out) && existsSync(file) && statSync(file).isFile()) {
-      const type = mime[path.extname(file)] ?? "application/octet-stream";
-      response.writeHead(200, { "content-type": type }).end(readFileSync(file));
-      return;
-    }
-  }
-  response.writeHead(404).end("Not found");
-});
-await new Promise<void>((resolve) => {
-  server.listen(0, "127.0.0.1", resolve);
-});
-const address = server.address();
-const origin =
-  address && typeof address === "object"
-    ? `http://127.0.0.1:${address.port}/`
-    : "";
+async function waitForFrames(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      })
+  );
+}
+
+const showcase = await resolveShowcaseUrl(urlArg, out);
+const origin = `${showcase.url}/`;
+const options = { containers, tolerance };
+const list = pages(out);
+const pageResults: { findings: Finding[]; unopened: string[] }[] = list.map(
+  () => ({ findings: [], unopened: [] })
+);
 
 // PARKS_CHROMIUM points at a Chromium already on the machine.
 const browser = await chromium.launch(
@@ -282,57 +272,94 @@ const browser = await chromium.launch(
     ? { executablePath: process.env.PARKS_CHROMIUM }
     : {}
 );
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-const options = { containers, tolerance };
+try {
+  let cursor = 0;
+  const workerCount = Math.min(
+    6,
+    Math.max(4, availableParallelism()),
+    list.length
+  );
+  const runWorker = async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+    });
+    try {
+      const page = await context.newPage();
+      const visibleOverlays = page.locator(overlays).locator("visible=true");
+      while (cursor < list.length) {
+        const pageIndex = cursor;
+        cursor += 1;
+        const name = list[pageIndex];
+        const bucket = pageResults[pageIndex];
+        if (!name || !bucket) {
+          continue;
+        }
+        await page.goto(`${origin}${name}`, { waitUntil: "load" });
+        await page.addStyleTag({
+          content:
+            "*, ::before, ::after { transition: none !important; animation: none !important; }",
+        });
+        await page.evaluate(() => document.fonts.ready);
+        await waitForFrames(page);
+        for (const finding of await page.evaluate(audit, options)) {
+          bucket.findings.push({ page: name, ...finding });
+        }
+        // A collapsed sidebar rail carries a popover; the rail is inert until then.
+        const hide = page.locator('[aria-label="Hide sidebar"]').first();
+        if (await hide.isVisible()) {
+          await hide.click();
+          await waitForFrames(page);
+        }
+        const triggers = page.locator(overlayTriggers);
+        const count = await triggers.count();
+        for (let index = 0; index < count; index += 1) {
+          const trigger = triggers.nth(index);
+          // Hover opens hover popovers; a click opens the rest.
+          await trigger.hover({ timeout: 1500 }).catch(() => null);
+          await waitForFrames(page);
+          if ((await visibleOverlays.count()) === 0) {
+            await trigger.click({ timeout: 1500 }).catch(() => null);
+            await visibleOverlays
+              .first()
+              .waitFor({ state: "visible", timeout: 500 })
+              .catch(() => null);
+          }
+          if ((await visibleOverlays.count()) === 0) {
+            bucket.unopened.push(`${name} trigger ${index + 1}`);
+            continue;
+          }
+          await waitForFrames(page);
+          for (const finding of await page.evaluate(audit, options)) {
+            // The page behind the overlay was checked already.
+            if (finding.container.includes("-content")) {
+              bucket.findings.push({ page: name, ...finding });
+            }
+          }
+          await page.keyboard.press("Escape");
+          await page.mouse.move(0, 0);
+          await visibleOverlays
+            .first()
+            .waitFor({ state: "hidden", timeout: 500 })
+            .catch(() => null);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  };
+  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+} finally {
+  await browser.close();
+  await showcase.close();
+}
+
 const findings: Finding[] = [];
 /** Overlay triggers that opened nothing, so their overlays went unchecked. */
 const unopened: string[] = [];
-const list = pages(out);
-
-for (const name of list) {
-  await page.goto(`${origin}${name}`, { waitUntil: "networkidle" });
-  await page.addStyleTag({
-    content:
-      "*, ::before, ::after { transition: none !important; animation: none !important; }",
-  });
-  for (const finding of await page.evaluate(audit, options)) {
-    findings.push({ page: name, ...finding });
-  }
-  // A collapsed sidebar rail carries a popover; the rail is inert until then.
-  const hide = page.locator('[aria-label="Hide sidebar"]').first();
-  if (await hide.isVisible()) {
-    await hide.click();
-    await page.waitForTimeout(150);
-  }
-  const triggers = page.locator(overlayTriggers);
-  const count = await triggers.count();
-  for (let index = 0; index < count; index += 1) {
-    const trigger = triggers.nth(index);
-    // Hover opens hover popovers; a click opens the rest.
-    await trigger.hover({ timeout: 1500 }).catch(() => null);
-    await page.waitForTimeout(150);
-    if ((await page.locator(overlays).locator("visible=true").count()) === 0) {
-      await trigger.click({ timeout: 1500 }).catch(() => null);
-      await page.waitForTimeout(150);
-    }
-    if ((await page.locator(overlays).locator("visible=true").count()) === 0) {
-      unopened.push(`${name} trigger ${index + 1}`);
-      continue;
-    }
-    for (const finding of await page.evaluate(audit, options)) {
-      // The page behind the overlay was checked already.
-      if (finding.container.includes("-content")) {
-        findings.push({ page: name, ...finding });
-      }
-    }
-    await page.keyboard.press("Escape");
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(150);
-  }
+for (const bucket of pageResults) {
+  findings.push(...bucket.findings);
+  unopened.push(...bucket.unopened);
 }
-
-await browser.close();
-server.close();
 
 // The same piece in the same place repeats across a list; report it once.
 const unique = new Map<string, Finding & { count: number }>();
