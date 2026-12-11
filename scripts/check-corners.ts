@@ -26,6 +26,7 @@ import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
 import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
 
 const out = path.join(import.meta.dirname, "../apps/showcase/out");
 const strict = process.argv.includes("--strict");
@@ -258,6 +259,17 @@ async function waitForFrames(page: Page) {
   );
 }
 
+function parsePageConcurrency(total: number): number {
+  const raw = process.env.PARKS_PAGE_CONCURRENCY;
+  if (raw) {
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return Math.min(parsed, total);
+    }
+  }
+  return Math.min(6, Math.max(4, availableParallelism()), total);
+}
+
 const showcase = await resolveShowcaseUrl(urlArg, out);
 const origin = `${showcase.url}/`;
 const options = { containers, tolerance };
@@ -266,90 +278,88 @@ const pageResults: { findings: Finding[]; unopened: string[] }[] = list.map(
   () => ({ findings: [], unopened: [] })
 );
 
-// PARKS_CHROMIUM points at a Chromium already on the machine.
-const browser = await chromium.launch(
-  process.env.PARKS_CHROMIUM
-    ? { executablePath: process.env.PARKS_CHROMIUM }
-    : {}
-);
 try {
-  let cursor = 0;
-  const workerCount = Math.min(
-    6,
-    Math.max(4, availableParallelism()),
-    list.length
+  // PARKS_CHROMIUM points at a Chromium already on the machine.
+  const browser = await chromium.launch(
+    process.env.PARKS_CHROMIUM
+      ? { executablePath: process.env.PARKS_CHROMIUM }
+      : {}
   );
-  const runWorker = async () => {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 900 },
-    });
-    try {
-      const page = await context.newPage();
-      const visibleOverlays = page.locator(overlays).locator("visible=true");
-      while (cursor < list.length) {
-        const pageIndex = cursor;
-        cursor += 1;
-        const name = list[pageIndex];
-        const bucket = pageResults[pageIndex];
-        if (!name || !bucket) {
-          continue;
-        }
-        await page.goto(`${origin}${name}`, { waitUntil: "load" });
-        await page.addStyleTag({
-          content:
-            "*, ::before, ::after { transition: none !important; animation: none !important; }",
-        });
-        await page.evaluate(() => document.fonts.ready);
-        await waitForFrames(page);
-        for (const finding of await page.evaluate(audit, options)) {
-          bucket.findings.push({ page: name, ...finding });
-        }
-        // A collapsed sidebar rail carries a popover; the rail is inert until then.
-        const hide = page.locator('[aria-label="Hide sidebar"]').first();
-        if (await hide.isVisible()) {
-          await hide.click();
-          await waitForFrames(page);
-        }
-        const triggers = page.locator(overlayTriggers);
-        const count = await triggers.count();
-        for (let index = 0; index < count; index += 1) {
-          const trigger = triggers.nth(index);
-          // Hover opens hover popovers; a click opens the rest.
-          await trigger.hover({ timeout: 1500 }).catch(() => null);
-          await waitForFrames(page);
-          if ((await visibleOverlays.count()) === 0) {
-            await trigger.click({ timeout: 1500 }).catch(() => null);
-            await visibleOverlays
-              .first()
-              .waitFor({ state: "visible", timeout: 500 })
-              .catch(() => null);
-          }
-          if ((await visibleOverlays.count()) === 0) {
-            bucket.unopened.push(`${name} trigger ${index + 1}`);
+  try {
+    let cursor = 0;
+    const workerCount = parsePageConcurrency(list.length);
+    const runWorker = async () => {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 900 },
+      });
+      try {
+        const page = await context.newPage();
+        const visibleOverlays = page.locator(overlays).locator("visible=true");
+        while (cursor < list.length) {
+          const pageIndex = cursor;
+          cursor += 1;
+          const name = list[pageIndex];
+          const bucket = pageResults[pageIndex];
+          if (!name || !bucket) {
             continue;
           }
-          await waitForFrames(page);
+          await page.goto(`${origin}${name}`, { waitUntil: "load" });
+          await page.addStyleTag({
+            content:
+              "*, ::before, ::after { transition: none !important; animation: none !important; }",
+          });
+          await waitHydrated(page);
           for (const finding of await page.evaluate(audit, options)) {
-            // The page behind the overlay was checked already.
-            if (finding.container.includes("-content")) {
-              bucket.findings.push({ page: name, ...finding });
-            }
+            bucket.findings.push({ page: name, ...finding });
           }
-          await page.keyboard.press("Escape");
-          await page.mouse.move(0, 0);
-          await visibleOverlays
-            .first()
-            .waitFor({ state: "hidden", timeout: 500 })
-            .catch(() => null);
+          // A collapsed sidebar rail carries a popover; the rail is inert until then.
+          const hide = page.locator('[aria-label="Hide sidebar"]').first();
+          if (await hide.isVisible()) {
+            await hide.click();
+            await waitForFrames(page);
+          }
+          const triggers = page.locator(overlayTriggers);
+          const count = await triggers.count();
+          for (let index = 0; index < count; index += 1) {
+            const trigger = triggers.nth(index);
+            // Hover opens hover popovers; a click opens the rest.
+            await trigger.hover({ timeout: 1500 }).catch(() => null);
+            await waitForFrames(page);
+            if ((await visibleOverlays.count()) === 0) {
+              await trigger.click({ timeout: 1500 }).catch(() => null);
+              await visibleOverlays
+                .first()
+                .waitFor({ state: "visible", timeout: 500 })
+                .catch(() => null);
+            }
+            if ((await visibleOverlays.count()) === 0) {
+              bucket.unopened.push(`${name} trigger ${index + 1}`);
+              continue;
+            }
+            await waitForFrames(page);
+            for (const finding of await page.evaluate(audit, options)) {
+              // The page behind the overlay was checked already.
+              if (finding.container.includes("-content")) {
+                bucket.findings.push({ page: name, ...finding });
+              }
+            }
+            await page.keyboard.press("Escape");
+            await page.mouse.move(0, 0);
+            await visibleOverlays
+              .first()
+              .waitFor({ state: "hidden", timeout: 500 })
+              .catch(() => null);
+          }
         }
+      } finally {
+        await context.close();
       }
-    } finally {
-      await context.close();
-    }
-  };
-  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+    };
+    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+  } finally {
+    await browser.close();
+  }
 } finally {
-  await browser.close();
   await showcase.close();
 }
 

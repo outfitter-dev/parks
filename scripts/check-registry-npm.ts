@@ -62,16 +62,29 @@ function run(
       output.push(chunk);
     });
     let timedOut = false;
+    let killTimer: ReturnType<typeof setTimeout> | null = null;
+    const clearTimers = () => {
+      clearTimeout(timer);
+      if (killTimer) {
+        clearTimeout(killTimer);
+        killTimer = null;
+      }
+    };
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill("SIGTERM");
+      killTimer = setTimeout(() => {
+        if (child.exitCode === null) {
+          child.kill("SIGKILL");
+        }
+      }, 5000);
     }, 60_000);
     child.on("error", (error) => {
-      clearTimeout(timer);
+      clearTimers();
       reject(error);
     });
     child.on("close", (code, signal) => {
-      clearTimeout(timer);
+      clearTimers();
       const text = Buffer.concat(output).toString("utf8");
       if (timedOut) {
         reject(new Error(`${path.basename(command)} timed out after 60s`));
@@ -192,20 +205,22 @@ async function installItem(name: string): Promise<void> {
   }
 }
 
-const failures: string[] = [];
+let failures: string[] = [];
 try {
-  await Promise.all(
+  const outcomes = await Promise.all(
     items.map(async ({ name }) => {
       try {
         await installItem(name);
+        return null;
       } catch (error) {
-        failures.push(name);
         console.error(
           `FAIL ${name}: ${error instanceof Error ? error.message : error}`
         );
+        return name;
       }
     })
   );
+  failures = outcomes.filter((name): name is string => name !== null);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

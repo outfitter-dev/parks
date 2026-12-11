@@ -1,12 +1,13 @@
 /**
  * Runs all rendered browser checks against one shared static showcase server
- * with bounded parallelism matching CPU cores. Preserves every standalone
- * `check:*` script and keeps `check:contrast` report-only.
+ * with bounded parallelism to avoid oversubscribing CPU cores. Preserves every
+ * standalone `check:*` script and keeps `check:contrast` report-only.
  *
  *   bun scripts/check-rendered.ts
  *   bun scripts/check-rendered.ts http://127.0.0.1:3100
  */
 import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -18,6 +19,7 @@ const repo = path.join(import.meta.dirname, "..");
 type CheckSpec = {
   name: string;
   args: string[];
+  env?: Record<string, string>;
   reportOnly?: boolean;
 };
 
@@ -25,34 +27,46 @@ type CheckResult = {
   spec: CheckSpec;
   code: number;
   durationMs: number;
-  stdout: string;
-  stderr: string;
+  output: string;
 };
+
+const activeChildren = new Set<ChildProcess>();
+
+function terminateChildren(): void {
+  for (const child of activeChildren) {
+    if (!child.killed && child.exitCode === null) {
+      child.kill("SIGTERM");
+    }
+  }
+}
 
 function runCheck(spec: CheckSpec): Promise<CheckResult> {
   const startedAt = performance.now();
   return new Promise<CheckResult>((resolve, reject) => {
     const child = spawn(process.execPath, spec.args, {
       cwd: repo,
-      env: process.env,
+      env: { ...process.env, ...spec.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
-    const outChunks: Buffer[] = [];
-    const errChunks: Buffer[] = [];
+    activeChildren.add(child);
+    const chunks: Buffer[] = [];
     child.stdout.on("data", (chunk: Buffer) => {
-      outChunks.push(chunk);
+      chunks.push(chunk);
     });
     child.stderr.on("data", (chunk: Buffer) => {
-      errChunks.push(chunk);
+      chunks.push(chunk);
     });
-    child.on("error", reject);
+    child.on("error", (error) => {
+      activeChildren.delete(child);
+      reject(error);
+    });
     child.on("close", (code, signal) => {
+      activeChildren.delete(child);
       resolve({
         spec,
         code: code ?? (signal ? 1 : 0),
         durationMs: performance.now() - startedAt,
-        stdout: Buffer.concat(outChunks).toString("utf8"),
-        stderr: Buffer.concat(errChunks).toString("utf8"),
+        output: Buffer.concat(chunks).toString("utf8"),
       });
     });
   });
@@ -66,7 +80,8 @@ function parseConcurrency(total: number): number {
       return Math.min(parsed, total);
     }
   }
-  return Math.max(1, Math.min(availableParallelism(), total));
+  // Cap at 3 concurrent browser checks so 4-vCPU runners stay responsive.
+  return Math.max(1, Math.min(3, availableParallelism(), total));
 }
 
 function statusLabel(result: CheckResult): string {
@@ -81,6 +96,10 @@ const urlArg = process.argv
   .find((argument) => !argument.startsWith("--"));
 const showcase = await resolveShowcaseUrl(urlArg);
 const startedAt = performance.now();
+const pageConcurrencyEnv: Record<string, string> = process.env
+  .PARKS_PAGE_CONCURRENCY
+  ? {}
+  : { PARKS_PAGE_CONCURRENCY: "2" };
 
 // Ordered longest-first so bounded workers finish with minimal tail latency.
 const checks: CheckSpec[] = [
@@ -103,10 +122,12 @@ const checks: CheckSpec[] = [
   {
     name: "focus",
     args: ["scripts/check-focus.ts", "--strict", showcase.url],
+    env: pageConcurrencyEnv,
   },
   {
     name: "corners",
     args: ["scripts/check-corners.ts", "--strict", showcase.url],
+    env: pageConcurrencyEnv,
   },
   { name: "forms", args: ["scripts/check-form-controls.ts", showcase.url] },
   { name: "coexistence", args: ["scripts/check-overlay-coexistence.ts"] },
@@ -115,9 +136,17 @@ const checks: CheckSpec[] = [
 
 const results: (CheckResult | null)[] = checks.map(() => null);
 const concurrency = parseConcurrency(checks.length);
+let cursor = 0;
+
+const onSignal = (signal: NodeJS.Signals) => {
+  cursor = checks.length;
+  terminateChildren();
+  process.exitCode = signal === "SIGINT" ? 130 : 143;
+};
+process.on("SIGINT", onSignal);
+process.on("SIGTERM", onSignal);
 
 try {
-  let cursor = 0;
   const runWorker = async () => {
     while (cursor < checks.length) {
       const index = cursor;
@@ -132,33 +161,31 @@ try {
       results[index] = result;
       const seconds = (result.durationMs / 1000).toFixed(2);
       const status = statusLabel(result);
-      console.log(`\n=== ${spec.name} [${status} in ${seconds}s] ===`);
-      if (result.stdout.trim()) {
-        process.stdout.write(result.stdout);
-        if (!result.stdout.endsWith("\n")) {
-          process.stdout.write("\n");
-        }
-      }
-      if (result.stderr.trim()) {
-        process.stderr.write(result.stderr);
-        if (!result.stderr.endsWith("\n")) {
-          process.stderr.write("\n");
-        }
-      }
+      const header = `\n=== ${spec.name} [${status} in ${seconds}s] ===\n`;
+      const body = result.output.trim()
+        ? `${result.output}${result.output.endsWith("\n") ? "" : "\n"}`
+        : "";
+      process.stdout.write(`${header}${body}`);
       if (
         result.code !== 0 &&
         spec.reportOnly &&
         process.env.GITHUB_ACTIONS === "true"
       ) {
-        console.log(
-          `::warning::Rendered check '${spec.name}' reported findings (report-only).`
+        process.stdout.write(
+          `::warning::Rendered check '${spec.name}' reported findings (report-only).\n`
         );
       }
     }
   };
 
   await Promise.all(Array.from({ length: concurrency }, () => runWorker()));
+} catch (error) {
+  terminateChildren();
+  throw error;
 } finally {
+  process.off("SIGINT", onSignal);
+  process.off("SIGTERM", onSignal);
+  terminateChildren();
   await showcase.close();
 }
 

@@ -8,6 +8,8 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Locator, Page } from "playwright-core";
 
+import { waitHydrated } from "./wait-hydrated";
+
 const exportDir = path.join(import.meta.dirname, "../apps/showcase/out");
 const mime: Record<string, string> = {
   ".html": "text/html",
@@ -65,6 +67,20 @@ async function notes(page: Page) {
   const saved = form.getByRole("status", { name: "Saved notes" });
 
   assert.equal(await trail.getAttribute("id"), "notes-trail");
+  await page.waitForFunction(() => {
+    const described = document.querySelectorAll(
+      '[aria-label="Trail notes"] [aria-describedby]'
+    );
+    return (
+      described.length > 0 &&
+      [...described].every((element) =>
+        (element.getAttribute("aria-describedby") ?? "")
+          .split(/\s+/u)
+          .filter(Boolean)
+          .every((id) => document.querySelector(`#${CSS.escape(id)}`) !== null)
+      )
+    );
+  });
   assert.equal(await description(trail), "Use the name from the map.");
   assert.equal(await description(note), "Line breaks are kept.");
   assert.equal(await description(code), "This code is expired.");
@@ -257,7 +273,8 @@ async function formExamples(page: Page) {
 }
 
 async function commandPalette(page: Page, url: string) {
-  await page.goto(`${url}/components/overlays`);
+  await page.goto(`${url}/components/overlays`, { waitUntil: "load" });
+  await waitHydrated(page);
   await page.getByRole("button", { name: "Open palette" }).click();
   const dialog = page.getByRole("dialog", { name: "Command Palette" });
   const search = dialog.getByPlaceholder("Search or jump to…");
@@ -286,7 +303,8 @@ try {
     const errors: Error[] = [];
     page.on("pageerror", (error) => errors.push(error));
     page.setDefaultTimeout(5000);
-    await page.goto(`${url}/components/forms`);
+    await page.goto(`${url}/components/forms`, { waitUntil: "load" });
+    await waitHydrated(page);
     await notes(page);
     await otp(page);
     await formExamples(page);

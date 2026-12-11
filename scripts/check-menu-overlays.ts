@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import type { Locator, Page } from "playwright-core";
 
 import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
 
 const showcase = await resolveShowcaseUrl(process.argv[2]);
 const base = showcase.url;
@@ -31,7 +32,7 @@ try {
   page.on("pageerror", (error) => issues.push(error));
   const go = async (section: string) => {
     await page.goto(`${base}/components/${section}`, { waitUntil: "load" });
-    await page.evaluate(() => document.fonts.ready);
+    await waitHydrated(page);
   };
 
   await go("menus");
@@ -211,7 +212,7 @@ try {
   await handset.goto(`${base}/components/overlays`, {
     waitUntil: "load",
   });
-  await handset.evaluate(() => document.fonts.ready);
+  await waitHydrated(handset);
   const openSheet = async (
     label: string,
     side: "right" | "left" | "bottom",
@@ -284,7 +285,7 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${base}/surfaces/skillset`, { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
+  await waitHydrated(page);
   const dockedSidebar = page.getByRole("complementary", { name: "Sidebar" });
   const hideSidebar = dockedSidebar.getByRole("button", {
     name: "Hide sidebar",

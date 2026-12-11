@@ -18,6 +18,7 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 
 import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
 
 const exportDir =
   process.env.PARKS_EXPORT ??
@@ -204,6 +205,17 @@ function problem(reading: Reading) {
   return "";
 }
 
+function parsePageConcurrency(total: number): number {
+  const raw = process.env.PARKS_PAGE_CONCURRENCY;
+  if (raw) {
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return Math.min(parsed, total);
+    }
+  }
+  return Math.min(6, Math.max(4, availableParallelism()), total);
+}
+
 const strict = process.argv.includes("--strict");
 const urlArg = process.argv
   .slice(2)
@@ -224,11 +236,7 @@ try {
   );
   try {
     let cursor = 0;
-    const workerCount = Math.min(
-      6,
-      Math.max(4, availableParallelism()),
-      routes.length
-    );
+    const workerCount = parsePageConcurrency(routes.length);
     const runWorker = async () => {
       const context = await browser.newContext({
         viewport: { width: 1280, height: 900 },
@@ -248,16 +256,7 @@ try {
             content:
               "*, *::before, *::after { transition: none !important; animation: none !important; }",
           });
-          await page.evaluate(async () => {
-            await document.fonts.ready;
-            await new Promise<void>((resolve) => {
-              requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                  resolve();
-                });
-              });
-            });
-          });
+          await waitHydrated(page);
           routeReadings[routeIndex] = await page.evaluate(readFocus);
         }
       } finally {
