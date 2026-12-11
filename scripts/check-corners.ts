@@ -17,7 +17,7 @@
  */
 // Workers visit pages in parallel; each worker drives one page and its overlays in order.
 /* eslint-disable no-await-in-loop */
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -28,7 +28,9 @@ import type { Page } from "playwright-core";
 import { resolveShowcaseUrl } from "./showcase-server";
 import { waitHydrated } from "./wait-hydrated";
 
-const out = path.join(import.meta.dirname, "../apps/showcase/out");
+const out =
+  process.env.PARKS_EXPORT ??
+  path.join(import.meta.dirname, "../apps/showcase/out");
 const strict = process.argv.includes("--strict");
 const urlArg = process.argv
   .slice(2)
@@ -73,18 +75,22 @@ type Finding = {
   problems: string[];
 };
 
-function pages(dir: string, prefix = ""): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) {
+function pages(dir: string, base = ""): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const route = `${base}/${entry.name}`;
+    if (entry.isDirectory()) {
       // r/ holds registry JSON; _next holds build assets.
-      return name === "r" || name.startsWith("_")
+      return entry.name === "r" || entry.name.startsWith("_")
         ? []
-        : pages(full, `${prefix}${name}/`);
+        : pages(path.join(dir, entry.name), route);
     }
-    return name.endsWith(".html") && !/^(?:404|_not-found)/u.test(name)
-      ? [`${prefix}${name}`]
-      : [];
+    if (
+      !entry.name.endsWith(".html") ||
+      /^(?:404|_not-found)/u.test(entry.name)
+    ) {
+      return [];
+    }
+    return [route.replace(/(?:\/index)?\.html$/u, "") || "/"];
   });
 }
 
@@ -271,9 +277,9 @@ function parsePageConcurrency(total: number): number {
 }
 
 const showcase = await resolveShowcaseUrl(urlArg, out);
-const origin = `${showcase.url}/`;
+const origin = showcase.url;
 const options = { containers, tolerance };
-const list = pages(out);
+const list = pages(out).toSorted();
 const pageResults: { findings: Finding[]; unopened: string[] }[] = list.map(
   () => ({ findings: [], unopened: [] })
 );
@@ -298,19 +304,26 @@ try {
         while (cursor < list.length) {
           const pageIndex = cursor;
           cursor += 1;
-          const name = list[pageIndex];
+          const route = list[pageIndex];
           const bucket = pageResults[pageIndex];
-          if (!name || !bucket) {
+          if (!route || !bucket) {
             continue;
           }
-          await page.goto(`${origin}${name}`, { waitUntil: "load" });
+          const response = await page.goto(`${origin}${route}`, {
+            waitUntil: "load",
+          });
+          if (!response || !response.ok()) {
+            throw new Error(
+              `Failed to load ${route}: HTTP ${response ? response.status() : "no response"}`
+            );
+          }
           await page.addStyleTag({
             content:
               "*, ::before, ::after { transition: none !important; animation: none !important; }",
           });
           await waitHydrated(page);
           for (const finding of await page.evaluate(audit, options)) {
-            bucket.findings.push({ page: name, ...finding });
+            bucket.findings.push({ page: route, ...finding });
           }
           // A collapsed sidebar rail carries a popover; the rail is inert until then.
           const hide = page.locator('[aria-label="Hide sidebar"]').first();
@@ -333,14 +346,14 @@ try {
                 .catch(() => null);
             }
             if ((await visibleOverlays.count()) === 0) {
-              bucket.unopened.push(`${name} trigger ${index + 1}`);
+              bucket.unopened.push(`${route} trigger ${index + 1}`);
               continue;
             }
             await waitForFrames(page);
             for (const finding of await page.evaluate(audit, options)) {
               // The page behind the overlay was checked already.
               if (finding.container.includes("-content")) {
-                bucket.findings.push({ page: name, ...finding });
+                bucket.findings.push({ page: route, ...finding });
               }
             }
             await page.keyboard.press("Escape");

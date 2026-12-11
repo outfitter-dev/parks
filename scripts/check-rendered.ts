@@ -3,11 +3,16 @@
  * with bounded parallelism to avoid oversubscribing CPU cores. Preserves every
  * standalone `check:*` script and keeps `check:contrast` report-only.
  *
+ * Audits a built static export (`apps/showcase/out`, or `PARKS_EXPORT`), so
+ * run `bun run build` first (even when passing an external URL, since focus
+ * and corner checks discover routes from the built export).
+ *
  *   bun scripts/check-rendered.ts
  *   bun scripts/check-rendered.ts http://127.0.0.1:3100
  */
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -15,6 +20,8 @@ import process from "node:process";
 import { resolveShowcaseUrl } from "./showcase-server";
 
 const repo = path.join(import.meta.dirname, "..");
+const exportDir =
+  process.env.PARKS_EXPORT ?? path.join(repo, "apps/showcase/out");
 
 type CheckSpec = {
   name: string;
@@ -91,10 +98,17 @@ function statusLabel(result: CheckResult): string {
   return result.spec.reportOnly ? "WARN (report only)" : "FAIL";
 }
 
+if (!existsSync(exportDir)) {
+  console.error(
+    `No showcase build at ${path.relative(process.cwd(), exportDir)}. Run: bun run build`
+  );
+  process.exit(1);
+}
+
 const urlArg = process.argv
   .slice(2)
   .find((argument) => !argument.startsWith("--"));
-const showcase = await resolveShowcaseUrl(urlArg);
+const showcase = await resolveShowcaseUrl(urlArg, exportDir);
 const startedAt = performance.now();
 const pageConcurrencyEnv: Record<string, string> = process.env
   .PARKS_PAGE_CONCURRENCY
@@ -137,11 +151,13 @@ const checks: CheckSpec[] = [
 const results: (CheckResult | null)[] = checks.map(() => null);
 const concurrency = parseConcurrency(checks.length);
 let cursor = 0;
+let signalExitCode: number | null = null;
 
 const onSignal = (signal: NodeJS.Signals) => {
   cursor = checks.length;
   terminateChildren();
-  process.exitCode = signal === "SIGINT" ? 130 : 143;
+  signalExitCode = signal === "SIGINT" ? 130 : 143;
+  process.exitCode = signalExitCode;
 };
 process.on("SIGINT", onSignal);
 process.on("SIGTERM", onSignal);
@@ -202,7 +218,9 @@ console.log(
   `\nRendered checks: ${completed.length} ran with concurrency ${concurrency} in ${totalSeconds}s (${failed.length} failed, ${warned.length} report-only warnings).`
 );
 
-if (failed.length > 0) {
+if (signalExitCode !== null) {
+  process.exitCode = signalExitCode;
+} else if (failed.length > 0) {
   console.error(
     `Failed rendered check(s): ${failed.map((item) => item.spec.name).join(", ")}`
   );
