@@ -20,6 +20,8 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import type { Locator } from "playwright-core";
 
+import { waitHydrated } from "./wait-hydrated";
+
 const repo = path.join(import.meta.dirname, "..");
 
 const fixtureSource = `
@@ -247,7 +249,8 @@ try {
     page.setDefaultTimeout(5000);
     const errors: Error[] = [];
     page.on("pageerror", (error) => errors.push(error));
-    await page.goto(url, { waitUntil: "networkidle" });
+    await page.goto(url, { waitUntil: "load" });
+    await waitHydrated(page);
 
     // Order A: Base UI Dialog outer -> Parks Menu, Popover, Select inner
     const openBase = page.getByRole("button", { name: "Open Base UI Dialog" });

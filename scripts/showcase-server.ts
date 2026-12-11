@@ -27,7 +27,10 @@ function isInsideRoot(root: string, target: string): boolean {
  * Serves the static showcase build on an ephemeral localhost port when no
  * external URL argument is supplied, returning its base URL and close hook.
  */
-export async function resolveShowcaseUrl(urlArg?: string): Promise<{
+export async function resolveShowcaseUrl(
+  urlArg?: string,
+  rootDir = exportDir
+): Promise<{
   url: string;
   close: () => Promise<void>;
 }> {
@@ -37,12 +40,12 @@ export async function resolveShowcaseUrl(urlArg?: string): Promise<{
       close: () => Promise.resolve(),
     };
   }
-  if (!existsSync(exportDir)) {
+  if (!existsSync(rootDir)) {
     throw new Error(
-      `No showcase build at ${path.relative(process.cwd(), exportDir)}. Run: bun run build`
+      `No showcase build at ${path.relative(process.cwd(), rootDir)}. Run: bun run build`
     );
   }
-  const realExportDir = realpathSync(exportDir);
+  const realExportDir = realpathSync(rootDir);
   const server: Server = createServer((request, response) => {
     let pathname: string;
     try {

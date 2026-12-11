@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import type { Locator, Page } from "playwright-core";
 
 import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
 
 const showcase = await resolveShowcaseUrl(process.argv[2]);
 const base = showcase.url;
@@ -29,8 +30,10 @@ try {
   page.setDefaultNavigationTimeout(30_000);
   const issues: Error[] = [];
   page.on("pageerror", (error) => issues.push(error));
-  const go = (section: string) =>
-    page.goto(`${base}/components/${section}`, { waitUntil: "networkidle" });
+  const go = async (section: string) => {
+    await page.goto(`${base}/components/${section}`, { waitUntil: "load" });
+    await waitHydrated(page);
+  };
 
   await go("menus");
   const thread = button(page, "Thread actions");
@@ -207,8 +210,9 @@ try {
   handset.setDefaultTimeout(5000);
   handset.setDefaultNavigationTimeout(30_000);
   await handset.goto(`${base}/components/overlays`, {
-    waitUntil: "networkidle",
+    waitUntil: "load",
   });
+  await waitHydrated(handset);
   const openSheet = async (
     label: string,
     side: "right" | "left" | "bottom",
@@ -280,7 +284,8 @@ try {
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${base}/surfaces/skillset`, { waitUntil: "networkidle" });
+  await page.goto(`${base}/surfaces/skillset`, { waitUntil: "load" });
+  await waitHydrated(page);
   const dockedSidebar = page.getByRole("complementary", { name: "Sidebar" });
   const hideSidebar = dockedSidebar.getByRole("button", {
     name: "Hide sidebar",

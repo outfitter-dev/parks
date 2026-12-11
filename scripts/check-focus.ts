@@ -8,26 +8,21 @@
  * `focus-outline`). Pass `--strict` to fail on findings, and a URL to audit a
  * deployed preview.
  */
-/* eslint-disable no-await-in-loop -- one page, and one focused element, at a time */
+/* eslint-disable no-await-in-loop -- workers visit routes in parallel, focusing one element at a time per page */
 import { strict as assert } from "node:assert";
-import { once } from "node:events";
 import { readdirSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
 import { chromium } from "playwright-core";
 
+import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
+
 const exportDir =
   process.env.PARKS_EXPORT ??
   path.join(import.meta.dirname, "../apps/showcase/out");
-const mime: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".woff2": "font/woff2",
-};
 
 type Reading = {
   /** A short description of the element: tag, slot and visible name. */
@@ -210,37 +205,29 @@ function problem(reading: Reading) {
   return "";
 }
 
-const strict = process.argv.includes("--strict");
-let url = process.argv.slice(2).find((argument) => !argument.startsWith("--"));
-const server = createServer(async (request, response) => {
-  const route = new URL(request.url ?? "/", "http://localhost").pathname;
-  const file = path.join(
-    exportDir,
-    path.extname(route) ? route : `${route === "/" ? "/index" : route}.html`
-  );
-  try {
-    const body = await readFile(file);
-    response.setHeader(
-      "Content-Type",
-      mime[path.extname(file)] ?? "application/octet-stream"
-    );
-    response.end(body);
-  } catch {
-    response.writeHead(404).end();
+function parsePageConcurrency(total: number): number {
+  const raw = process.env.PARKS_PAGE_CONCURRENCY;
+  if (raw) {
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return Math.min(parsed, total);
+    }
   }
-});
-if (!url) {
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const address = server.address();
-  assert.ok(address && typeof address !== "string");
-  url = `http://127.0.0.1:${address.port}`;
+  return Math.min(6, Math.max(4, availableParallelism()), total);
 }
+
+const strict = process.argv.includes("--strict");
+const urlArg = process.argv
+  .slice(2)
+  .find((argument) => !argument.startsWith("--"));
+const showcase = await resolveShowcaseUrl(urlArg, exportDir);
+const url = showcase.url;
 
 let findings = 0;
 try {
   const routes = pages(exportDir).toSorted();
   assert.ok(routes.length > 0, "the showcase export has no pages");
+  const routeReadings: Reading[][] = routes.map(() => []);
   // PARKS_CHROMIUM points at a Chromium already on the machine.
   const browser = await chromium.launch(
     process.env.PARKS_CHROMIUM
@@ -248,20 +235,41 @@ try {
       : {}
   );
   try {
-    const page = await browser.newPage({
-      viewport: { width: 1280, height: 900 },
-    });
+    let cursor = 0;
+    const workerCount = parsePageConcurrency(routes.length);
+    const runWorker = async () => {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 900 },
+      });
+      try {
+        const page = await context.newPage();
+        while (cursor < routes.length) {
+          const routeIndex = cursor;
+          cursor += 1;
+          const route = routes[routeIndex];
+          if (!route) {
+            continue;
+          }
+          await page.goto(`${url}${route}`, { waitUntil: "load" });
+          // A transition would report the indicator's first frame.
+          await page.addStyleTag({
+            content:
+              "*, *::before, *::after { transition: none !important; animation: none !important; }",
+          });
+          await waitHydrated(page);
+          routeReadings[routeIndex] = await page.evaluate(readFocus);
+        }
+      } finally {
+        await context.close();
+      }
+    };
+    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+
     const shapes = new Map<string, number>();
     let total = 0;
-    for (const route of routes) {
-      await page.goto(`${url}${route}`, { waitUntil: "networkidle" });
-      // A transition would report the indicator's first frame.
-      await page.addStyleTag({
-        content:
-          "*, *::before, *::after { transition: none !important; animation: none !important; }",
-      });
+    for (const [routeIndex, route] of routes.entries()) {
       const seen = new Set<string>();
-      for (const reading of await page.evaluate(readFocus)) {
+      for (const reading of routeReadings[routeIndex] ?? []) {
         total += 1;
         const kind = shape(reading);
         shapes.set(kind, (shapes.get(kind) ?? 0) + 1);
@@ -286,6 +294,6 @@ try {
     await browser.close();
   }
 } finally {
-  server.close();
+  await showcase.close();
 }
 process.exitCode = strict && findings > 0 ? 1 : 0;
