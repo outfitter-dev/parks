@@ -78,7 +78,9 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
       </aside>
-      <main className="min-w-0 px-4 py-6 md:px-8">{children}</main>
+      <main className="min-w-0 px-4 pt-6 pb-20 md:px-8 md:py-6">
+        {children}
+      </main>
     </div>
   );
 }
