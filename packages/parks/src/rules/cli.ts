@@ -47,6 +47,13 @@ function parsePositiveInt(flag: string, raw: string | undefined): number {
   return parsed;
 }
 
+function emptyScanMessage(targets: readonly string[]): string {
+  if (targets.length === 0) {
+    return "No source files found in the default targets (./src, ./app, ./components). Pass one or more paths containing .ts, .tsx, .js or .jsx files, for example: parks check apps/web.";
+  }
+  return `No source files found in ${targets.join(", ")}. Pass paths containing .ts, .tsx, .js or .jsx files.`;
+}
+
 function parseCheckArgs(args: readonly string[]): {
   json: boolean;
   targets: string[];
@@ -122,10 +129,28 @@ function check(args: readonly string[]) {
   }
 
   const advisories = findRepeatedClassGroups(sources, parsed.options);
+  const emptyMessage = emptyScanMessage(parsed.targets);
 
   if (parsed.json) {
-    console.log(JSON.stringify({ problems, advisories }, null, 2));
-    return problems.length === 0 ? 0 : 1;
+    console.log(
+      JSON.stringify(
+        {
+          files: targetFiles.length,
+          problems,
+          advisories,
+          errors: targetFiles.length === 0 ? [emptyMessage] : [],
+        },
+        null,
+        2
+      )
+    );
+    return targetFiles.length === 0 || problems.length > 0 ? 1 : 0;
+  }
+
+  if (targetFiles.length === 0) {
+    console.error(`parks check: ${emptyMessage}`);
+    console.log("parks check: 0 files checked");
+    return 1;
   }
 
   for (const violation of problems) {
@@ -138,15 +163,16 @@ function check(args: readonly string[]) {
       `advisory  ${advisory.rule}  ${advisory.message}\n  category: ${advisory.category} · tokenizable: ${advisory.tokenizable ? "yes" : "no"} · impact: ${advisory.impact} · suggest: ${advisory.suggestedName}`
     );
   }
-  const summary =
+  const fileSummary = `${targetFiles.length} file${targetFiles.length === 1 ? "" : "s"} checked`;
+  const problemSummary =
     problems.length === 0
-      ? "parks check: no problems"
-      : `parks check: ${problems.length} problem${problems.length === 1 ? "" : "s"}`;
+      ? "no problems"
+      : `${problems.length} problem${problems.length === 1 ? "" : "s"}`;
   const advisoryNote =
     advisories.length === 0
       ? ""
       : ` (${advisories.length} advisory repeated class group${advisories.length === 1 ? "" : "s"})`;
-  console.log(`${summary}${advisoryNote}`);
+  console.log(`parks check: ${fileSummary}, ${problemSummary}${advisoryNote}`);
   return problems.length === 0 ? 0 : 1;
 }
 

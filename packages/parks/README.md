@@ -58,6 +58,8 @@ bunx parks check            # scans ./src, ./app and ./components
 bunx parks check apps/web   # or the paths you name
 ```
 
+The summary includes the number of source files checked. A scan that finds no `.ts`, `.tsx`, `.js` or `.jsx` files exits unsuccessfully and suggests an explicit target, so a misplaced default scan cannot silently pass. JSON output includes `files` and `errors` alongside `problems` and `advisories`.
+
 It flags class names that drift off the theme:
 
 - `colour-opacity`: an ad hoc `/NN` opacity such as `bg-foreground/10`. Use a translucent role such as `fill-subtle` or `border-muted`.
