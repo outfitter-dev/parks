@@ -51,6 +51,7 @@ import {
 } from "@outfitter/parks/components/toggle-group";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
 import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
+import Link from "next/link";
 import { useState } from "react";
 
 import { agents } from "#lib/fixtures";
@@ -263,6 +264,16 @@ function DeviceCodeForm() {
 export function FormsDemo() {
   return (
     <>
+      <p className="mb-4">
+        Try validation and recovery after a failed save in{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/edit-settings"
+        >
+          Edit settings
+        </Link>
+        .
+      </p>
       <Specimen
         title="Field"
         note="Field groups a label, control, description and error. Over a text control the label and hint start where the control's text starts."
