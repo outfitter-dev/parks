@@ -8,7 +8,7 @@ import {
   ToggleGroupItem,
 } from "@outfitter/parks/components/toggle-group";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Specimen } from "../kit";
 
@@ -30,26 +30,38 @@ const options = [
 function AnswerEditor() {
   const [answer, setAnswer] = useState<string[]>([]);
   const [layout, setLayout] = useState<"stacked" | "tray">("stacked");
+  const choices = useRef<HTMLDivElement>(null);
+
+  function reset() {
+    setAnswer([]);
+    choices.current
+      ?.querySelector<HTMLInputElement>(
+        '[data-slot="questionnaire-choice-input"]'
+      )
+      ?.focus();
+  }
 
   return (
     <div className="grid w-full min-w-0 gap-4">
       <p className="wrap-anywhere">
         Recorded answer: <strong>{answer[0] ?? "None yet"}</strong>
       </p>
-      <QuestionnaireForm
-        name="field-study-park"
-        question="Where should the field study begin?"
-        options={options}
-        shortcuts="letters"
-        layout={layout}
-        value={answer}
-        onPick={setAnswer}
-        hint={
-          answer.length > 0
-            ? "Recorded now. Pick another option to replace this answer."
-            : "Pick an option to answer now."
-        }
-      />
+      <div ref={choices}>
+        <QuestionnaireForm
+          name="field-study-park"
+          question="Where should the field study begin?"
+          options={options}
+          shortcuts="letters"
+          layout={layout}
+          value={answer}
+          onPick={setAnswer}
+          hint={
+            answer.length > 0
+              ? "Recorded now. Pick another option to replace this answer."
+              : "Pick an option to answer now."
+          }
+        />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground">Example layout</span>
@@ -72,7 +84,7 @@ function AnswerEditor() {
           variant="secondary"
           size="sm"
           disabled={answer.length === 0}
-          onClick={() => setAnswer([])}
+          onClick={reset}
         >
           Reset
         </Button>

@@ -362,9 +362,23 @@ async function answerQuestion(page: Page, url: string) {
       .locator("main")
       .evaluate((element) => element.scrollWidth <= element.clientWidth)
   );
-  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  await reset.focus();
+  await reset.press("Enter");
+  await assertFocus(acadia);
   assert.equal(await recorded.textContent(), "None yet");
   assert.equal(await acadia.isChecked(), false);
+  await page.keyboard.press("a");
+  assert.equal(await acadia.isChecked(), true);
+  await page.getByRole("button", { name: "Stacked", exact: true }).click();
+  assert.equal(await recorded.textContent(), "Acadia");
+  await reset.focus();
+  await reset.press("Enter");
+  await assertFocus(acadia);
+  assert.equal(await recorded.textContent(), "None yet");
+  assert.equal(await acadia.isChecked(), false);
+  await page.keyboard.press("b");
+  assert.equal(await glacier.isChecked(), true);
 }
 
 let url = process.argv.at(2);
