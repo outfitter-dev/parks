@@ -1,3 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { Badge } from "@outfitter/parks/components/badge";
 import { Button } from "@outfitter/parks/components/button";
 import {
@@ -42,6 +46,25 @@ import { cn } from "@outfitter/parks/lib/utils";
 // them on the server, so a broken export map or import alias fails here.
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+
+const packageRoot = path.dirname(
+  fileURLToPath(import.meta.resolve("@outfitter/parks/package.json"))
+);
+for (const guide of ["README.md", "docs/authoring.md", "docs/ui.md"]) {
+  const guidePath = path.join(packageRoot, guide);
+  const markdown = readFileSync(guidePath, "utf8");
+  for (const match of markdown.matchAll(
+    /\]\((?<target>[^)#]+)(?:#[^)]+)?\)/gu
+  )) {
+    const target = match.groups?.target ?? "";
+    if (
+      !target.includes("://") &&
+      !existsSync(path.resolve(path.dirname(guidePath), target))
+    ) {
+      throw new Error(`${guide} links to missing packed path ${target}`);
+    }
+  }
+}
 
 const html = renderToStaticMarkup(
   h(

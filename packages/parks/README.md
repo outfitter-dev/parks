@@ -10,7 +10,7 @@ bun add @outfitter/parks
 
 React 19 and Tailwind CSS 4 are peer dependencies.
 
-Read [Building UI with Parks](https://github.com/outfitter-dev/parks/blob/main/docs/authoring.md) for composing screens from shared primitives and verifying their behavior.
+Read the version-matched [Building UI with Parks](docs/authoring.md) guide for composing screens from shared primitives and verifying their behavior. Its [UI conventions](docs/ui.md) cover the theme, component families and visual rules in this release.
 
 ## Use
 
