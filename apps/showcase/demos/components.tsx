@@ -124,6 +124,7 @@ import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon as RefreshBoldIcon } from "@solar-icons/react/linear/refresh";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { agents } from "#lib/fixtures";
@@ -606,6 +607,16 @@ const destinations = [
 export function InputsDemo() {
   return (
     <>
+      <p className="mb-4">
+        Try keeping a draft separate from the saved name in{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/edit-settings"
+        >
+          Edit settings
+        </Link>
+        .
+      </p>
       <Specimen
         title="Text fields"
         note="Labels and hints start where the input text starts."
@@ -680,7 +691,7 @@ export function TabsDemo() {
       </Specimen>
       <Specimen
         title="Segmented control"
-        note="ToggleGroup's default look, drawn the same as TabsList. Use it to switch a filter or view; use Tabs when each choice has a panel."
+        note="The default ToggleGroup and TabsList share a segment recipe for track height, padding and the raised selection. In a filter, arrows move focus and Space toggles a choice. In Tabs, Enter or Space opens the focused panel unless automatic activation opens it on focus."
       >
         <ToggleGroup aria-label="Show" defaultValue={["all"]}>
           <ToggleGroupItem value="all">All</ToggleGroupItem>
