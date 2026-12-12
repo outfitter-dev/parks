@@ -82,7 +82,7 @@ export function Viewport({ children }: { children: ReactNode }) {
   const [width, setWidth] = useState<Width>("fill");
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground">Viewport</p>
         <ToggleGroup
           size="sm"

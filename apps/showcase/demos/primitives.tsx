@@ -200,7 +200,7 @@ export function TypeDemo() {
         </p>
       </Specimen>
       <Specimen title="Mono" className="block">
-        <p className="font-mono">
+        <p className="font-mono wrap-anywhere">
           sequoia_admin_agent_set_destination --agent mardy --mode live
         </p>
         <p className="text-muted-foreground mt-2 font-mono">

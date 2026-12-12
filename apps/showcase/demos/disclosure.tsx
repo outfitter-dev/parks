@@ -131,7 +131,7 @@ function AuditLogPagination() {
   return (
     <Pagination
       aria-label="Audit log pages"
-      className="mx-0 w-auto"
+      className="mx-0 max-w-full justify-start overflow-x-auto"
       page={page}
       pageCount={12}
       getHref={(target) => {
