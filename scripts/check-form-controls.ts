@@ -338,6 +338,49 @@ async function editSettings(page: Page, url: string) {
   assert.equal(await status.textContent(), "Example reset.");
 }
 
+async function answerQuestion(page: Page, url: string) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/patterns/answer-question`);
+  await waitHydrated(page);
+  const form = page.locator("main form");
+  const recorded = page.getByText(/Recorded answer:/u).locator("strong");
+  const acadia = form.getByRole("radio", { name: /Acadia/u });
+  const glacier = form.getByRole("radio", { name: /Glacier/u });
+
+  assert.equal(await recorded.textContent(), "None yet");
+  await glacier.click();
+  assert.equal(await glacier.isChecked(), true);
+  assert.equal(await recorded.textContent(), "Glacier");
+  await glacier.press("ArrowUp");
+  assert.equal(await acadia.isChecked(), true);
+  assert.equal(await recorded.textContent(), "Acadia");
+  await page.getByRole("button", { name: "Tray", exact: true }).click();
+  assert.equal(await acadia.isChecked(), true);
+  assert.equal(await recorded.textContent(), "Acadia");
+  assert.ok(
+    await page
+      .locator("main")
+      .evaluate((element) => element.scrollWidth <= element.clientWidth)
+  );
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
+  await reset.focus();
+  await reset.press("Enter");
+  await assertFocus(acadia);
+  assert.equal(await recorded.textContent(), "None yet");
+  assert.equal(await acadia.isChecked(), false);
+  await page.keyboard.press("a");
+  assert.equal(await acadia.isChecked(), true);
+  await page.getByRole("button", { name: "Stacked", exact: true }).click();
+  assert.equal(await recorded.textContent(), "Acadia");
+  await reset.focus();
+  await reset.press("Enter");
+  await assertFocus(acadia);
+  assert.equal(await recorded.textContent(), "None yet");
+  assert.equal(await acadia.isChecked(), false);
+  await page.keyboard.press("b");
+  assert.equal(await glacier.isChecked(), true);
+}
+
 let url = process.argv.at(2);
 if (!url) {
   server.listen(0, "127.0.0.1");
@@ -363,9 +406,10 @@ try {
     await formExamples(page);
     await commandPalette(page, url);
     await editSettings(page, url);
+    await answerQuestion(page, url);
     assert.deepEqual(errors, []);
     console.log(
-      "Form controls: native values and reset, addon focus, switch and toggle keyboard behavior, OTP paste and simulated replacement passed"
+      "Form controls: native values and reset, addon focus, switch and toggle keyboard behavior, OTP paste, simulated replacement and immediate answers passed"
     );
   } finally {
     await browser.close();
