@@ -137,8 +137,8 @@
   --border-strength: 0.5;
   --shadow-level: 0;
   /* The brand scale points at one palette (palette.css; a theme repoints
-     --color-brand-*). The brand is its 500 step nudged 15% toward 600, just
-     enough for a label on a solid brand fill to reach 3:1. */
+     --color-brand-*). Brand sits near its characteristic 500 step;
+     --brand-foreground chooses the readable side of it below. */
   --brand: color-mix(
     in oklch,
     var(--color-brand-600) 15%,
@@ -274,7 +274,7 @@
     )
   );
   --brand-foreground: oklch(
-    from var(--brand) clamp(0.16, (0.7 - l) * 1000, 0.99) 0.01 h
+    from var(--brand) clamp(0.16, (0.6 - l) * 1000, 0.99) 0.01 h
   );
 
   --border: light-dark(
@@ -301,7 +301,7 @@
      (titles, glyphs), foreground (tinted text), contrast (text on a solid
      base), fill, fill-hover and border. Warning's base is a step lighter
      because amber reads dim at 600, so its contrast text stays dark. */
-  --destructive: light-dark(var(--color-red-600), var(--color-red-400));
+  --destructive: light-dark(var(--color-red-700), var(--color-red-400));
   --destructive-strong: light-dark(var(--color-red-700), var(--color-red-300));
   --destructive-foreground: light-dark(
     var(--color-red-800),
@@ -339,13 +339,12 @@
     color-mix(in oklch, var(--warning) 30%, transparent),
     color-mix(in oklch, var(--warning) 35%, transparent)
   );
-  /* Light mode nudges 600 15% toward 700 so a label on a solid success fill reaches 3:1. */
   --success: light-dark(
-    color-mix(in oklch, var(--color-emerald-700) 15%, var(--color-emerald-600)),
+    color-mix(in oklch, var(--color-emerald-800) 20%, var(--color-emerald-700)),
     var(--color-emerald-400)
   );
   --success-strong: light-dark(
-    var(--color-emerald-700),
+    var(--color-emerald-800),
     var(--color-emerald-300)
   );
   --success-foreground: light-dark(
@@ -368,7 +367,7 @@
     color-mix(in oklch, var(--success) 30%, transparent),
     color-mix(in oklch, var(--success) 35%, transparent)
   );
-  --info: light-dark(var(--color-blue-600), var(--color-blue-400));
+  --info: light-dark(var(--color-blue-700), var(--color-blue-400));
   --info-strong: light-dark(var(--color-blue-700), var(--color-blue-300));
   --info-foreground: light-dark(var(--color-blue-800), var(--color-blue-200));
   --info-contrast: light-dark(var(--color-blue-50), var(--color-blue-950));
@@ -385,7 +384,7 @@
     color-mix(in oklch, var(--info) 35%, transparent)
   );
   /* Merged work (pull requests, stacks) reads purple. */
-  --merged: light-dark(var(--color-purple-600), var(--color-purple-400));
+  --merged: light-dark(var(--color-purple-700), var(--color-purple-400));
   --merged-strong: light-dark(var(--color-purple-700), var(--color-purple-300));
   --merged-foreground: light-dark(
     var(--color-purple-800),
