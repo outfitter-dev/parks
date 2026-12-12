@@ -2,7 +2,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Badge } from "../packages/parks/src/components/badge";
+import {
+  Badge,
+  resolveDismissLabel,
+} from "../packages/parks/src/components/badge";
 import { EmptyTitle } from "../packages/parks/src/components/empty";
 import { GroupLabel } from "../packages/parks/src/components/group-label";
 import { InlineCode } from "../packages/parks/src/components/inline-code";
@@ -54,6 +57,17 @@ describe("frame and row semantics", () => {
       )
     );
     expect(html).toContain('aria-label="Remove Weekend filter"');
+  });
+
+  it("falls back from blank removal names without guessing rich labels", () => {
+    expect(resolveDismissLabel(undefined, "Weekend")).toBe("Remove Weekend");
+    expect(resolveDismissLabel("Remove Weekend filter", "Weekend")).toBe(
+      "Remove Weekend filter"
+    );
+    expect(resolveDismissLabel("  ", "Weekend")).toBe("Remove Weekend");
+    expect(
+      resolveDismissLabel(undefined, createElement("strong", {}, "Weekend"))
+    ).toBe("Remove");
   });
 
   it("keeps document semantics and doesn't create extra controls or announcements", () => {

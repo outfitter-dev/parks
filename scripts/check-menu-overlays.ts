@@ -128,15 +128,68 @@ try {
   await agent.press("Escape");
   await page.getByText("No agent by that name.").waitFor({ state: "hidden" });
   await focused(agent);
-  const channels = page.getByRole("combobox", { name: "Channels" });
+  const channels = page.getByRole("combobox", {
+    name: "Channels",
+    exact: true,
+  });
+  const channelGroup = page.locator("[data-slot=channel-picker]");
+  const defaultRemove = button(page, "Remove outfitter");
+  const blankRemove = button(page, "Remove signals");
+  const customRemove = button(page, "Remove Zion channel");
+  await defaultRemove.waitFor();
+  await customRemove.waitFor();
+  await blankRemove.focus();
+  await blankRemove.press("Enter");
+  await blankRemove.waitFor({ state: "hidden" });
+  assert.equal(
+    await channelGroup.getAttribute("data-parent-clicked"),
+    null,
+    "keyboard chip removal does not trigger an ancestor click action"
+  );
+  await focused(channels);
+  const lockedChannels = page.getByRole("combobox", {
+    name: "Locked channels",
+  });
+  const lockedRemove = button(page, "Remove yosemite");
+  assert.equal(await lockedChannels.isDisabled(), true);
+  assert.equal(await lockedRemove.isDisabled(), true);
+  await lockedRemove.press("Enter");
+  await lockedRemove.waitFor();
   await channels.fill("toolkit");
   await page.getByRole("option", { name: "toolkit", exact: true }).click();
+  await channelGroup.evaluate((element) => {
+    element.dataset.parentClicked = "false";
+  });
   const remove = button(page, "Remove toolkit");
   await remove.click();
   await remove.waitFor({ state: "hidden" });
+  assert.equal(
+    await channelGroup.getAttribute("data-parent-clicked"),
+    "false",
+    "chip removal does not trigger an ancestor click action"
+  );
   await focused(channels);
   console.log(
-    "Combobox: filter, highlight, select, clear and restore options, empty state, remove chip, input focus."
+    "Combobox: filter, select, default/custom/blank remove names, keyboard removal, disabled chips, event isolation and input focus."
+  );
+
+  await go("badge");
+  const defaultDismiss = button(page, "Remove Yosemite");
+  const customDismiss = button(page, "Remove Denali filter");
+  const badgeGroup = page.locator("[data-slot=removable-badges]");
+  await button(page, "Remove Acadia").waitFor();
+  await button(page, "Remove").waitFor();
+  await defaultDismiss.focus();
+  await defaultDismiss.press("Enter");
+  await defaultDismiss.waitFor({ state: "hidden" });
+  await focused(customDismiss);
+  assert.equal(
+    await badgeGroup.getAttribute("data-parent-clicked"),
+    null,
+    "badge dismissal does not trigger an ancestor click action"
+  );
+  console.log(
+    "Badge: default/custom/blank/rich remove names, keyboard dismissal, event isolation and focus handoff."
   );
 
   await go("overlays");

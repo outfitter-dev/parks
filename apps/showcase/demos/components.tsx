@@ -161,18 +161,34 @@ function RemovableBadges() {
       title="Removable"
       note="`onDismiss` adds a trailing remove button, inset like a leading mark. Its accessible name is Remove and the label, unless `dismissLabel` says otherwise. After a removal, focus moves to the next remove button."
     >
-      <div ref={group} className="contents">
+      <div
+        ref={group}
+        data-slot="removable-badges"
+        className="contents"
+        onClick={() => {
+          if (group.current) {
+            group.current.dataset.parentClicked = "";
+          }
+        }}
+      >
         {tags.map((tag, index) => (
           <Badge
             key={tag}
             variant="outline"
             shape="pill"
+            dismissLabel={
+              tag === "Denali"
+                ? "Remove Denali filter"
+                : tag === "Acadia"
+                  ? " "
+                  : undefined
+            }
             onDismiss={() => {
               setTags((current) => current.filter((t) => t !== tag));
               setFocusAfterRemove(index);
             }}
           >
-            {tag}
+            {tag === "Zion" ? <span className="text-trim">{tag}</span> : tag}
           </Badge>
         ))}
       </div>

@@ -51,7 +51,7 @@ import {
 } from "@outfitter/parks/components/toggle-group";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
 import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { agents } from "#lib/fixtures";
 
@@ -443,25 +443,64 @@ export function FormsDemo() {
 }
 
 function ChannelPicker() {
-  const [value, setValue] = useState<string[]>(["outfitter", "signals"]);
+  const group = useRef<HTMLDivElement>(null);
+  const [value, setValue] = useState<string[]>([
+    "outfitter",
+    "signals",
+    "zion",
+  ]);
   return (
-    <Combobox multiple value={value} onValueChange={setValue}>
-      <ComboboxChips>
-        {value.map((channel) => (
-          <ComboboxChip key={channel} value={channel} />
-        ))}
-        <ComboboxChipsInput placeholder="Add a channel" aria-label="Channels" />
-      </ComboboxChips>
-      <ComboboxContent>
-        <ComboboxEmpty>No channel by that name.</ComboboxEmpty>
-        <ComboboxList>
-          {channels.map((item) => (
-            <ComboboxItem key={item} value={item}>
-              {item}
-            </ComboboxItem>
+    <div
+      ref={group}
+      data-slot="channel-picker"
+      className="contents"
+      onClick={() => {
+        if (group.current) {
+          group.current.dataset.parentClicked = "";
+        }
+      }}
+    >
+      <Combobox multiple value={value} onValueChange={setValue}>
+        <ComboboxChips>
+          {value.map((channel) => (
+            <ComboboxChip
+              key={channel}
+              value={channel}
+              removeLabel={
+                channel === "signals"
+                  ? " "
+                  : channel === "zion"
+                    ? "Remove Zion channel"
+                    : undefined
+              }
+            >
+              {channel === "signals" ? (
+                <span className="text-trim">{channel}</span>
+              ) : undefined}
+            </ComboboxChip>
           ))}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+          <ComboboxChipsInput
+            placeholder="Add a channel"
+            aria-label="Channels"
+          />
+        </ComboboxChips>
+        <ComboboxContent>
+          <ComboboxEmpty>No channel by that name.</ComboboxEmpty>
+          <ComboboxList>
+            {channels.map((item) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <Combobox multiple value={["yosemite"]} disabled>
+        <ComboboxChips>
+          <ComboboxChip value="yosemite" />
+          <ComboboxChipsInput aria-label="Locked channels" />
+        </ComboboxChips>
+      </Combobox>
+    </div>
   );
 }
