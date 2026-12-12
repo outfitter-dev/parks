@@ -43,7 +43,7 @@ The code moved here from `outfitter-dev/outpost` with its history.
 bun run dev              # showcase on http://localhost:3100
 bun run check            # lint, format, typecheck and tests
 bun run lint:ui-source   # package and registry theme rules, plus showcase opacity and dark-mode rules
-bun run check:consumer   # install the packed package into a throwaway app
+bun run check:consumer   # install the packed package and load its public entry points in a throwaway app
 ```
 
 Production deploys check every block in the built registry with `shadcn add` in a clean app against public npm. If any install fails, the deploy stops and the current showcase and registry stay live. To check without deploying, run `bun run build`, then `bun run check:registry-npm`. The packed consumer check is separate and does not prove an npm release is available.

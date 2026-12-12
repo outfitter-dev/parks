@@ -61,6 +61,7 @@ writeFileSync(
 );
 run("bun", ["install"], app);
 run("node", ["render.mjs"], app);
+run("node", ["check-exports.mjs"], app);
 
 // Load the installed tarball through the public plugin export using Oxlint's
 // own parser and diagnostic transport.
