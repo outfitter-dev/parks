@@ -46,6 +46,13 @@ export const entries: Entry[] = [
       "Edit a name and keep the last saved value until the new one is confirmed.",
   },
   {
+    section: "patterns",
+    slug: "answer-question",
+    title: "Answer a question",
+    summary:
+      "Record one revisable answer immediately and replace it with another choice.",
+  },
+  {
     section: "examples",
     slug: "chat",
     title: "AI chat",

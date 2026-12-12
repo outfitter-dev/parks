@@ -37,6 +37,7 @@ import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { RefreshIcon } from "@solar-icons/react/linear/refresh";
 import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Specimen } from "./kit";
@@ -301,6 +302,16 @@ export function ResizableDemo() {
 export function QuestionnaireDemo() {
   return (
     <>
+      <p className="mb-4">
+        See when a choice should take effect in{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/answer-question"
+        >
+          Answer a question
+        </Link>
+        .
+      </p>
       <Specimen
         title="Walkthrough"
         note="One question at a time. Press a letter to pick a choice, Enter to move on, and the arrow keys to move between choices."

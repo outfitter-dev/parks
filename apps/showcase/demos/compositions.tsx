@@ -60,6 +60,7 @@ import { ShieldKeyholeIcon as ShieldKeyholeBold } from "@solar-icons/react/bold/
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { KeyIcon } from "@solar-icons/react/linear/key";
+import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -623,6 +624,16 @@ export function NeedsYouComposition() {
   const last = index === asks.length - 1;
   return (
     <div className="grid gap-4">
+      <p>
+        See how one revisable choice takes effect in{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/answer-question"
+        >
+          Answer a question
+        </Link>
+        .
+      </p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <Choice
           label="Options"
