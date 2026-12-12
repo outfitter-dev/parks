@@ -46,6 +46,7 @@ import { CardIcon } from "@solar-icons/react/linear/card";
 import { LockKeyholeIcon } from "@solar-icons/react/linear/lock-keyhole";
 import { PaletteIcon } from "@solar-icons/react/linear/palette";
 import { UserIcon } from "@solar-icons/react/linear/user";
+import Link from "next/link";
 import { useState } from "react";
 
 import { AppFrame } from "../app-frame";
@@ -258,15 +259,27 @@ function DeleteAccount() {
 /** Account settings: a profile form, notification switches, theme choice cards and a destructive action. */
 export function SettingsExample() {
   return (
-    <Viewport>
-      <AppFrame navigation={navigation} place="profile" title="Profile">
-        <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
-          <Profile />
-          <Notifications />
-          <Appearance />
-          <DeleteAccount />
-        </div>
-      </AppFrame>
-    </Viewport>
+    <>
+      <p className="mb-4">
+        Save changes is a preview. Try saving and retrying a profile name in{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/edit-settings"
+        >
+          Edit settings
+        </Link>
+        .
+      </p>
+      <Viewport>
+        <AppFrame navigation={navigation} place="profile" title="Profile">
+          <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
+            <Profile />
+            <Notifications />
+            <Appearance />
+            <DeleteAccount />
+          </div>
+        </AppFrame>
+      </Viewport>
+    </>
   );
 }

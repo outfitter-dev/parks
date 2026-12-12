@@ -1,5 +1,6 @@
 export type Section =
   | "start"
+  | "patterns"
   | "examples"
   | "primitives"
   | "components"
@@ -15,6 +16,7 @@ export type Entry = {
 
 export const sections: { id: Section; title: string }[] = [
   { id: "start", title: "Start here" },
+  { id: "patterns", title: "Patterns" },
   { id: "examples", title: "Examples" },
   { id: "compositions", title: "Compositions" },
   { id: "surfaces", title: "Surfaces" },
@@ -35,6 +37,13 @@ export const entries: Entry[] = [
     slug: "registry",
     title: "Registry",
     summary: "Copy-in blocks from the @outfitter shadcn registry.",
+  },
+  {
+    section: "patterns",
+    slug: "edit-settings",
+    title: "Edit settings",
+    summary:
+      "Edit a name and keep the last saved value until the new one is confirmed.",
   },
   {
     section: "examples",

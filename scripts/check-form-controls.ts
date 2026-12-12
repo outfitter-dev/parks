@@ -285,6 +285,59 @@ async function commandPalette(page: Page, url: string) {
   await dialog.getByRole("option", { name: "Routing", exact: true }).waitFor();
 }
 
+async function editSettings(page: Page, url: string) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await page.goto(`${url}/patterns/edit-settings`);
+  await waitHydrated(page);
+  const form = page.locator("main form");
+  const draft = form.getByRole("textbox", { name: "Draft name" });
+  const saved = form.locator("strong");
+  const save = form.getByRole("button", { name: "Save", exact: true });
+  const status = form.getByRole("status");
+  const fail = form.getByRole("checkbox", { name: /Fail next save/u });
+  const original = await draft.inputValue();
+  const next = "Sequoia".repeat(12);
+
+  assert.equal(await save.isDisabled(), true);
+  await draft.fill("   ");
+  assert.equal(await save.isDisabled(), true);
+  await draft.fill(` ${original} `);
+  assert.equal(await save.isDisabled(), true);
+  await draft.fill(next);
+  await fail.press("Space");
+  await draft.press("Enter");
+  await draft.press("Enter");
+  assert.equal(await draft.isEditable(), false);
+  assert.equal(await save.isDisabled(), true);
+  await status.filter({ hasText: /Save failed/u }).waitFor();
+  assert.equal(await draft.inputValue(), next);
+  assert.equal(await saved.textContent(), original);
+  assert.equal(await fail.isChecked(), false);
+  await form.getByRole("button", { name: "Retry" }).press("Enter");
+  await status.filter({ hasText: "Name saved." }).waitFor();
+  assert.equal(await saved.textContent(), next);
+  await assertFocus(draft);
+  assert.ok(
+    await form.evaluate((element) => element.scrollWidth <= element.clientWidth)
+  );
+
+  await draft.fill("Yosemite");
+  await form.getByRole("button", { name: "Cancel" }).press("Enter");
+  await assertFocus(draft);
+  assert.equal(await draft.inputValue(), next);
+  await draft.fill("Denali");
+  await save.click();
+  await status.filter({ hasText: "Saving…" }).waitFor();
+  await form.getByRole("button", { name: "Reset" }).press("Enter");
+  await assertFocus(draft);
+  // Cross the original completion deadline to catch stale writes after Reset.
+  await page.clock.fastForward(1500);
+  assert.equal(await saved.textContent(), original);
+  assert.equal(await draft.inputValue(), original);
+  assert.equal(await status.textContent(), "Example reset.");
+}
+
 let url = process.argv.at(2);
 if (!url) {
   server.listen(0, "127.0.0.1");
@@ -309,6 +362,7 @@ try {
     await otp(page);
     await formExamples(page);
     await commandPalette(page, url);
+    await editSettings(page, url);
     assert.deepEqual(errors, []);
     console.log(
       "Form controls: native values and reset, addon focus, switch and toggle keyboard behavior, OTP paste and simulated replacement passed"
