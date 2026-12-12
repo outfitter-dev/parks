@@ -107,6 +107,33 @@ async function notes(page: Page) {
   assert.ok(await alerts.isChecked(), "switch starts checked");
   await form.getByText("Trail alerts", { exact: true }).click();
   await assertFocus(alerts, "the label focuses its SDK switch");
+  await alerts.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await assertFocus(alerts, "keyboard navigation returns to the switch");
+  const switchBorder = async () => {
+    await alerts.evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations().map((animation) => animation.finished)
+      );
+    });
+    return alerts.evaluate((element) => getComputedStyle(element).borderColor);
+  };
+  const focusedBorder = await switchBorder();
+  assert.doesNotMatch(
+    focusedBorder,
+    /(?:rgba\(0, 0, 0, 0\)|oklab\(0 0 0 \/ 0\))/u,
+    "the focused switch draws its focus border"
+  );
+  await alerts.evaluate((element) =>
+    element.setAttribute("aria-invalid", "true")
+  );
+  const invalidBorder = await switchBorder();
+  assert.notEqual(
+    invalidBorder,
+    focusedBorder,
+    "the invalid switch replaces the focus border"
+  );
+  await alerts.evaluate((element) => element.removeAttribute("aria-invalid"));
   assert.equal(await alerts.isChecked(), false);
   await guide.press("Space");
   assert.ok(await guide.isChecked(), "read-only switch ignores interaction");
