@@ -52,7 +52,10 @@ const statusCycle: Delivery["status"][] = [
 // Fixtures only: 23 deliveries so the table has three pages at ten rows.
 const deliveries: Delivery[] = Array.from({ length: 23 }, (_, index) => ({
   id: `dlv_${(4810 + index * 7).toString(36)}`,
-  agent: agentsCycle[index % agentsCycle.length] ?? "Mardy",
+  agent:
+    index === 0
+      ? "Carson"
+      : (agentsCycle[index % agentsCycle.length] ?? "Mardy"),
   channel: channelsCycle[(index * 3) % channelsCycle.length] ?? "outfitter",
   status: statusCycle[index % statusCycle.length] ?? "delivered",
   attempts: (index % 4) + 1,
@@ -158,11 +161,12 @@ export function DataTableDemo() {
     data: deliveries,
     columns,
     getRowId: (row) => row.id,
+    enableRowSelection: (row) => row.original.status !== "delivered",
   });
   return (
     <Specimen
       title="Deliveries"
-      note="TanStack Table v9 on our Table, after shadcn's guide. Sort or hide a column from its header, filter by agent, pick rows, and page through."
+      note="TanStack Table v9 on our Table, after shadcn's guide. Sort or hide a column from its header, filter by agent, pick eligible rows, and page through. Delivered records are locked."
       className="block space-y-3"
     >
       <DataTableToolbar
