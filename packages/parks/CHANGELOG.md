@@ -1,5 +1,12 @@
 # @outfitter/parks
 
+## 0.12.1
+
+### Patch Changes
+
+- 004ae8b: Make `parks check` fail with target guidance when it finds no source files, and report the checked file count in text and JSON output.
+- e6b8af7: Disable Data Table selection controls for rows that cannot be selected and for pages with no eligible rows.
+
 ## 0.12.0
 
 ### Minor Changes
