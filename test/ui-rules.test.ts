@@ -586,12 +586,42 @@ describe("repeated class groups", () => {
     );
     expect(run.status).toBe(0);
     const parsed: {
+      files: number;
       problems: unknown[];
       advisories: { rule: string; locations: unknown[] }[];
+      errors: string[];
     } = JSON.parse(run.stdout);
+    expect(parsed.files).toBeGreaterThan(0);
     expect(parsed.problems).toEqual([]);
+    expect(parsed.errors).toEqual([]);
     expect(parsed.advisories.length).toBeGreaterThan(0);
     expect(parsed.advisories[0]?.rule).toBe("repeated-class-group");
     expect(parsed.advisories[0]?.locations.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("fails an empty parks check scan with actionable text and JSON diagnostics", () => {
+    const repo = path.join(import.meta.dirname, "..");
+    const empty = path.join(repo, "test/consumer/lint");
+    const cli = path.join(repo, "packages/parks/src/rules/cli.ts");
+    const text = spawnSync(process.execPath, [cli, "check", empty], {
+      encoding: "utf8",
+    });
+    expect(text.status).toBe(1);
+    expect(text.stdout).toContain("parks check: 0 files checked");
+    expect(text.stderr).toContain("No source files found");
+    expect(text.stderr).toContain("Pass paths containing");
+
+    const json = spawnSync(process.execPath, [cli, "check", "--json", empty], {
+      encoding: "utf8",
+    });
+    expect(json.status).toBe(1);
+    expect(JSON.parse(json.stdout)).toEqual({
+      files: 0,
+      problems: [],
+      advisories: [],
+      errors: [
+        `No source files found in ${empty}. Pass paths containing .ts, .tsx, .js or .jsx files.`,
+      ],
+    });
   });
 });

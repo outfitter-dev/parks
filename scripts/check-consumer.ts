@@ -141,9 +141,56 @@ if (pinned.length > 0) {
 run("bun", ["render-blocks.tsx"], app);
 run("bunx", ["@tailwindcss/cli", "-i", "app.css", "-o", "out.css"], app);
 
-// The shipped rules pass the fixture's own source, and fail once a
-// component restates a colour under dark:.
-run("bunx", ["parks", "check", "src"], app);
+// Exercise clean, empty and violating explicit paths through the packed CLI.
+const clean = spawnSync("bunx", ["parks", "check", "src/good.tsx"], {
+  cwd: app,
+  encoding: "utf8",
+});
+if (
+  clean.status !== 0 ||
+  !clean.stdout.includes("1 file checked, no problems")
+) {
+  throw new Error(
+    `parks check did not report the clean file count:\n${clean.stdout}${clean.stderr}`
+  );
+}
+const empty = spawnSync("bunx", ["parks", "check", "--json", "app.css"], {
+  cwd: app,
+  encoding: "utf8",
+});
+const emptyReport: { files: number; errors: string[] } = JSON.parse(
+  empty.stdout
+);
+if (
+  empty.status !== 1 ||
+  emptyReport.files !== 0 ||
+  emptyReport.errors.length !== 1 ||
+  !emptyReport.errors[0]?.includes("Pass paths containing")
+) {
+  throw new Error(
+    `parks check did not fail the empty scan with guidance:\n${empty.stdout}${empty.stderr}`
+  );
+}
+const nestedApp = path.join(app, "nested-default");
+mkdirSync(path.join(nestedApp, "apps/web/src"), { recursive: true });
+writeFileSync(
+  path.join(nestedApp, "apps/web/src/demo.tsx"),
+  'export const Demo = () => <p className="text-red-500">x</p>;\n'
+);
+const misplacedDefault = spawnSync(
+  path.join(app, "node_modules/.bin/parks"),
+  ["check"],
+  { cwd: nestedApp, encoding: "utf8" }
+);
+if (
+  misplacedDefault.status !== 1 ||
+  !misplacedDefault.stdout.includes("0 files checked") ||
+  !misplacedDefault.stderr.includes("parks check apps/web")
+) {
+  throw new Error(
+    `parks check did not guide a misplaced default scan:\n${misplacedDefault.stdout}${misplacedDefault.stderr}`
+  );
+}
 writeFileSync(
   path.join(app, "src/bad.tsx"),
   'export const Bad = () => <p className="bg-card dark:bg-black">x</p>;\n'
@@ -152,7 +199,11 @@ const bad = spawnSync("bunx", ["parks", "check", "src"], {
   cwd: app,
   encoding: "utf8",
 });
-if (bad.status !== 1 || !bad.stdout.includes("dark-variant")) {
+if (
+  bad.status !== 1 ||
+  !bad.stdout.includes("dark-variant") ||
+  !bad.stdout.includes("2 files checked, 2 problems")
+) {
   throw new Error(
     `parks check did not flag a dark: override:\n${bad.stdout}${bad.stderr}`
   );

@@ -10,6 +10,22 @@ Use the existing primitive directly or compose its public parts. Keep product da
 
 **A second independent implementation of the same affordance is a review blocker.** If the first implementation lives inside a screen, extract the smallest shared primitive or composition and move both callers onto it in the same change. Put a design-system interaction in Parks and a product-specific composition in the app. Reviewers should be able to answer “Which primitive owns this interaction, and do the other instances use it?”
 
+## Find or add a pattern
+
+Start with a task in **Patterns**. For example, [Edit settings](https://parks.outfitter.dev/patterns/edit-settings) shows when a draft becomes a saved name and how to recover from a failed save. If you start with a control, follow the example link from [Inputs](https://parks.outfitter.dev/components/inputs) or [Forms](https://parks.outfitter.dev/components/forms) and use the links at the end of the pattern to return.
+
+| When you need to explain… | Put it in… |
+| --- | --- |
+| A shared value such as spacing, type or color | A foundation in Primitives |
+| Presentation rules that change together, like the [segment recipe](../packages/parks/src/lib/segment.ts) | A note beside the affected controls, as in [Tabs and toggles](https://parks.outfitter.dev/components/tabs) |
+| A reusable control and its keyboard behavior | Components |
+| How several controls fit together, like the queue and detail view in Needs you | Compositions |
+| When a user action takes effect and how to recover | Patterns |
+| How a task fits into a screen, like changing a name in Settings | Examples |
+| How the system works across an entire layout, like a board or blog | Surfaces |
+
+Add a pattern when the task recurs in different contexts and a working example can show the consequence of a choice. Name the decision, show what changes, identify who owns the state and give readers a way to verify recovery. Link the controls and example in both directions. Reuse the pattern when only the layout changes.
+
 ## Keep screens quiet
 
 Every border, badge, animation and line of copy should orient the person using the screen or signal a state they need to act on. If removing an element leaves the screen just as clear, leave it out.

@@ -132,21 +132,29 @@ function useDataTable<TData extends RowData>(
 function dataTableSelectColumn<TData extends RowData>() {
   return dataTableColumns<TData>().display({
     id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) =>
-          table.toggleAllPageRowsSelected(value === true)
-        }
-        aria-label="Select all rows on this page"
-      />
-    ),
+    header: ({ table }) => {
+      const canSelect = table
+        .getRowModel()
+        .rows.some((row) => row.getCanSelect());
+      return (
+        <Checkbox
+          checked={
+            canSelect &&
+            (table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate"))
+          }
+          disabled={!canSelect}
+          onCheckedChange={(value) =>
+            table.toggleAllPageRowsSelected(value === true)
+          }
+          aria-label="Select all rows on this page"
+        />
+      );
+    },
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
         onCheckedChange={(value) => row.toggleSelected(value === true)}
         aria-label="Select row"
       />
