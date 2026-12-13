@@ -17,7 +17,12 @@ import { resolveShowcaseUrl } from "./showcase-server";
 import { waitHydrated } from "./wait-hydrated";
 
 type Sample = { background: Rgb; foreground: Rgb };
-type ThemeCase = { css: string; expectedHover?: Rgb; label: string };
+type ThemeCase = {
+  css: string;
+  expectedHover?: Rgb;
+  hoverMustNotReduce?: boolean;
+  label: string;
+};
 
 // Both sampled Button variants use normal-sized text and are part of the
 // published contrast inventory, so no component-specific exception applies.
@@ -75,7 +80,8 @@ async function checkButton(
   page: Page,
   button: Locator,
   label: string,
-  expectedHover?: Rgb
+  expectedHover?: Rgb,
+  hoverMustNotReduce = false
 ): Promise<number> {
   await page.mouse.move(0, 0);
   const rest = await sample(button);
@@ -91,6 +97,12 @@ async function checkButton(
     hoverContrast >= normalLabelMinimum,
     `${label} hovers at ${hoverContrast.toFixed(2)}:1`
   );
+  if (hoverMustNotReduce) {
+    assert.ok(
+      hoverContrast >= restContrast,
+      `${label} hover ${hoverContrast.toFixed(2)}:1 moves toward its label from ${restContrast.toFixed(2)}:1`
+    );
+  }
   if (expectedHover) {
     assert.deepEqual(
       hover.background,
@@ -131,14 +143,22 @@ try {
       }),
       label: palette,
     })),
-    ...["#666666", "#6357aa"].map((value) => ({
+    ...[
+      { brand: "#666666" },
+      { brand: "#6357aa" },
+      { brand: "#facc15" },
+      { brand: "#f8f8f8", foreground: "#707070" },
+      { brand: "#181818", foreground: "#888888" },
+    ].map(({ brand: brandValue, foreground }) => ({
       css: `:root {
-        --brand: ${value};
+        --brand: ${brandValue};
+        ${foreground ? `--brand-foreground: ${foreground};` : ""}
         --primary-seed: var(--brand);
         --primary-foreground-seed: var(--brand-foreground);
         --primary-hover-seed: var(--brand-hover);
       }`,
-      label: value,
+      hoverMustNotReduce: true,
+      label: foreground ? `${brandValue}/${foreground}` : brandValue,
     })),
     {
       css: `:root {
@@ -162,13 +182,15 @@ try {
           page,
           primary,
           `${themeCase.label} ${mode} primary`,
-          themeCase.expectedHover
+          themeCase.expectedHover,
+          themeCase.hoverMustNotReduce
         ),
         await checkButton(
           page,
           brand,
           `${themeCase.label} ${mode} brand`,
-          themeCase.expectedHover
+          themeCase.expectedHover,
+          themeCase.hoverMustNotReduce
         )
       );
       states += 4;
