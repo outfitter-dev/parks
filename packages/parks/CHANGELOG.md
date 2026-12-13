@@ -1,5 +1,14 @@
 # @outfitter/parks
 
+## 0.12.3
+
+### Patch Changes
+
+- d4dd4f4: Raise normal-size solid and tinted control labels to WCAG 4.5:1 contrast at rest and on hover in every preset and mode.
+- 3bf483d: Let the question legend name the QuestionnaireForm choice group without an extra label on its layout wrapper.
+- 2979d92: Explain how to install the optional Playwright dependency when `parks contrast` cannot load it.
+- 6c057b9: Use the stronger brand color for Prose links and thicken the underline on hover. Check link contrast on page and card backgrounds in `parks contrast`.
+
 ## 0.12.2
 
 ### Patch Changes
