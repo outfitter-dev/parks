@@ -128,7 +128,7 @@ function NameEditor() {
 
 export function EditSettingsPattern() {
   return (
-    <div className="max-w-2xl max-md:pb-16">
+    <div className="max-w-2xl">
       <Specimen
         title="Profile name"
         note="Changes stay on this page. Reset starts the example over."

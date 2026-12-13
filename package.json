@@ -35,6 +35,7 @@
     "check:glyphs": "bun scripts/glyph-offsets.tsx --check",
     "check:corners": "bun scripts/check-corners.ts --strict",
     "check:focus": "bun scripts/check-focus.ts --strict",
+    "check:overflow": "bun scripts/check-overflow.ts",
     "check:assemblies": "bun scripts/check-assemblies.ts --strict",
     "check:coexistence": "bun scripts/check-overlay-coexistence.ts",
     "check:forms": "bun scripts/check-form-controls.ts",

@@ -107,11 +107,13 @@ function Pair({
 
 function Columns({ children }: { children: ReactNode }) {
   return (
-    <div className="grid w-full grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-3">
-      <div />
-      <div className="text-xs font-medium">Before</div>
-      <div className="text-xs font-medium">After</div>
-      {children}
+    <div className="w-full overflow-x-auto">
+      <div className="grid min-w-max grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-3">
+        <div />
+        <div className="text-xs font-medium">Before</div>
+        <div className="text-xs font-medium">After</div>
+        {children}
+      </div>
     </div>
   );
 }
