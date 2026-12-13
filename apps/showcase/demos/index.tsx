@@ -39,6 +39,7 @@ import { IconsDemo } from "./icons";
 import { OverlaysDemo } from "./overlays";
 import { AnswerQuestionPattern } from "./patterns/answer-question";
 import { EditSettingsPattern } from "./patterns/edit-settings";
+import { FilterListPattern } from "./patterns/filter-list";
 import { ColorDemo, ShapeDemo, TypeDemo } from "./primitives";
 import { SpacingDemo } from "./spacing";
 import { InstallDemo, RegistryDemo } from "./start";
@@ -55,6 +56,7 @@ export const demos: Record<string, ComponentType> = {
   "start/registry": RegistryDemo,
   "patterns/edit-settings": EditSettingsPattern,
   "patterns/answer-question": AnswerQuestionPattern,
+  "patterns/filter-list": FilterListPattern,
   "examples/chat": ChatExample,
   "examples/feed": FeedExample,
   "examples/dashboard": DashboardExample,

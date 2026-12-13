@@ -675,6 +675,16 @@ export function InputsDemo() {
 export function TabsDemo() {
   return (
     <>
+      <p className="mb-4">
+        Try changing the results without switching panels in{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/filter-list"
+        >
+          Filter a list
+        </Link>
+        .
+      </p>
       <Specimen title="Tabs" className="block">
         <Tabs defaultValue="asks">
           <TabsList>

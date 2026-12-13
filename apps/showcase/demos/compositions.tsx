@@ -625,12 +625,19 @@ export function NeedsYouComposition() {
   return (
     <div className="grid gap-4">
       <p>
-        See how one revisable choice takes effect in{" "}
+        Compare how choices take effect in{" "}
         <Link
           className="underline underline-offset-2"
           href="/patterns/answer-question"
         >
           Answer a question
+        </Link>{" "}
+        and{" "}
+        <Link
+          className="underline underline-offset-2"
+          href="/patterns/filter-list"
+        >
+          Filter a list
         </Link>
         .
       </p>

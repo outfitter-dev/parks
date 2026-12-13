@@ -95,7 +95,7 @@ function AnswerEditor() {
 
 export function AnswerQuestionPattern() {
   return (
-    <div className="max-w-2xl max-md:pb-16">
+    <div className="max-w-2xl">
       <Specimen
         title="Choose a field study"
         note="Choosing records the answer immediately. Reset starts the example over."

@@ -53,6 +53,12 @@ export const entries: Entry[] = [
       "Record one revisable answer immediately and replace it with another choice.",
   },
   {
+    section: "patterns",
+    slug: "filter-list",
+    title: "Filter a list",
+    summary: "Narrow a list and recover when no records match.",
+  },
+  {
     section: "examples",
     slug: "chat",
     title: "AI chat",
