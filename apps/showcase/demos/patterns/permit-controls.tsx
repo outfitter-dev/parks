@@ -190,8 +190,11 @@ export function FailureAlert({
       </AlertTitle>
       <AlertDescription>
         {holders.join(", ")} {holders.length === 1 ? "is" : "are"} unchanged.
-        {skipped
+        {skipped && retryable
           ? ` Retry leaves out ${permitCount(skipped)} hidden by the filters.`
+          : null}
+        {skipped && !retryable
+          ? " The filters hide them; clear the filters to retry."
           : null}
       </AlertDescription>
       {retryable ? (

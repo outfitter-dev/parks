@@ -127,6 +127,10 @@ export function reconcile(
     );
   }
   let { gone, inspected } = next;
+  // A permit that came back into view no longer needs its notice.
+  if (gone && visible.has(gone.id)) {
+    gone = null;
+  }
   if (inspected && !visible.has(inspected)) {
     gone = {
       id: inspected,

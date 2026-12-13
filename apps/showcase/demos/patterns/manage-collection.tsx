@@ -44,9 +44,10 @@ export function ManageCollectionPattern() {
         <p>
           A bulk action can fail for some permits and succeed for others.
           Succeeded permits change and leave the selection. Failed permits stay
-          unchanged and selected, and a warning names them with a Retry button
-          that repeats the action for those permits only. Retry leaves out a
-          failed permit that a filter now hides, just as the selection does.
+          unchanged, and stay selected after a bulk action, and a warning names
+          them with a Retry button that repeats the action for those permits
+          only. Retry leaves out a failed permit that a filter now hides, just
+          as the selection does.
         </p>
         <p>
           A response that arrives after someone moved on is dropped. Each notes

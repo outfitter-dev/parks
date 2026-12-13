@@ -141,7 +141,7 @@ async function check(page: Page, mode: "light" | "dark") {
   await alert.filter({ hasText: "Mary Kingsley, Ynes Mexia" }).waitFor();
   await search.fill("zzz");
   await alert
-    .filter({ hasText: "Retry leaves out 2 permits hidden by the filters." })
+    .filter({ hasText: "The filters hide them; clear the filters to retry." })
     .waitFor();
   assert.equal(await button("Retry").count(), 0, "nothing shown to retry");
   await search.fill("Mary");
