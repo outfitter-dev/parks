@@ -5,7 +5,7 @@
  * browser rebuilds the token graph from the same text with the package's own
  * parser, so the trace and file:line references match the shipped files.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { loadParks } from "@outfitter/parks/rules/discover";
@@ -29,18 +29,16 @@ function packageRoot(): string {
 }
 
 export function loadInspectorData(): InspectorData {
-  const root = packageRoot();
-  const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-  const parks = loadParks(root);
+  const parks = loadParks(packageRoot());
+  // The same stylesheets, in the same order, as the package's own graph.
+  const sources = parks.sources.filter((source) => !source.theme);
+  const theme = parks.sources.find((source) => source.theme);
+  if (!theme) {
+    throw new Error("Theme inspector: the package has no default theme");
+  }
   return {
-    sources: [
-      { name: "src/styles/palette.css", text: read("src/styles/palette.css") },
-      { name: "src/styles/globals.css", text: read("src/styles/globals.css") },
-    ],
-    outfitterTheme: {
-      name: "src/themes/outfitter.css",
-      text: read("src/themes/outfitter.css"),
-    },
+    sources: sources.map(({ name, text }) => ({ name, text })),
+    outfitterTheme: { name: theme.name, text: theme.text },
     // Only `roles` decides which components a change reaches, so the class
     // lists, which are most of the catalog's size, stay on the server.
     catalog: parks.catalog.map((entry) => ({ ...entry, classes: [] })),
