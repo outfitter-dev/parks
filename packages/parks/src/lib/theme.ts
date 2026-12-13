@@ -5,7 +5,7 @@
  * from it (`bun run ui:theme`) and `styles.css` applies it.
  */
 
-import { steps } from "#lib/palette";
+import { isGreyPalette, steps } from "#lib/palette";
 import type { PaletteName } from "#lib/palette";
 
 export type PresetId = "outfitter" | "linear";
@@ -149,9 +149,14 @@ export function compileTheme(tokens: PresetValues): string {
     "--border-strength": `${color.border}`,
     "--shadow-level": `${color.shadow}`,
   };
+  if (isGreyPalette(color.brand)) {
+    seeds["--brand-hover-seed"] =
+      "light-dark(color-mix(in oklch, var(--brand) 85%, var(--foreground)), color-mix(in oklch, var(--brand) 85%, var(--background)))";
+  }
   if (color.primary === "brand") {
     seeds["--primary-seed"] = "var(--brand)";
     seeds["--primary-foreground-seed"] = "var(--brand-foreground)";
+    seeds["--primary-hover-seed"] = "var(--brand-hover)";
   }
   const body = Object.entries(seeds)
     .map(([key, value]) => `  ${key}: ${value};`)

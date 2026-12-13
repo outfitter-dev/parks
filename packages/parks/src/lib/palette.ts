@@ -166,6 +166,10 @@ export function isPaletteName(value: string): value is PaletteName {
   return (paletteNames as readonly string[]).includes(value);
 }
 
+export function isGreyPalette(name: PaletteName): boolean {
+  return name === "neutral" || palettes[name].kind === "grey";
+}
+
 const neutral = {
   lightness: [
     0.985, 0.97, 0.922, 0.87, 0.708, 0.556, 0.439, 0.371, 0.269, 0.205, 0.145,

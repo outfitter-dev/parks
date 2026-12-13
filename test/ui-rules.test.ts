@@ -4,7 +4,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { contrastRatio } from "../packages/parks/src/rules/contrast";
+import {
+  contrastPairs,
+  contrastRatio,
+} from "../packages/parks/src/rules/contrast";
 import { findRepeatedClassGroups } from "../packages/parks/src/rules/repeated-classes";
 import { checkSource } from "../packages/parks/src/rules/source";
 
@@ -382,6 +385,18 @@ describe("contrast ratio", () => {
       4.54,
       2
     );
+  });
+
+  it("checks every normal-size role pair at 4.5:1", () => {
+    expect(contrastPairs).toHaveLength(96);
+    expect(contrastPairs.every(({ minimum }) => minimum === 4.5)).toBe(true);
+    expect(contrastPairs).toContainEqual({
+      text: "tone-strong",
+      surface: "tone-fill-hover",
+      base: "background",
+      tone: "success",
+      minimum: 4.5,
+    });
   });
 });
 
