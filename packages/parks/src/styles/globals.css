@@ -276,9 +276,12 @@
   --brand-foreground: oklch(
     from var(--brand) clamp(0.16, (0.6 - l) * 1000, 0.99) 0.01 h
   );
-  --brand-hover: light-dark(
-    color-mix(in oklch, var(--brand) 85%, var(--background)),
-    color-mix(in oklch, var(--brand) 85%, var(--foreground))
+  --brand-hover: var(
+    --brand-hover-seed,
+    light-dark(
+      color-mix(in oklch, var(--brand) 85%, var(--background)),
+      color-mix(in oklch, var(--brand) 85%, var(--foreground))
+    )
   );
 
   --border: light-dark(

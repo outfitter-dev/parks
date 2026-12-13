@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { paletteNames } from "../packages/parks/src/lib/palette";
 import {
   compileTheme,
   defaultTheme,
@@ -58,5 +59,21 @@ describe("default theme", () => {
     expect(compileTheme(presets.linear.values)).toContain(
       "--primary-hover-seed: var(--brand-hover);"
     );
+  });
+
+  it("darkens grey brand hover while chromatic brand hover stays light", () => {
+    const greyPalettes = new Set(["slate", "gray", "zinc", "stone", "neutral"]);
+
+    for (const brand of paletteNames) {
+      const css = compileTheme({
+        ...defaultTheme,
+        color: { ...defaultTheme.color, brand, primary: "brand" },
+      });
+
+      expect(css.includes("--brand-hover-seed"), brand).toBe(
+        greyPalettes.has(brand)
+      );
+      expect(css, brand).toContain("--primary-hover-seed: var(--brand-hover);");
+    }
   });
 });
