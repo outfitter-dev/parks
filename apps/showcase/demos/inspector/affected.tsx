@@ -20,17 +20,41 @@ import { ComponentSample, ScopePanel } from "./preview";
 import { Swatch } from "./swatch";
 import type { Readings } from "./use-measurements";
 
-/** Runtime properties a set of seeds reaches (Tailwind's inlined aliases left out). */
+/**
+ * Properties that a `--color-*` utility alias reads: the colour roles
+ * components can name. Intermediate steps such as --brand-hover-compare
+ * only feed other properties, so they stay in the trace but not in lists of
+ * roles that moved.
+ */
+function publicRoles(graph: TokenGraph): Set<string> {
+  const roles = new Set<string>();
+  for (const [name, definitions] of graph.definitions) {
+    if (!name.startsWith("--color-")) {
+      continue;
+    }
+    for (const definition of definitions) {
+      if (definition.scope === "@theme inline") {
+        for (const ref of definition.refs) {
+          roles.add(ref);
+        }
+      }
+    }
+  }
+  return roles;
+}
+
+/** Colour roles a set of seeds reaches (Tailwind's inlined aliases left out). */
 export function reachedRoles(
   graph: TokenGraph,
   seeds: readonly string[]
 ): string[] {
+  const roles = publicRoles(graph);
   const names = new Set<string>();
   for (const seed of seeds) {
     names.add(seed);
     for (const name of dependentsOf(graph, seed)) {
       const scope = definitionFor(graph, name, { mode: "light" })?.scope ?? "";
-      if (scope !== "@theme inline") {
+      if (scope !== "@theme inline" && roles.has(name)) {
         names.add(name);
       }
     }

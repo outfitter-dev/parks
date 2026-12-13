@@ -9,11 +9,9 @@ import {
 import {
   Field,
   FieldDescription,
-  FieldError,
   FieldLabel,
 } from "@outfitter/parks/components/field";
 import { GroupLabel } from "@outfitter/parks/components/group-label";
-import { Input } from "@outfitter/parks/components/input";
 import {
   Select,
   SelectContent,
@@ -31,109 +29,11 @@ import {
   steps,
 } from "@outfitter/parks/lib/palette";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
-import { useState } from "react";
 
+import { brandCases, brandOnPrimary } from "./brand-cases";
 import type { Edits } from "./model";
-
-/** The custom-brand cases PARK-105 checks (scripts/check-brand-hover.ts). */
-const brandOnPrimary = {
-  "--primary-seed": "var(--brand)",
-  "--primary-foreground-seed": "var(--brand-foreground)",
-  "--primary-hover-seed": "var(--brand-hover)",
-};
-export const brandCases: { label: string; edits: Edits }[] = [
-  ...[
-    { brand: "#666666" },
-    { brand: "#6357aa" },
-    { brand: "#facc15" },
-    { brand: "#f8f8f8", foreground: "#707070" },
-    { brand: "#181818", foreground: "#888888" },
-  ].map(({ brand, foreground }) => ({
-    label: foreground ? `${brand} / ${foreground}` : brand,
-    edits: {
-      "--brand": brand,
-      ...(foreground ? { "--brand-foreground": foreground } : {}),
-      ...brandOnPrimary,
-    },
-  })),
-  {
-    label: "#666666, hover #222222",
-    edits: {
-      "--brand": "#666666",
-      "--brand-hover-seed": "#222222",
-      ...brandOnPrimary,
-    },
-  },
-];
-
-type Kind = "color" | "number";
-
-function describe(edited: boolean, preset: string | undefined): string {
-  if (edited) {
-    return preset ? `edited · preset ${preset}` : "edited · preset derives it";
-  }
-  return preset ? "as the preset sets it" : "not set: globals.css derives it";
-}
-
-function valid(kind: Kind, value: string): boolean {
-  return kind === "number"
-    ? value.trim() !== "" && Number.isFinite(Number(value))
-    : CSS.supports("color", value);
-}
-
-function SeedField({
-  name,
-  kind,
-  edits,
-  current,
-  onChange,
-}: {
-  name: string;
-  kind: Kind;
-  edits: Edits;
-  current: string | undefined;
-  onChange: (name: string, value: string | undefined) => void;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const value = draft ?? edits[name] ?? "";
-  const invalid = draft !== null;
-  return (
-    <Field
-      invalid={invalid}
-      data-seed={name}
-      data-edited={name in edits ? "" : undefined}
-    >
-      <FieldLabel className="font-mono text-xs">{name}</FieldLabel>
-      <Input
-        size="sm"
-        value={value}
-        placeholder={current ?? "derived"}
-        spellCheck={false}
-        autoComplete="off"
-        onValueChange={(next) => {
-          if (next.trim() === "") {
-            setDraft(null);
-            onChange(name, undefined);
-          } else if (valid(kind, next)) {
-            setDraft(null);
-            onChange(name, next.trim());
-          } else {
-            setDraft(next);
-          }
-        }}
-      />
-      {invalid ? (
-        <FieldError>
-          {kind === "number" ? "Enter a number." : "Enter a CSS colour."}
-        </FieldError>
-      ) : (
-        <FieldDescription className="text-xs wrap-anywhere">
-          {describe(name in edits, current)}
-        </FieldDescription>
-      )}
-    </Field>
-  );
-}
+import { SeedField } from "./seed-field";
+import type { Kind } from "./seed-field";
 
 const brandSteps = steps.map((step) => `--color-brand-${step}`);
 
