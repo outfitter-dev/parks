@@ -100,7 +100,7 @@ export function QuestionnaireForm({
       >
         {question}
       </p>
-      <QuestionnaireChoices aria-label="Options" variant="list">
+      <QuestionnaireChoices variant="list">
         {options.map((option) => (
           <QuestionnaireChoice
             key={option.label}
