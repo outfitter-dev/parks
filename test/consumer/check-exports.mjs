@@ -83,14 +83,21 @@ if (
   );
 }
 
-let invalidCode;
-try {
-  await import("@outfitter/parks/private");
-} catch (error) {
-  invalidCode = error?.code;
-}
-if (invalidCode !== "ERR_PACKAGE_PATH_NOT_EXPORTED") {
-  throw new Error(`invalid target failed with ${invalidCode ?? "no error"}`);
+const invalidResults = await Promise.all(
+  ["private", "internal/choice-target"].map(async (target) => {
+    let code;
+    try {
+      await import(`@outfitter/parks/${target}`);
+    } catch (error) {
+      code = error?.code;
+    }
+    return { target, code };
+  })
+);
+for (const { target, code } of invalidResults) {
+  if (code !== "ERR_PACKAGE_PATH_NOT_EXPORTED") {
+    throw new Error(`${target} failed with ${code ?? "no error"}`);
+  }
 }
 
 console.log(

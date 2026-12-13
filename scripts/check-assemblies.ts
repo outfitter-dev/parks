@@ -49,29 +49,11 @@ const ACCEPTED: Readonly<
     reason:
       "A segment is sized and laid out like a Button but is a tab or toggle with its own active state. A shared control base is the next step if a third control joins them.",
   },
-  "checkbox.tsx + radio-group.tsx": {
-    classes:
-      "after:-inset-x-3 after:-inset-y-2 after:absolute aria-invalid:aria-checked:border-selection aria-invalid:invalid-ring choice-box data-checked:choice-on disabled:cursor-not-allowed disabled:opacity-50 flex focus-visible:focus-ring group-has-[:focus-visible]/field-label:data-checked:border-selection group-has-[:focus-visible]/field-label:focus-visible:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input outline-none peer relative",
-    reason:
-      "Both are a choice-box with the same hit area and Field-label focus handoff; they differ in shape and indicator.",
-  },
-  "checkbox.tsx + switch.tsx": {
-    classes:
-      "after:-inset-x-3 after:-inset-y-2 after:absolute aria-invalid:invalid-ring focus-visible:focus-ring group-has-[:focus-visible]/field-label:focus-visible:ring-0 items-center outline-none peer relative",
-    reason:
-      "Same hit area and Field-label focus handoff as a choice, on a different track.",
-  },
   "input.tsx + textarea.tsx": {
     classes:
       "aria-invalid:invalid-ring disabled:bg-field-disabled disabled:cursor-not-allowed disabled:opacity-50 field-box focus-visible:focus-ring placeholder:text-muted-foreground px-2.5 text-base w-full",
     reason:
       "Both are a field-box with the same text, placeholder and disabled states; Input adds sizes and file styles.",
-  },
-  "radio-group.tsx + switch.tsx": {
-    classes:
-      "after:-inset-x-3 after:-inset-y-2 after:absolute aria-invalid:invalid-ring focus-visible:focus-ring group-has-[:focus-visible]/field-label:focus-visible:ring-0 outline-none peer relative rounded-full",
-    reason:
-      "Same hit area and Field-label focus handoff as a choice, on a different track.",
   },
 };
 
