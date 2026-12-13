@@ -11,6 +11,7 @@ import {
   badgeDismiss,
   badgeLabelClass,
   badgeVariants,
+  resolveDismissLabel,
 } from "#components/badge";
 import { CloseButton } from "#components/close-button";
 import {
@@ -329,7 +330,7 @@ function ComboboxChip<T>({
 > & {
   children?: ReactNode;
   showRemove?: boolean;
-  /** Overrides the remove button's accessible name, which includes the item's label. */
+  /** Overrides the remove button's accessible name. Blank uses the item's label. */
   removeLabel?: string;
 }) {
   return (
@@ -354,8 +355,17 @@ function ComboboxChip<T>({
           {showRemove && (
             <ComboboxPrimitive.ComboboxChipRemove
               className={badgeDismiss.button}
-              aria-label={removeLabel ?? `Remove ${label}`}
+              aria-label={resolveDismissLabel(removeLabel, label)}
               data-slot="combobox-chip-remove"
+              render={(buttonProps) => (
+                <button
+                  {...buttonProps}
+                  onClick={(event) => {
+                    buttonProps.onClick?.(event);
+                    event.stopPropagation();
+                  }}
+                />
+              )}
             >
               <CloseIcon aria-hidden="true" className="pointer-events-none" />
             </ComboboxPrimitive.ComboboxChipRemove>

@@ -469,5 +469,11 @@ function Badge({
   });
 }
 
-export { Badge, badgeDismiss, badgeLabelClass, badgeVariants };
+export {
+  Badge,
+  badgeDismiss,
+  badgeLabelClass,
+  badgeVariants,
+  resolveDismissLabel,
+};
 export type { BadgeProps, BadgeVariant };
