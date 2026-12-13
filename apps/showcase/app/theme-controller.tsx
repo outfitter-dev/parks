@@ -119,9 +119,11 @@ function isMode(value: string): value is Mode {
 async function copyTokens(css: string) {
   try {
     await navigator.clipboard.writeText(css);
-    toast.success("Theme tokens copied");
+    toast.success("Theme tokens copied", { id: "copy-theme" });
   } catch {
-    toast.error("Couldn’t copy tokens. Allow clipboard access and try again.");
+    toast.error("Couldn’t copy tokens. Allow clipboard access and try again.", {
+      id: "copy-theme",
+    });
   }
 }
 
@@ -190,10 +192,7 @@ export function ThemeController() {
   return (
     <>
       <style id="workbench-theme" dangerouslySetInnerHTML={{ __html: css }} />
-      <Toaster
-        maxVisible={1}
-        className="bottom-24 sm:inset-s-4 sm:inset-e-auto"
-      />
+      <Toaster className="bottom-24 sm:inset-s-4 sm:inset-e-auto" />
       <DialRoot
         productionEnabled
         defaultOpen={false}
