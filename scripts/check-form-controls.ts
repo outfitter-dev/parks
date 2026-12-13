@@ -333,7 +333,7 @@ async function editSettings(page: Page, url: string) {
   assert.equal(await save.isDisabled(), true);
   await draft.fill(` ${original} `);
   assert.equal(await save.isDisabled(), true);
-  await draft.fill(next);
+  await draft.fill("Yosemite");
   await save.focus();
   await save.press("Enter");
   await assertFocus(draft, "Save returns focus before it disables");
@@ -341,12 +341,13 @@ async function editSettings(page: Page, url: string) {
   assert.equal(await status.textContent(), "Saving…");
   await reset.focus();
   await page.clock.fastForward(1000);
-  assert.equal(await saved.textContent(), next);
+  assert.equal(await saved.textContent(), "Yosemite");
   assert.equal(await status.textContent(), "Name saved.");
   await assertFocus(reset, "successful completion does not steal focus");
 
-  await draft.fill("Yosemite");
+  await draft.fill(next);
   await fail.press("Space");
+  await draft.press("Enter");
   await draft.press("Enter");
   await assertFocus(draft, "Enter keeps focus in the draft");
   assert.equal(await draft.isEditable(), false);
@@ -357,8 +358,8 @@ async function editSettings(page: Page, url: string) {
     await status.textContent(),
     "Save failed. Your draft is still here."
   );
-  assert.equal(await draft.inputValue(), "Yosemite");
-  assert.equal(await saved.textContent(), next);
+  assert.equal(await draft.inputValue(), next);
+  assert.equal(await saved.textContent(), "Yosemite");
   assert.equal(await fail.isChecked(), false);
   await assertFocus(reset, "failed completion does not steal focus");
 
@@ -368,7 +369,7 @@ async function editSettings(page: Page, url: string) {
   await assertFocus(draft, "Retry returns focus before it disables");
   await reset.focus();
   await page.clock.fastForward(1000);
-  assert.equal(await saved.textContent(), "Yosemite");
+  assert.equal(await saved.textContent(), next);
   assert.equal(await status.textContent(), "Name saved.");
   await assertFocus(reset, "retry completion does not steal focus");
   assert.ok(
@@ -379,7 +380,7 @@ async function editSettings(page: Page, url: string) {
   await cancel.focus();
   await cancel.press("Enter");
   await assertFocus(draft, "Cancel returns focus to the restored draft");
-  assert.equal(await draft.inputValue(), "Yosemite");
+  assert.equal(await draft.inputValue(), next);
   assert.equal(await status.textContent(), "Draft discarded.");
   await draft.fill("Denali");
   await draft.press("Enter");
