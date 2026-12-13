@@ -14,6 +14,8 @@ Use the existing primitive directly or compose its public parts. Keep product da
 
 Start with a task in **Patterns**. For example, [Edit settings](https://parks.outfitter.dev/patterns/edit-settings) shows when a draft becomes a saved name and how to recover from a failed save. If you start with a control, follow the example link from [Inputs](https://parks.outfitter.dev/components/inputs) or [Forms](https://parks.outfitter.dev/components/forms) and use the links at the end of the pattern to return.
 
+The Edit settings example moves focus from Save or Retry to the draft synchronously before the button disables. Enter already leaves focus in the draft, and Cancel returns focus to the restored draft. Request completion never moves focus, because someone may have moved elsewhere while waiting. This focus choice belongs to the pattern example and is separate from the time-zone Select in Settings below.
+
 | When you need to explain… | Put it in… |
 | --- | --- |
 | A shared value such as spacing, type or color | A foundation in Primitives |

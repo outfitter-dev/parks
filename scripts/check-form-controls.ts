@@ -323,6 +323,8 @@ async function editSettings(page: Page, url: string) {
   const save = form.getByRole("button", { name: "Save", exact: true });
   const status = form.getByRole("status");
   const fail = form.getByRole("checkbox", { name: /Fail next save/u });
+  const cancel = form.getByRole("button", { name: "Cancel", exact: true });
+  const reset = form.getByRole("button", { name: "Reset", exact: true });
   const original = await draft.inputValue();
   const next = "Sequoia".repeat(12);
 
@@ -331,32 +333,60 @@ async function editSettings(page: Page, url: string) {
   assert.equal(await save.isDisabled(), true);
   await draft.fill(` ${original} `);
   assert.equal(await save.isDisabled(), true);
+  await draft.fill("Yosemite");
+  await save.focus();
+  await save.press("Enter");
+  await assertFocus(draft, "Save returns focus before it disables");
+  assert.equal(await draft.isEditable(), false);
+  assert.equal(await status.textContent(), "Saving…");
+  await reset.focus();
+  await page.clock.fastForward(1000);
+  assert.equal(await saved.textContent(), "Yosemite");
+  assert.equal(await status.textContent(), "Name saved.");
+  await assertFocus(reset, "successful completion does not steal focus");
+
   await draft.fill(next);
   await fail.press("Space");
   await draft.press("Enter");
   await draft.press("Enter");
+  await assertFocus(draft, "Enter keeps focus in the draft");
   assert.equal(await draft.isEditable(), false);
   assert.equal(await save.isDisabled(), true);
-  await status.filter({ hasText: /Save failed/u }).waitFor();
+  await reset.focus();
+  await page.clock.fastForward(1000);
+  assert.equal(
+    await status.textContent(),
+    "Save failed. Your draft is still here."
+  );
   assert.equal(await draft.inputValue(), next);
-  assert.equal(await saved.textContent(), original);
+  assert.equal(await saved.textContent(), "Yosemite");
   assert.equal(await fail.isChecked(), false);
-  await form.getByRole("button", { name: "Retry" }).press("Enter");
-  await status.filter({ hasText: "Name saved." }).waitFor();
+  await assertFocus(reset, "failed completion does not steal focus");
+
+  const retry = form.getByRole("button", { name: "Retry" });
+  await retry.focus();
+  await retry.press("Enter");
+  await assertFocus(draft, "Retry returns focus before it disables");
+  await reset.focus();
+  await page.clock.fastForward(1000);
   assert.equal(await saved.textContent(), next);
-  await assertFocus(draft);
+  assert.equal(await status.textContent(), "Name saved.");
+  await assertFocus(reset, "retry completion does not steal focus");
   assert.ok(
     await form.evaluate((element) => element.scrollWidth <= element.clientWidth)
   );
 
-  await draft.fill("Yosemite");
-  await form.getByRole("button", { name: "Cancel" }).press("Enter");
-  await assertFocus(draft);
-  assert.equal(await draft.inputValue(), next);
   await draft.fill("Denali");
-  await save.click();
-  await status.filter({ hasText: "Saving…" }).waitFor();
-  await form.getByRole("button", { name: "Reset" }).press("Enter");
+  await cancel.focus();
+  await cancel.press("Enter");
+  await assertFocus(draft, "Cancel returns focus to the restored draft");
+  assert.equal(await draft.inputValue(), next);
+  assert.equal(await status.textContent(), "Draft discarded.");
+  await draft.fill("Denali");
+  await draft.press("Enter");
+  await assertFocus(draft, "Enter keeps focus while saving");
+  assert.equal(await status.textContent(), "Saving…");
+  await reset.press("Enter");
   await assertFocus(draft);
   // Cross the original completion deadline to catch stale writes after Reset.
   await page.clock.fastForward(1500);
