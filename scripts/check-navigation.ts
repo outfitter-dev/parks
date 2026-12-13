@@ -102,6 +102,55 @@ async function tabs(page: Page, url: string) {
   );
 }
 
+async function frameTargets(page: Page, url: string) {
+  await page.goto(`${url}/components/card`);
+  const main = page.locator("main");
+  const link = main.getByRole("link", { name: "Trail filters" });
+  const save = main.getByRole("button", { name: "Save filters" });
+  const row = main.getByRole("button", { name: "Riverside trail" });
+  const item = row.locator("xpath=ancestor::*[@data-slot='item'][1]");
+  const remove = main.getByRole("button", { name: "Remove Weekend filter" });
+
+  await link.focus();
+  await page.keyboard.press("Tab");
+  await save.and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("Tab");
+  await row.and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("Tab");
+  await remove.and(page.locator(":focus")).waitFor();
+  const selected = await row.getAttribute("aria-pressed");
+  await item.click({ position: { x: 80, y: 3 } });
+  assert.equal(await row.getAttribute("aria-pressed"), selected);
+  await remove.press("Enter");
+  await row.and(page.locator(":focus")).waitFor();
+
+  const cardTarget = main.getByRole("button", { name: "Board thread" });
+  const card = cardTarget.locator("xpath=ancestor::*[@data-slot='card'][1]");
+  await cardTarget.scrollIntoViewIfNeeded();
+  const cardBox = await card.boundingBox();
+  assert.ok(cardBox);
+  await page.mouse.click(
+    cardBox.x + cardBox.width / 2,
+    cardBox.y + cardBox.height - 12
+  );
+  await cardTarget.and(page.locator('[aria-pressed="true"]')).waitFor();
+
+  await page.goto(`${url}/examples/inbox`);
+  const thread = page.locator("main [data-slot=item]").first();
+  const threadTarget = thread.getByRole("button").first();
+  await threadTarget.scrollIntoViewIfNeeded();
+  const threadBox = await thread.boundingBox();
+  assert.ok(threadBox);
+  await page.mouse.click(
+    threadBox.x + threadBox.width - 12,
+    threadBox.y + threadBox.height / 2
+  );
+  await threadTarget.and(page.locator('[aria-pressed="true"]')).waitFor();
+  console.log(
+    "Frame targets: independent actions, focus restoration and stretched Card/Item hits passed."
+  );
+}
+
 async function pagination(page: Page, url: string) {
   await page.goto(`${url}/components/groups?page=1`);
   const navigation = page.getByRole("navigation", { name: "Audit log pages" });
@@ -453,6 +502,7 @@ try {
     page.setDefaultTimeout(7000);
     await disclosure(page, url);
     await tabs(page, url);
+    await frameTargets(page, url);
     await pagination(page, url);
     await layout(page, url);
     await breadcrumbOverflow(page, url);

@@ -48,12 +48,6 @@ const ACCEPTED: Readonly<
     reason:
       "A segment is sized and laid out like a Button but is a tab or toggle with its own active state. A shared control base is the next step if a third control joins them.",
   },
-  "card.tsx + item.tsx": {
-    classes:
-      "[a]:cursor-pointer [a]:hover:underline data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none disabled:opacity-50 enabled:cursor-pointer enabled:hover:underline focus-visible:focus-outline outline-focus-ring rounded-xs text-inherit underline-offset-4",
-    reason:
-      "CardTitle and ItemTitle both take a link or button child and stretch it over the surface; the header lib owns the text, not the hit area.",
-  },
   "checkbox.tsx + radio-group.tsx": {
     classes:
       "after:-inset-x-3 after:-inset-y-2 after:absolute aria-invalid:aria-checked:border-selection aria-invalid:invalid-ring choice-box data-checked:choice-on disabled:cursor-not-allowed disabled:opacity-50 flex focus-visible:focus-ring group-has-[:focus-visible]/field-label:data-checked:border-selection group-has-[:focus-visible]/field-label:focus-visible:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input outline-none peer relative",

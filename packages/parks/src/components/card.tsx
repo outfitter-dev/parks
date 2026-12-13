@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { frameTarget } from "#internal/frame-target";
 import {
   header,
   headerAction,
@@ -161,10 +162,7 @@ function CardTarget({
           "data-slot": "card-target",
           "data-stretch": stretch ? "" : undefined,
         },
-        className: cnState(
-          "rounded-xs text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:focus-outline disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
-          className
-        ),
+        className: cnState(frameTarget, className),
       },
       props
     ),
