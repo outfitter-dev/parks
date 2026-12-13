@@ -232,6 +232,66 @@ async function shell(page: Page, url: string) {
   );
 }
 
+async function themeWorkbench(page: Page, url: string) {
+  const assertLauncher = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${url}/index.html`);
+    const trigger = page.getByRole("button", { name: "Theme" });
+    await trigger.focus();
+    const box = await trigger.boundingBox();
+    assert.ok(box);
+    assert.equal(Math.round(box.width), 40);
+    assert.equal(Math.round(box.height), 40);
+    const launcher = page.locator(
+      '.dialkit-panel-inner[data-collapsed="true"]'
+    );
+    const launcherBox = await launcher.boundingBox();
+    assert.ok(launcherBox);
+    assert.equal(Math.round(launcherBox.width), 42);
+    assert.equal(Math.round(launcherBox.height), 42);
+    assert.equal(
+      await trigger.evaluate(
+        (element) => getComputedStyle(element).outlineWidth
+      ),
+      "2px"
+    );
+    await trigger.press("Enter");
+    await trigger.and(page.locator('[aria-expanded="true"]')).waitFor();
+    await trigger.press("Enter");
+    await trigger.and(page.locator('[aria-expanded="false"]')).waitFor();
+    await trigger.click();
+    await trigger.and(page.locator('[aria-expanded="true"]')).waitFor();
+    await trigger.click();
+    await trigger.and(page.locator('[aria-expanded="false"]')).waitFor();
+  };
+
+  await assertLauncher(1000, 800);
+  await assertLauncher(320, 568);
+
+  const assertClearance = async (route: string) => {
+    await page.goto(route === "/" ? `${url}/index.html` : `${url}${route}`);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const lastLink = page.locator("main a").last();
+    const launcher = page.locator(
+      '.dialkit-panel-inner[data-collapsed="true"]'
+    );
+    const [linkBox, launcherBox] = await Promise.all([
+      lastLink.boundingBox(),
+      launcher.boundingBox(),
+    ]);
+    assert.ok(linkBox && launcherBox);
+    assert.ok(
+      linkBox.y + linkBox.height <= launcherBox.y,
+      `${route} final link clears the Theme launcher`
+    );
+  };
+  await assertClearance("/");
+  await assertClearance("/patterns/edit-settings");
+  console.log(
+    "Theme workbench: visible focus and pointer target, keyboard toggle and mobile link clearance passed."
+  );
+}
+
 async function breadcrumbOverflow(page: Page, url: string) {
   await page.goto(`${url}/components/breadcrumb`);
   await page.evaluate(async () => {
@@ -493,6 +553,7 @@ try {
     await layout(page, url);
     await breadcrumbOverflow(page, url);
     await shell(page, url);
+    await themeWorkbench(page, url);
     const mobile = await browser.newPage({
       hasTouch: true,
       isMobile: true,

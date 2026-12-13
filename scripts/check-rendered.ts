@@ -139,6 +139,7 @@ const checks: CheckSpec[] = [
     args: ["scripts/check-focus.ts", "--strict", showcase.url],
     env: pageConcurrencyEnv,
   },
+  { name: "overflow", args: ["scripts/check-overflow.ts", showcase.url] },
   {
     name: "corners",
     args: ["scripts/check-corners.ts", "--strict", showcase.url],
