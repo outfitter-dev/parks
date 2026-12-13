@@ -36,8 +36,14 @@ const server = createServer(async (request, response) => {
   }
 });
 
+// A static page can expose buttons before React has wired their handlers.
+async function visit(page: Page, url: string) {
+  await page.goto(url);
+  await waitHydrated(page);
+}
+
 async function disclosure(page: Page, url: string) {
-  await page.goto(`${url}/components/disclosure`);
+  await visit(page, `${url}/components/disclosure`);
   const trigger = page.getByRole("button", { name: "Older routing versions" });
   await trigger.press("Enter");
   await trigger.and(page.locator('[aria-expanded="true"]')).waitFor();
@@ -74,7 +80,7 @@ async function disclosure(page: Page, url: string) {
 }
 
 async function tabs(page: Page, url: string) {
-  await page.goto(`${url}/components/tabs`);
+  await visit(page, `${url}/components/tabs`);
   const asks = page.getByRole("tab", { name: "Asks", exact: true });
   const inbox = page.getByRole("tab", { name: "Inbox", exact: true });
   await asks.press("ArrowRight");
@@ -105,8 +111,7 @@ async function tabs(page: Page, url: string) {
 }
 
 async function filterList(page: Page, url: string) {
-  await page.goto(`${url}/patterns/filter-list`);
-  await waitHydrated(page);
+  await visit(page, `${url}/patterns/filter-list`);
   const main = page.locator("main");
   const choice = (name: string) =>
     main.getByRole("button", { name, exact: true });
@@ -138,7 +143,7 @@ async function filterList(page: Page, url: string) {
 }
 
 async function pagination(page: Page, url: string) {
-  await page.goto(`${url}/components/groups?page=1`);
+  await visit(page, `${url}/components/groups?page=1`);
   const navigation = page.getByRole("navigation", { name: "Audit log pages" });
   const previous = navigation.getByRole("link", {
     name: "Go to previous page",
@@ -187,7 +192,7 @@ async function pagination(page: Page, url: string) {
 }
 
 async function shell(page: Page, url: string) {
-  await page.goto(`${url}/components/breadcrumb`);
+  await visit(page, `${url}/components/breadcrumb`);
   const crumbs = page
     .getByRole("navigation", { name: "Breadcrumb", exact: true })
     .first();
@@ -229,7 +234,7 @@ async function shell(page: Page, url: string) {
   await nav.waitFor({ state: "hidden" });
 
   await page.setViewportSize({ width: 1400, height: 844 });
-  await page.goto(`${url}/start/registry`);
+  await visit(page, `${url}/start/registry`);
   const frame = page.locator("[data-shell]");
   const viewport = page.getByRole("group", { name: "Viewport width" });
   const phone = viewport.getByRole("button", { name: "phone", exact: true });
@@ -317,7 +322,7 @@ async function shell(page: Page, url: string) {
 async function themeWorkbench(page: Page, url: string) {
   const assertLauncher = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
-    await page.goto(`${url}/index.html`);
+    await visit(page, `${url}/index.html`);
     const trigger = page.getByRole("button", { name: "Theme" });
     await trigger.focus();
     const box = await trigger.boundingBox();
@@ -351,7 +356,7 @@ async function themeWorkbench(page: Page, url: string) {
   await assertLauncher(320, 568);
 
   const assertClearance = async (route: string) => {
-    await page.goto(route === "/" ? `${url}/index.html` : `${url}${route}`);
+    await visit(page, route === "/" ? `${url}/index.html` : `${url}${route}`);
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
     const lastLink = page.locator("main a").last();
     const launcher = page.locator(
@@ -377,7 +382,7 @@ async function themeWorkbench(page: Page, url: string) {
 }
 
 async function frameTargets(page: Page, url: string) {
-  await page.goto(`${url}/components/card`);
+  await visit(page, `${url}/components/card`);
   const main = page.locator("main");
   const link = main.getByRole("link", { name: "Trail filters" });
   const save = main.getByRole("button", { name: "Save filters" });
@@ -409,7 +414,7 @@ async function frameTargets(page: Page, url: string) {
   );
   await cardTarget.and(page.locator('[aria-pressed="true"]')).waitFor();
 
-  await page.goto(`${url}/examples/inbox`);
+  await visit(page, `${url}/examples/inbox`);
   const thread = page.locator("main [data-slot=item]").first();
   const threadTarget = thread.getByRole("button").first();
   await threadTarget.scrollIntoViewIfNeeded();
@@ -426,7 +431,7 @@ async function frameTargets(page: Page, url: string) {
 }
 
 async function breadcrumbOverflow(page: Page, url: string) {
-  await page.goto(`${url}/components/breadcrumb`);
+  await visit(page, `${url}/components/breadcrumb`);
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -581,7 +586,7 @@ async function breadcrumbOverflow(page: Page, url: string) {
 }
 
 async function layout(page: Page, url: string) {
-  await page.goto(`${url}/components/layout`);
+  await visit(page, `${url}/components/layout`);
   const separators = page.getByRole("separator");
   assert.equal(await separators.count(), 3);
   assert.equal(
@@ -597,7 +602,7 @@ async function layout(page: Page, url: string) {
     view
   );
 
-  await page.goto(`${url}/components/resizable`);
+  await visit(page, `${url}/components/resizable`);
   const split = page.getByRole("separator").first();
   const panel = page.locator("[data-slot=resizable-panel]").first();
   const box = await split.boundingBox();
@@ -630,7 +635,7 @@ async function layout(page: Page, url: string) {
 }
 
 async function touch(page: Page, url: string) {
-  await page.goto(`${url}/components/layout`);
+  await visit(page, `${url}/components/layout`);
   const view = "[data-slot=scroll-area-viewport]";
   const viewport = page.locator(view);
   await viewport.scrollIntoViewIfNeeded();
