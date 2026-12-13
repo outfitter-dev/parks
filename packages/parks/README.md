@@ -40,10 +40,13 @@ A theme sets seeds and the stylesheet derives every colour, radius and shadow fr
 @import "@outfitter/parks/styles.css";
 
 :root {
+  --brand: #6357aa;
   --neutral-hue: 250;
   --radius: 8px;
 }
 ```
+
+Solid brand controls derive a hover colour away from `--brand-foreground`, so a direct `--brand` override keeps its label contrast in light and dark. Set `--brand-hover-seed` only when the brand needs an intentional hover colour; Parks uses that seed unchanged. If primary controls should use the brand too, set `--primary-seed: var(--brand)`, `--primary-foreground-seed: var(--brand-foreground)` and `--primary-hover-seed: var(--brand-hover)` together. Run `parks contrast` on the compiled consumer stylesheet after changing colour seeds.
 
 Import `@outfitter/parks/globals.css` instead of `styles.css` to start from the plain defaults with no theme.
 

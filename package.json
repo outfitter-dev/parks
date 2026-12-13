@@ -42,6 +42,7 @@
     "check:navigation": "bun scripts/check-navigation.ts",
     "check:overlays": "bun scripts/check-menu-overlays.ts",
     "check:conversation": "bun scripts/check-conversation.ts",
+    "check:brand-hover": "bun scripts/check-brand-hover.ts",
     "check:data-table": "bun scripts/check-data-table.ts",
     "check:rendered": "bun scripts/check-rendered.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",

@@ -276,11 +276,24 @@
   --brand-foreground: oklch(
     from var(--brand) clamp(0.16, (0.6 - l) * 1000, 0.99) 0.01 h
   );
+  /* Y becomes .5 + (fill Y - label Y) / 2, then selects the white or
+     black endpoint on the side away from the label. */
+  --brand-hover-compare: color-mix(
+    in xyz-d65,
+    var(--brand) 50%,
+    color(from var(--brand-foreground) xyz-d65 x calc(1 - y) z)
+  );
   --brand-hover: var(
     --brand-hover-seed,
-    light-dark(
-      color-mix(in oklch, var(--brand) 85%, var(--background)),
-      color-mix(in oklch, var(--brand) 85%, var(--foreground))
+    color-mix(
+      in oklab,
+      var(--brand) 85%,
+      color(
+        from var(--brand-hover-compare) xyz-d65
+          calc(clamp(0, (y - 0.5) * 1000, 1) * 0.9505)
+          calc(clamp(0, (y - 0.5) * 1000, 1))
+          calc(clamp(0, (y - 0.5) * 1000, 1) * 1.0888)
+      )
     )
   );
 
