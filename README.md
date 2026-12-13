@@ -21,6 +21,8 @@ import { Button } from "@outfitter/parks/components/button";
 
 See [`packages/parks/README.md`](packages/parks/README.md) for theming, the Parks Oxlint plugin, `parks check` and `parks contrast`.
 
+`bun run check:rendered` requires every preset to pass `bun run check:contrast`. The default is 4.5:1. For an intentional exception, review the measured pair and its reason in `contrast-exceptions/<preset-id>.json` (for example, `contrast-exceptions/linear.json`). Use the [package exception format](packages/parks/README.md#intentional-contrast-exceptions). There is no global bypass. Check [blended backgrounds](packages/parks/README.md#blends-and-variable-backgrounds) in the rendered composition as well.
+
 Read [Building UI with Parks](docs/authoring.md) for composing screens from shared primitives and verifying their behavior. Consumer agent instructions can reference this guide.
 
 ## Registry

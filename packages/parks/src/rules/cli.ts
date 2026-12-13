@@ -22,6 +22,7 @@ import process from "node:process";
 
 import type { Browser, BrowserType } from "playwright-core";
 
+import { contrastReport } from "#internal/contrast-report";
 import { checkContrast, contrastPairs, probeContrast } from "#rules/contrast";
 import type { Mode } from "#rules/contrast";
 import { findRepeatedClassGroups } from "#rules/repeated-classes";
@@ -178,9 +179,16 @@ function check(args: readonly string[]) {
   return problems.length === 0 ? 0 : 1;
 }
 
-async function contrast(cssFile: string | undefined) {
-  if (!cssFile) {
-    console.error("usage: parks contrast <compiled-css-file>");
+async function contrast(args: string[]) {
+  const [cssFile, flag, file] = args;
+  if (
+    !cssFile ||
+    (args.length !== 1 &&
+      (flag !== "--exceptions" || !file || args.length !== 3))
+  ) {
+    console.error(
+      "usage: parks contrast <compiled-css-file> [--exceptions file.json]"
+    );
     return 2;
   }
   const css = readFileSync(cssFile, "utf8");
@@ -222,22 +230,28 @@ Install them before retrying:
     const light = await sample("light");
     const dark = await sample("dark");
     const results = checkContrast([...light, ...dark]);
-    const failed = results.filter((result) => !result.ok);
-    for (const result of failed) {
-      const where = result.tone ? `${result.tone} ` : "";
-      const base = result.base ? ` over ${result.base}` : "";
+    try {
+      const input: unknown = file ? JSON.parse(readFileSync(file, "utf8")) : [];
+      const { failures, exceptions } = contrastReport(results, input);
+      for (const problem of failures) {
+        console.log(problem);
+      }
+      for (const exception of exceptions) {
+        console.log(`Exception: ${exception}`);
+      }
       console.log(
-        result.invalid
-          ? `${result.mode}  ${where}${result.text} on ${result.surface}${base}: ${result.invalid}`
-          : `${result.mode}  ${where}${result.text} on ${result.surface}${base}: ${result.ratio.toFixed(2)} (needs ${result.minimum})`
+        failures.length || exceptions.length
+          ? `parks contrast: ${failures.length} failed, ${exceptions.length} excepted out of ${results.length} pairs`
+          : `parks contrast: ${results.length} pairs pass in light and dark`
       );
+      return failures.length ? 1 : 0;
+    } catch (error) {
+      console.error(
+        "parks contrast:",
+        error instanceof Error ? error.message : String(error)
+      );
+      return 2;
     }
-    console.log(
-      failed.length === 0
-        ? `parks contrast: ${results.length} pairs pass in light and dark`
-        : `parks contrast: ${failed.length} of ${results.length} pairs below the minimum`
-    );
-    return failed.length === 0 ? 0 : 1;
   } finally {
     await browser.close();
   }
@@ -247,10 +261,10 @@ const [command, ...rest] = process.argv.slice(2);
 if (command === "check") {
   process.exitCode = check(rest);
 } else if (command === "contrast") {
-  process.exitCode = await contrast(rest[0]);
+  process.exitCode = await contrast(rest);
 } else {
   console.error(
-    "usage: parks check [paths…] | parks contrast <compiled-css-file>"
+    "usage: parks check [paths…] | parks contrast <compiled-css-file> [--exceptions file.json]"
   );
   process.exitCode = 2;
 }
