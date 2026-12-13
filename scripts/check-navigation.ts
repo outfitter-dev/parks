@@ -116,14 +116,26 @@ async function filterList(page: Page, url: string) {
   const choice = (name: string) =>
     main.getByRole("button", { name, exact: true });
   const rows = main.getByRole("list", { name: "Trails" }).getByRole("listitem");
+  const status = main.getByRole("status");
   const original = await rows.allTextContents();
   assert.equal(original.length, 3);
+  assert.equal(await status.textContent(), "Showing 3 of 3 trails");
   await choice("Planned").click();
   assert.equal(await choice("Planned").getAttribute("aria-pressed"), "true");
   assert.equal(await rows.count(), 0);
+  assert.equal(await status.textContent(), "Showing 0 of 3 trails");
+  await main
+    .getByRole("heading", { level: 3, name: "No planned trails" })
+    .waitFor();
+  await page.setViewportSize({ width: 320, height: 568 });
+  assert.ok(
+    await main.evaluate((element) => element.scrollWidth <= element.clientWidth)
+  );
   await choice("Show all").press("Enter");
   await choice("All").and(page.locator(":focus")).waitFor();
   assert.deepEqual(await rows.allTextContents(), original);
+  assert.equal(await status.textContent(), "Showing 3 of 3 trails");
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.keyboard.press("ArrowRight");
   await choice("Open").and(page.locator(":focus")).waitFor();
   assert.equal(await rows.count(), 3);
@@ -132,11 +144,13 @@ async function filterList(page: Page, url: string) {
     await rows.allTextContents(),
     original.filter((row) => row.includes("Open"))
   );
+  assert.equal(await status.textContent(), "Showing 2 of 3 trails");
   await choice("Closed").click();
   assert.deepEqual(
     await rows.allTextContents(),
     original.filter((row) => row.includes("Closed"))
   );
+  assert.equal(await status.textContent(), "Showing 1 of 3 trails");
   console.log(
     "Filter a list: empty result, focus recovery and keyboard selection passed."
   );

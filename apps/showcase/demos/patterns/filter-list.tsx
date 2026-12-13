@@ -79,7 +79,9 @@ function TrailList() {
       ) : (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle render={<h3 />}>No planned trails</EmptyTitle>
+            <EmptyTitle render={<h3 />}>
+              No {filter.toLowerCase()} trails
+            </EmptyTitle>
           </EmptyHeader>
           <EmptyContent>
             <Button
