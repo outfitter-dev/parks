@@ -1,5 +1,13 @@
 # @outfitter/parks
 
+## 0.12.2
+
+### Patch Changes
+
+- 9e57dfa: Show Switch focus and invalid rings while keeping its normal border transparent.
+- f45e623: Include version-matched authoring and UI guides in the package and link them from the installed README.
+- dde688b: Give Combobox chip removal the same blank-name fallback and event isolation as dismissible Badges.
+
 ## 0.12.1
 
 ### Patch Changes
