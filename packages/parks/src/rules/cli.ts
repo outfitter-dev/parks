@@ -4,6 +4,9 @@
  *
  *   parks check [options] [paths…]   apply the source rules to .ts/.tsx/.js/.jsx files
  *   parks contrast <css-file>        score the colour roles in light and dark
+ *   parks inspect <component>        what a component exports, builds on and reads
+ *   parks why <token|role|class>     trace a role back to the theme seeds
+ *   parks search <words…>            find components and guide sections
  *
  * `check` defaults to ./src, ./app and ./components, and also reports advisory
  * repeated utility class groups (never changing the exit code). Flags:
@@ -25,6 +28,7 @@ import type { Browser, BrowserType } from "playwright-core";
 import { contrastReport } from "#internal/contrast-report";
 import { checkContrast, contrastPairs, probeContrast } from "#rules/contrast";
 import type { Mode } from "#rules/contrast";
+import { discover, discoverUsage } from "#rules/discover-cli";
 import { findRepeatedClassGroups } from "#rules/repeated-classes";
 import type { RepeatedClassOptions } from "#rules/repeated-classes";
 import { checkSource } from "#rules/source";
@@ -263,8 +267,11 @@ if (command === "check") {
 } else if (command === "contrast") {
   process.exitCode = await contrast(rest);
 } else {
-  console.error(
-    "usage: parks check [paths…] | parks contrast <compiled-css-file> [--exceptions file.json]"
-  );
-  process.exitCode = 2;
+  const code = discover(command, rest);
+  if (code === undefined) {
+    console.error(
+      `usage: parks check [paths…] | parks contrast <compiled-css-file> [--exceptions file.json]\n${discoverUsage}`
+    );
+  }
+  process.exitCode = code ?? 2;
 }

@@ -174,6 +174,33 @@ if (
   );
 }
 
+// The discovery commands read the installed package's own source and guides.
+const discovered = spawnSync(
+  path.join(app, "node_modules/.bin/parks"),
+  ["inspect", "button", "--json"],
+  { cwd: app, encoding: "utf8" }
+);
+const button = discovered.status === 0 ? JSON.parse(discovered.stdout) : {};
+if (
+  button.import !== "@outfitter/parks/components/button" ||
+  !Array.isArray(button.guides) ||
+  button.guides.length === 0
+) {
+  throw new Error(
+    `parks inspect did not read the installed package:\n${discovered.stdout}${discovered.stderr}`
+  );
+}
+const traced = spawnSync(
+  path.join(app, "node_modules/.bin/parks"),
+  ["why", "bg-tone", "--tone", "brand"],
+  { cwd: app, encoding: "utf8" }
+);
+if (traced.status !== 0 || !traced.stdout.includes("--color-brand-500")) {
+  throw new Error(
+    `parks why did not trace to the theme seeds:\n${traced.stdout}${traced.stderr}`
+  );
+}
+
 // Exercise clean, empty and violating explicit paths through the packed CLI.
 const clean = spawnSync("bunx", ["parks", "check", "src/good.tsx"], {
   cwd: app,
