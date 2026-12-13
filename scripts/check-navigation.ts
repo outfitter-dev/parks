@@ -8,6 +8,8 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
+import { waitHydrated } from "./wait-hydrated";
+
 // Run after bun run build, or pass the URL of an integrated preview.
 const exportDir = path.join(import.meta.dirname, "../apps/showcase/out");
 const mime: Record<string, string> = {
@@ -99,6 +101,39 @@ async function tabs(page: Page, url: string) {
   await page.getByRole("tabpanel", { name: "History" }).waitFor();
   console.log(
     "Tabs: manual and automatic activation, panel labels and RTL arrows passed."
+  );
+}
+
+async function filterList(page: Page, url: string) {
+  await page.goto(`${url}/patterns/filter-list`);
+  await waitHydrated(page);
+  const main = page.locator("main");
+  const choice = (name: string) =>
+    main.getByRole("button", { name, exact: true });
+  const rows = main.getByRole("list", { name: "Trails" }).getByRole("listitem");
+  const original = await rows.allTextContents();
+  assert.equal(original.length, 3);
+  await choice("Planned").click();
+  assert.equal(await choice("Planned").getAttribute("aria-pressed"), "true");
+  assert.equal(await rows.count(), 0);
+  await choice("Show all").press("Enter");
+  await choice("All").and(page.locator(":focus")).waitFor();
+  assert.deepEqual(await rows.allTextContents(), original);
+  await page.keyboard.press("ArrowRight");
+  await choice("Open").and(page.locator(":focus")).waitFor();
+  assert.equal(await rows.count(), 3);
+  await page.keyboard.press("Space");
+  assert.deepEqual(
+    await rows.allTextContents(),
+    original.filter((row) => row.includes("Open"))
+  );
+  await choice("Closed").click();
+  assert.deepEqual(
+    await rows.allTextContents(),
+    original.filter((row) => row.includes("Closed"))
+  );
+  console.log(
+    "Filter a list: empty result, focus recovery and keyboard selection passed."
   );
 }
 
@@ -453,6 +488,7 @@ try {
     page.setDefaultTimeout(7000);
     await disclosure(page, url);
     await tabs(page, url);
+    await filterList(page, url);
     await pagination(page, url);
     await layout(page, url);
     await breadcrumbOverflow(page, url);
