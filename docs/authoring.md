@@ -43,6 +43,8 @@ The showcase's [settings example](../apps/showcase/demos/examples/settings.tsx) 
 
 The family owns opening the popup, keyboard navigation, selection, focus, dismissal and the appearance of the trigger and rows. The caller supplies the options, initial value and field label. An app that saves the choice owns draft and committed values and the save operation. The showcase's Save changes button is a fixture without persistence, so use an app fixture to verify that reopening a saved setting restores its value.
 
+When Save or Retry disables during a request, move keyboard focus synchronously to the draft before disabling the button. Enter already leaves focus in the draft. Discard returns focus to the restored draft. Do not move focus when the request later succeeds or fails, because someone may have moved elsewhere while waiting.
+
 Review the popup's visible edge against the trigger and the selected label against the trigger label. These are separate alignment relationships. Check the accessible name from the visible Time zone label, open the list with the keyboard, choose an option, and dismiss with Escape to check focus returns to the trigger. When placing this field in a dialog, exercise that complete flow inside the dialog too.
 
 ## Questionnaire tray

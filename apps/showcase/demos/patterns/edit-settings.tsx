@@ -22,7 +22,7 @@ const messages = {
   failed: "Save failed. Your draft is still here.",
   saved: "Name saved.",
   reset: "Example reset.",
-  cancelled: "Draft discarded.",
+  discarded: "Draft discarded.",
 };
 
 function NameEditor() {
@@ -31,6 +31,8 @@ function NameEditor() {
   const [failNext, setFailNext] = useState(false);
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const input = useRef<HTMLInputElement>(null);
+  const submit = useRef<HTMLButtonElement>(null);
+  const discard = useRef<HTMLButtonElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const name = draft.trim();
   const pending = status === "pending";
@@ -43,7 +45,11 @@ function NameEditor() {
     if (!canSave || timer.current !== undefined) {
       return;
     }
-    input.current?.focus();
+    // Move keyboard focus before the submit control disables. Enter already
+    // leaves focus in the draft, and async completion never moves it.
+    if (document.activeElement === submit.current) {
+      input.current?.focus();
+    }
     setStatus("pending");
     setFailNext(false);
     timer.current = window.setTimeout(() => {
@@ -93,20 +99,23 @@ function NameEditor() {
         {!name && <FieldError>Enter a name to save.</FieldError>}
       </Field>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={!canSave}>
+        <Button ref={submit} type="submit" disabled={!canSave}>
           {failed ? "Retry" : "Save"}
         </Button>
         <Button
+          ref={discard}
           type="button"
           variant="outline"
           disabled={pending || draft === saved}
           onClick={() => {
+            if (document.activeElement === discard.current) {
+              input.current?.focus();
+            }
             setDraft(saved);
-            setStatus("cancelled");
-            input.current?.focus();
+            setStatus("discarded");
           }}
         >
-          Cancel
+          Discard
         </Button>
         <p role="status">{messages[status]}</p>
       </div>
@@ -146,7 +155,7 @@ export function EditSettingsPattern() {
         <p>
           Typing changes only the draft. Save or Enter submits the trimmed name
           once and locks the field until the request finishes. Only a successful
-          save replaces the saved name. Cancel restores the latest confirmed
+          save replaces the saved name. Discard restores the latest confirmed
           name.
         </p>
         <h2>Who owns the change</h2>
@@ -164,7 +173,7 @@ export function EditSettingsPattern() {
           </li>
           <li>
             Choose Retry. Once the saved name updates, edit it again and choose
-            Cancel. The name you just saved should return.
+            Discard. The name you just saved should return.
           </li>
           <li>
             Start another save and choose Reset before it finishes. The original
