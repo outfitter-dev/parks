@@ -4,8 +4,9 @@
  * A long run of the same classes in two component files is usually one
  * affordance built twice: a popup surface, a field box, a footer bar. Those
  * drift, because a fix lands in one copy. This reads every class string under
- * `packages/parks/src/components` and `src/lib`, intersects each pair from
- * different files, and reports the shared sets of `MIN_SHARED` classes or more.
+ * `packages/parks/src/components`, `src/internal` and `src/lib`, intersects
+ * each pair from different files, and reports shared sets of `MIN_SHARED`
+ * classes or more.
  *
  * It reports by default. `--strict` fails when a cluster is not listed in
  * `ACCEPTED` below, where each entry says why the repeat is deliberate.
@@ -253,6 +254,7 @@ function rawControls(dir: string): RawControl[] {
 if (import.meta.main) {
   const found = clusters([
     ...classStrings(path.join(SRC, "components")),
+    ...classStrings(path.join(SRC, "internal")),
     ...classStrings(path.join(SRC, "lib")),
     ...classStrings(path.join(SHOWCASE, "app")),
     ...classStrings(path.join(SHOWCASE, "demos")),
