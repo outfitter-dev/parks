@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 
 import { SidebarPanel, SidebarRail } from "./app-sidebar";
 import type { AppNavigation } from "./app-sidebar";
@@ -52,6 +52,7 @@ const SidebarContext = createContext<{
   /** The collapsed sidebar left a rail, which carries the way back in. */
   rail: boolean;
   ready: boolean;
+  toggleRef: RefObject<HTMLButtonElement | null>;
   toggle: () => void;
 } | null>(null);
 
@@ -120,6 +121,7 @@ export function SidebarToggle() {
       )}
     >
       <Button
+        ref={sidebar.toggleRef}
         variant="ghost"
         size="icon-sm"
         aria-label={sidebar.expanded ? "Hide sidebar" : "Show sidebar"}
@@ -165,9 +167,11 @@ export function AppFrame({
   children: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [railAnchor, setRailAnchor] = useState<HTMLDivElement | null>(null);
   const asideRef = useRef<HTMLElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const focusToggleWhenNarrow = useRef(false);
   const inset = shell.style === "inset";
   const flush = shell.gutter === 0;
   const gutterStyle: CSSProperties & { "--shell-gutter": string } = {
@@ -183,17 +187,23 @@ export function AppFrame({
     if (!frame) {
       return;
     }
+    let lastMeasuredWide = frame.offsetWidth >= DOCK_MIN_WIDTH;
     const measure = () => {
       const next = frame.offsetWidth >= DOCK_MIN_WIDTH;
-      setWide((previous) => {
-        if (previous !== next) {
-          setExpanded(next);
-        }
-        return next;
-      });
+      if (lastMeasuredWide !== next) {
+        const active = frame.ownerDocument.activeElement;
+        focusToggleWhenNarrow.current =
+          lastMeasuredWide &&
+          !next &&
+          active instanceof HTMLElement &&
+          asideRef.current?.contains(active) === true;
+        setExpanded(next);
+        lastMeasuredWide = next;
+      }
+      setWide(next);
     };
     measure();
-    setExpanded(frame.offsetWidth >= DOCK_MIN_WIDTH);
+    setExpanded(lastMeasuredWide);
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     const frameId = requestAnimationFrame(() => setReady(true));
@@ -202,6 +212,13 @@ export function AppFrame({
       cancelAnimationFrame(frameId);
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!wide && !expanded && focusToggleWhenNarrow.current) {
+      focusToggleWhenNarrow.current = false;
+      toggleRef.current?.focus();
+    }
+  }, [expanded, wide]);
 
   const docked = wide && expanded;
   const overlay = !wide && expanded;
@@ -250,11 +267,21 @@ export function AppFrame({
       document.removeEventListener("keydown", onKey);
       const opener = openerRef.current;
       openerRef.current = null;
+      const activeAtClose = document.activeElement;
+      const restoreOpener =
+        activeAtClose === null ||
+        activeAtClose === document.body ||
+        (activeAtClose instanceof Node &&
+          frameRef.current?.contains(activeAtClose) === true);
       // Wait a frame and a task, so the page is no longer inert and the
       // browser has finished moving focus off the now-inert sidebar.
       requestAnimationFrame(() => {
         setTimeout(() => {
-          if (opener?.isConnected) {
+          if (
+            restoreOpener &&
+            opener?.isConnected &&
+            !opener.closest("[inert]")
+          ) {
             opener.focus();
           }
         }, 0);
@@ -281,6 +308,7 @@ export function AppFrame({
         docked,
         rail,
         ready,
+        toggleRef,
         toggle: () => setExpanded(!expanded),
       }}
     >
