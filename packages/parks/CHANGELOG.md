@@ -1,5 +1,11 @@
 # @outfitter/parks
 
+## 0.13.0
+
+### Minor Changes
+
+- 16bb977: `parks contrast` now accepts `--exceptions file.json` for reviewed, theme-specific contrast floors. Existing checks keep the default 4.5:1 requirement. If you parse the CLI output, update snapshots for the single-space pair names, three-decimal ratios and separate failure and exception counts.
+
 ## 0.12.3
 
 ### Patch Changes
