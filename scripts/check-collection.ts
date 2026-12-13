@@ -1,8 +1,9 @@
 /**
  * Exercises the Manage a collection pattern in light and dark: the keyboard
  * path from filter to selection to a bulk action, focus when the list changes
- * under it, a bulk action that fails part-way, a late response for a permit
- * the reader left, the open permit disappearing, and the 320px layout.
+ * under it, a bulk action that fails part-way and a filter that hides a failed
+ * permit from Retry, a late response for a permit the reader left, the open
+ * permit disappearing, and the 320px layout with its recovery and failures.
  *
  *   bun scripts/check-collection.ts [url]
  */
@@ -53,7 +54,8 @@ async function check(page: Page, mode: "light" | "dark") {
     .getByRole("list", { name: "Permits" })
     .getByRole("listitem");
   const count = main.getByRole("status").filter({ hasText: /^Showing/u });
-  const message = main.getByRole("status").nth(1);
+  // Action feedback comes first, above both panes.
+  const message = main.getByRole("status").first();
   const button = (name: string) =>
     main.getByRole("button", { name, exact: true });
   const checkbox = (name: string) =>
@@ -130,6 +132,33 @@ async function check(page: Page, mode: "light" | "dark") {
   await alert.waitFor({ state: "detached" });
   await button("Clear filters").and(focused).waitFor();
 
+  // A filter hides a failed permit: Retry acts only on the ones shown.
+  await reset();
+  await button("Open").click();
+  await failNext.check();
+  await selectAll.check();
+  await button("Close").click();
+  await alert.filter({ hasText: "Mary Kingsley, Ynes Mexia" }).waitFor();
+  await search.fill("zzz");
+  await alert
+    .filter({ hasText: "Retry leaves out 2 permits hidden by the filters." })
+    .waitFor();
+  assert.equal(await button("Retry").count(), 0, "nothing shown to retry");
+  await search.fill("Mary");
+  await alert
+    .filter({ hasText: "Retry leaves out 1 permit hidden by the filters." })
+    .waitFor();
+  await button("Retry").click();
+  await message.filter({ hasText: "Closed 1 permit." }).waitFor();
+  await search.fill("");
+  await count.filter({ hasText: "Showing 1 of 8 permits" }).waitFor();
+  await button("Ynes Mexia").waitFor();
+  assert.equal(
+    await checkbox("Select Ynes Mexia").isChecked(),
+    false,
+    "the hidden permit was deselected and left unchanged"
+  );
+
   // A late response for a permit the reader left must not land.
   await reset();
   await button("Matthew Henson").click();
@@ -182,8 +211,47 @@ async function check(page: Page, mode: "light" | "dark") {
   await button("John Muir").and(focused).waitFor();
   await noOverflow(page, `${mode} 320px list after detail`);
 
+  // 320px: archiving the open permit returns to the list, which offers Restore.
+  await button("John Muir").press("Enter");
+  await button("Archive permit").press("Enter");
+  await message
+    .filter({
+      hasText: "John Muir's permit was archived and its details closed.",
+    })
+    .waitFor();
+  await rows.first().waitFor();
+  await button("Enos Mills").and(focused).waitFor();
+  await noOverflow(page, `${mode} 320px archived notice`);
+  await button("Restore John Muir's permit").click();
+  await detail
+    .getByRole("heading", { level: 3, name: "John Muir" })
+    .and(focused)
+    .waitFor();
+  await button("All permits").click();
+
+  // 320px: a failed detail action shows its message and Retry on the permit.
+  await button("Mary Kingsley").click();
+  await failNext.check();
+  await button("Close permit").click();
+  await message
+    .filter({ hasText: "Closed 0 of 1 permit. 1 failed and is unchanged." })
+    .waitFor({ state: "visible" });
+  await alert.filter({ hasText: "Mary Kingsley is unchanged." }).waitFor();
+  await button("Retry").waitFor({ state: "visible" });
+  await detail
+    .getByRole("heading", { level: 3, name: "Mary Kingsley" })
+    .waitFor({ state: "visible" });
+  await noOverflow(page, `${mode} 320px failed detail action`);
+  await button("Retry").press("Enter");
+  await message.filter({ hasText: "Closed 1 permit." }).waitFor();
+  await alert.waitFor({ state: "detached" });
+  await detail
+    .getByRole("heading", { level: 3, name: /^Mary Kingsley/u })
+    .and(focused)
+    .waitFor();
+
   console.log(
-    `Manage a collection (${mode}): keyboard bulk flow, focus continuity, partial failure, stale response, disappearing permit and 320px layout passed.`
+    `Manage a collection (${mode}): keyboard bulk flow, focus continuity, partial failure, retry after filtering, stale response, disappearing permit and 320px layout, restore and failure passed.`
   );
 }
 

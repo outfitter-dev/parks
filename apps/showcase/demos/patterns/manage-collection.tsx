@@ -45,7 +45,8 @@ export function ManageCollectionPattern() {
           A bulk action can fail for some permits and succeed for others.
           Succeeded permits change and leave the selection. Failed permits stay
           unchanged and selected, and a warning names them with a Retry button
-          that repeats the action for those permits only.
+          that repeats the action for those permits only. Retry leaves out a
+          failed permit that a filter now hides, just as the selection does.
         </p>
         <p>
           A response that arrives after someone moved on is dropped. Each notes
@@ -79,7 +80,10 @@ export function ManageCollectionPattern() {
           Below the two-column width, the list and the detail take turns.
           Opening a permit replaces the list and moves focus to the
           permit&rsquo;s heading. All permits returns to the list with focus on
-          the permit you left.
+          the permit you left. Action feedback sits above both panes, so a
+          failed action on the open permit shows its warning and Retry without
+          leaving the permit. If the open permit is archived, the list says so
+          and offers to restore it.
         </p>
         <h2>Check the result</h2>
         <ol>

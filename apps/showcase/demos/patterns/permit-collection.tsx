@@ -12,6 +12,7 @@ import { BulkBar, FailureAlert, FilterBar } from "./permit-controls";
 import {
   CollectionEmpty,
   DetailPlaceholder,
+  GoneNotice,
   PermitDetail,
   PermitRow,
 } from "./permit-parts";
@@ -30,6 +31,7 @@ import {
   nearest,
   permitCount,
   reconcile,
+  retryable,
   settle,
   verbs,
   visiblePermits,
@@ -91,11 +93,13 @@ function rescue(
   const anchor =
     zone === "toolbar" || !id ? undefined : nearest(id, previous, current);
   const rows = zone === "row-select" ? targets.checkboxes : targets.rows;
-  const target =
-    (anchor ? rows.current.get(anchor) : undefined) ??
-    enabled(targets.selectAll.current) ??
-    targets.emptyAction.current ??
-    targets.search.current;
+  // While the detail replaces the list, the list's controls can't take focus.
+  const target = isHidden(targets.listPane.current)
+    ? targets.detailTitle.current
+    : ((anchor ? rows.current.get(anchor) : undefined) ??
+      enabled(targets.selectAll.current) ??
+      targets.emptyAction.current ??
+      targets.search.current);
   target?.focus();
 }
 
@@ -182,6 +186,7 @@ export function PermitCollection() {
   const inspected = state.inspected
     ? findPermit(state, state.inspected)
     : undefined;
+  const retryIds = retryable(state);
 
   useEffect(() => {
     const scheduled = timers.current;
@@ -261,12 +266,8 @@ export function PermitCollection() {
   }
 
   function retry() {
-    const { failure } = state;
-    if (failure) {
-      run(
-        failure.action,
-        failure.ids.filter((id) => live.some((permit) => permit.id === id))
-      );
+    if (state.failure) {
+      run(state.failure.action, retryIds);
     }
   }
 
@@ -333,6 +334,22 @@ export function PermitCollection() {
       className="@container flex w-full min-w-0 flex-col gap-4"
       onFocus={focus.track}
     >
+      {/* Action feedback sits outside both panes, so it stays visible when
+          the detail replaces the list on a narrow screen. */}
+      <div className="flex flex-col gap-3">
+        <p role="status" className="flex min-h-5 items-center gap-2 text-sm">
+          {pending ? <Spinner /> : null}
+          {state.message}
+        </p>
+        {state.failure ? (
+          <FailureAlert
+            action={state.failure.action}
+            holders={state.failure.ids.map((id) => holderOf(state, id))}
+            retryable={retryIds.length}
+            onRetry={retry}
+          />
+        ) : null}
+      </div>
       <div className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_--spacing(72)]">
         <div
           ref={targets.listPane}
@@ -342,6 +359,17 @@ export function PermitCollection() {
               : "flex min-w-0 flex-col gap-3"
           }
         >
+          {/* Narrow screens hide the detail pane, so the list says why the
+              open permit closed. Only one copy is displayed at a time. */}
+          {state.gone ? (
+            <div className="@3xl:hidden">
+              <GoneNotice
+                gone={state.gone}
+                holder={holderOf(state, state.gone.id)}
+                onShow={showGone}
+              />
+            </div>
+          ) : null}
           <FilterBar
             query={state.query}
             filter={state.filter}
@@ -371,17 +399,6 @@ export function PermitCollection() {
             }
             onAction={(action) => run(action, eligible(selected, action))}
           />
-          <p role="status" className="flex min-h-5 items-center gap-2 text-sm">
-            {pending ? <Spinner /> : null}
-            {state.message}
-          </p>
-          {state.failure ? (
-            <FailureAlert
-              action={state.failure.action}
-              holders={state.failure.ids.map((id) => holderOf(state, id))}
-              onRetry={retry}
-            />
-          ) : null}
           {visible.length ? (
             <ItemGroup variant="list" render={<ul aria-label="Permits" />}>
               {visible.map((permit) => (

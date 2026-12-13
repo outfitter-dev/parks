@@ -169,28 +169,16 @@ export function PermitDetail({
   );
 }
 
-/** The wide detail pane when no permit is open, saying why one closed. */
-export function DetailPlaceholder({
+/** Says why the open permit closed, with a button to bring it back. */
+export function GoneNotice({
   gone,
   holder,
   onShow,
 }: {
-  gone: Gone | null;
+  gone: Gone;
   holder: string;
   onShow: () => void;
 }) {
-  if (!gone) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle render={<h3 />}>No permit open</EmptyTitle>
-          <EmptyDescription>
-            Choose a holder to see the permit&rsquo;s details.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
   const archived = gone.reason === "archived";
   return (
     <Empty>
@@ -207,6 +195,31 @@ export function DetailPlaceholder({
           {archived ? `Restore ${holder}'s permit` : `Show ${holder}'s permit`}
         </Button>
       </EmptyContent>
+    </Empty>
+  );
+}
+
+/** The wide detail pane when no permit is open, saying why one closed. */
+export function DetailPlaceholder({
+  gone,
+  holder,
+  onShow,
+}: {
+  gone: Gone | null;
+  holder: string;
+  onShow: () => void;
+}) {
+  if (gone) {
+    return <GoneNotice gone={gone} holder={holder} onShow={onShow} />;
+  }
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle render={<h3 />}>No permit open</EmptyTitle>
+        <EmptyDescription>
+          Choose a holder to see the permit&rsquo;s details.
+        </EmptyDescription>
+      </EmptyHeader>
     </Empty>
   );
 }

@@ -159,8 +159,13 @@ export function settle(
   failed: readonly string[]
 ): CollectionState {
   const total = done.length + failed.length;
+  const one = failed.length === 1;
+  // A permit acted on from the detail pane was never selected.
+  const outcome = failed.every((id) => state.selected.has(id))
+    ? `${one ? "stays" : "stay"} selected`
+    : `${one ? "is" : "are"} unchanged`;
   const summary = failed.length
-    ? `${verbs[action].done} ${done.length} of ${permitCount(total)}. ${failed.length} failed and ${failed.length === 1 ? "stays" : "stay"} selected.`
+    ? `${verbs[action].done} ${done.length} of ${permitCount(total)}. ${failed.length} failed and ${outcome}.`
     : `${verbs[action].done} ${permitCount(done.length)}.`;
   return reconcile(
     {
@@ -185,6 +190,21 @@ export function eligible(selected: readonly Permit[], action: Action) {
       return permit.status === (action === "close" ? "Open" : "Closed");
     })
     .map((permit) => permit.id);
+}
+
+/**
+ * The failed permits Retry acts on: those still shown that the action still
+ * applies to. A failed permit a filter hides is left out, like the selection.
+ */
+export function retryable(state: CollectionState): string[] {
+  const { failure } = state;
+  if (!failure) {
+    return [];
+  }
+  const shown = visiblePermits(state).filter((permit) =>
+    failure.ids.includes(permit.id)
+  );
+  return eligible(shown, failure.action);
 }
 
 /**

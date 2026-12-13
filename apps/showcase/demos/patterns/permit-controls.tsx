@@ -172,12 +172,16 @@ export function BulkBar({
 export function FailureAlert({
   action,
   holders,
+  retryable,
   onRetry,
 }: {
   action: Action;
   holders: readonly string[];
+  /** How many of the failed permits Retry acts on. */
+  retryable: number;
   onRetry: () => void;
 }) {
+  const skipped = holders.length - retryable;
   return (
     <Alert tone="warning" data-zone="toolbar">
       <DangerTriangleIcon />
@@ -185,14 +189,18 @@ export function FailureAlert({
         {verbs[action].label} failed for {permitCount(holders.length)}
       </AlertTitle>
       <AlertDescription>
-        {holders.join(", ")} {holders.length === 1 ? "is" : "are"} unchanged and
-        still selected.
+        {holders.join(", ")} {holders.length === 1 ? "is" : "are"} unchanged.
+        {skipped
+          ? ` Retry leaves out ${permitCount(skipped)} hidden by the filters.`
+          : null}
       </AlertDescription>
-      <AlertAction>
-        <Button size="sm" variant="secondary" onClick={onRetry}>
-          Retry
-        </Button>
-      </AlertAction>
+      {retryable ? (
+        <AlertAction>
+          <Button size="sm" variant="secondary" onClick={onRetry}>
+            Retry
+          </Button>
+        </AlertAction>
+      ) : null}
     </Alert>
   );
 }
