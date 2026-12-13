@@ -20,6 +20,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
+import type { Browser, BrowserType } from "playwright-core";
+
 import { checkContrast, contrastPairs, probeContrast } from "#rules/contrast";
 import type { Mode } from "#rules/contrast";
 import { findRepeatedClassGroups } from "#rules/repeated-classes";
@@ -182,7 +184,26 @@ async function contrast(cssFile: string | undefined) {
     return 2;
   }
   const css = readFileSync(cssFile, "utf8");
-  const { chromium } = await import("playwright-core");
+  let chromium: BrowserType<Browser>;
+  try {
+    ({ chromium } = await import("playwright-core"));
+  } catch (error) {
+    if (
+      !(
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "ERR_MODULE_NOT_FOUND" &&
+        error.message.includes("playwright-core")
+      )
+    ) {
+      throw error;
+    }
+    console.error(`parks contrast requires the optional playwright-core peer and Chromium.
+Install them before retrying:
+  bun add -d playwright-core
+  bunx playwright-core install chromium-headless-shell`);
+    return 2;
+  }
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();

@@ -142,6 +142,38 @@ if (pinned.length > 0) {
 run("bun", ["render-blocks.tsx"], app);
 run("bunx", ["@tailwindcss/cli", "-i", "app.css", "-o", "out.css"], app);
 
+const missingContrastPeer = spawnSync(
+  "bunx",
+  ["parks", "contrast", "out.css"],
+  { cwd: app, encoding: "utf8" }
+);
+if (
+  missingContrastPeer.status !== 2 ||
+  !missingContrastPeer.stderr.includes("bun add -d playwright-core") ||
+  !missingContrastPeer.stderr.includes(
+    "bunx playwright-core install chromium-headless-shell"
+  ) ||
+  missingContrastPeer.stderr.includes("ERR_MODULE_NOT_FOUND")
+) {
+  throw new Error(
+    `parks contrast did not explain its missing peer:\n${missingContrastPeer.stdout}${missingContrastPeer.stderr}`
+  );
+}
+const missingContrastFile = spawnSync(
+  "bunx",
+  ["parks", "contrast", "missing.css"],
+  { cwd: app, encoding: "utf8" }
+);
+if (
+  missingContrastFile.status !== 1 ||
+  !missingContrastFile.stderr.includes("ENOENT") ||
+  missingContrastFile.stderr.includes("bun add -d playwright-core")
+) {
+  throw new Error(
+    `parks contrast changed its missing-file failure:\n${missingContrastFile.stdout}${missingContrastFile.stderr}`
+  );
+}
+
 // Exercise clean, empty and violating explicit paths through the packed CLI.
 const clean = spawnSync("bunx", ["parks", "check", "src/good.tsx"], {
   cwd: app,
