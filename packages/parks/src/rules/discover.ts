@@ -23,12 +23,19 @@ import {
   seedsOf,
   traceToken,
 } from "#rules/tokens";
-import type { TokenGraph, TokenTrace, TraceContext } from "#rules/tokens";
+import type {
+  TokenGraph,
+  TokenSource,
+  TokenTrace,
+  TraceContext,
+} from "#rules/tokens";
 
 type DocSection = { file: string; heading: string; text: string };
 
 type Parks = {
   root: string;
+  /** The stylesheets the graph was parsed from, in order; the theme last. */
+  sources: TokenSource[];
   graph: TokenGraph;
   catalog: CatalogEntry[];
   summaries: Map<string, string>;
@@ -91,7 +98,7 @@ function loadParks(root: string = packageRoot()): Parks {
   const local = [...globals.matchAll(/@import\s+["']\.\/([^"']+)["']/gu)]
     .map((match) => `src/styles/${match[1] ?? ""}`)
     .filter((file) => existsSync(path.join(root, file)));
-  const graph = parseTokenGraph([
+  const sources: TokenSource[] = [
     ...local.map((file) => ({ name: file, text: read(file) })),
     { name: "src/styles/globals.css", text: globals },
     {
@@ -99,7 +106,8 @@ function loadParks(root: string = packageRoot()): Parks {
       text: read("src/themes/outfitter.css"),
       theme: true,
     },
-  ]);
+  ];
+  const graph = parseTokenGraph(sources);
   const files = readdirSync(path.join(root, "src/components"))
     .filter((file) => file.endsWith(".tsx"))
     .map((file) => ({
@@ -123,7 +131,7 @@ function loadParks(root: string = packageRoot()): Parks {
     const found = guide(file);
     return found ? docSections(file, readFileSync(found, "utf8")) : [];
   });
-  return { root, graph, catalog, summaries, notes, docs };
+  return { root, sources, graph, catalog, summaries, notes, docs };
 }
 
 function findComponent(parks: Parks, query: string): CatalogEntry | undefined {

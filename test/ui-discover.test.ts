@@ -55,6 +55,13 @@ describe("parks why", () => {
     }
   });
 
+  it("lists its stylesheets with the theme last", () => {
+    const names = parks.sources.map((source) => source.name);
+    expect(names).toContain("src/styles/shadcn-utilities.css");
+    expect(names.at(-1)).toBe("src/themes/outfitter.css");
+    expect(parks.sources.at(-1)?.theme).toBe(true);
+  });
+
   it("keeps nested @apply inside its utility", () => {
     expect(parks.graph.utilities.get("invalid-ring")?.applies).toContain(
       "ring-invalid-focus-ring"
