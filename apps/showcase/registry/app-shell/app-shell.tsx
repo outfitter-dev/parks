@@ -187,23 +187,23 @@ export function AppFrame({
     if (!frame) {
       return;
     }
+    let lastMeasuredWide = frame.offsetWidth >= DOCK_MIN_WIDTH;
     const measure = () => {
       const next = frame.offsetWidth >= DOCK_MIN_WIDTH;
-      setWide((previous) => {
-        if (previous !== next) {
-          const active = frame.ownerDocument.activeElement;
-          focusToggleWhenNarrow.current =
-            previous &&
-            !next &&
-            active instanceof HTMLElement &&
-            asideRef.current?.contains(active) === true;
-          setExpanded(next);
-        }
-        return next;
-      });
+      if (lastMeasuredWide !== next) {
+        const active = frame.ownerDocument.activeElement;
+        focusToggleWhenNarrow.current =
+          lastMeasuredWide &&
+          !next &&
+          active instanceof HTMLElement &&
+          asideRef.current?.contains(active) === true;
+        setExpanded(next);
+        lastMeasuredWide = next;
+      }
+      setWide(next);
     };
     measure();
-    setExpanded(frame.offsetWidth >= DOCK_MIN_WIDTH);
+    setExpanded(lastMeasuredWide);
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     const frameId = requestAnimationFrame(() => setReady(true));
