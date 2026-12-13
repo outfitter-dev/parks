@@ -6,7 +6,7 @@
  *   bun scripts/check-contrast.ts
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -37,19 +37,48 @@ for (const [id, preset] of Object.entries(presets)) {
   if (run("bunx", ["@tailwindcss/cli", "-i", input, "-o", output]) !== 0) {
     process.exit(1);
   }
+  const exceptions = path.join(repo, "contrast-exceptions", `${id}.json`);
+  const flags = existsSync(exceptions) ? ["--exceptions", exceptions] : [];
   if (
-    run("node", [path.join(pkg, "dist/rules/cli.js"), "contrast", output]) !== 0
+    run("node", [
+      path.join(pkg, "dist/rules/cli.js"),
+      "contrast",
+      output,
+      ...flags,
+    ]) !== 0
   ) {
     failed += 1;
   }
 }
 // The command must see overrides an app scopes to the root's mode class and
 // flag a role that does not resolve to a colour.
-const selfTests: { name: string; css: string; expect: string }[] = [
+const reviewed = path.join(work, "reviewed.json");
+writeFileSync(
+  reviewed,
+  JSON.stringify([
+    {
+      pair: "dark popover-foreground on popover",
+      minimum: 3,
+      reason: "Large heading fixture",
+    },
+  ])
+);
+const selfTests: {
+  name: string;
+  css: string;
+  expect: string;
+  reviewed?: boolean;
+}[] = [
+  {
+    name: "a reviewed dark-only exception",
+    css: "html.dark { --popover-foreground: #777; --popover: #222; }",
+    expect: "0 failed, 1 excepted",
+    reviewed: true,
+  },
   {
     name: "a dark-only override on the root",
     css: "html.dark { --primary-seed: oklch(0.2 0 0); --primary-foreground-seed: oklch(0.25 0 0); }",
-    expect: "dark  primary-foreground on primary",
+    expect: "dark primary-foreground on primary",
   },
   {
     name: "an invalid seed",
@@ -69,13 +98,21 @@ for (const test of selfTests) {
   }
   const result = spawnSync(
     "node",
-    [path.join(pkg, "dist/rules/cli.js"), "contrast", output],
+    [
+      path.join(pkg, "dist/rules/cli.js"),
+      "contrast",
+      output,
+      ...(test.reviewed ? ["--exceptions", reviewed] : []),
+    ],
     {
       cwd: repo,
       encoding: "utf8",
     }
   );
-  if (result.status !== 1 || !result.stdout.includes(test.expect)) {
+  if (
+    result.status !== (test.reviewed ? 0 : 1) ||
+    !result.stdout.includes(test.expect)
+  ) {
     console.error(
       `self-test failed: ${test.name}\n${result.stdout}${result.stderr}`
     );

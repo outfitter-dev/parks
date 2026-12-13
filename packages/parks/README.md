@@ -86,6 +86,33 @@ bunx playwright-core install chromium-headless-shell
 bunx parks contrast dist/app.css
 ```
 
+### Intentional contrast exceptions
+
+Run the check without exceptions first. Fix the role when normal text depends on it. If a particular theme only uses a pairing for large text, for example, copy the exact failing pair name before the colon into a reviewed JSON file. Keep a separate file per theme. Run `bunx parks contrast dist/app.css --exceptions contrast.json`.
+
+```json
+[
+  {
+    "pair": "dark popover-foreground on popover",
+    "minimum": 3,
+    "reason": "Only the large display heading uses this pair. The body uses foreground on card."
+  }
+]
+```
+
+An exception applies to every use of that exact role pair within the checked stylesheet, including the named mode, tone and base when present. It cannot distinguish components. The floor must be greater than 1 and below the usual minimum. The report still prints the measured ratio and reason. A lower result or invalid colour fails. Remove the exception once the default passes. Stale, unknown, duplicate and malformed entries fail the command. A passing exception does not certify accessibility.
+
+### Blends and variable backgrounds
+
+The role check composites flat colours with normal alpha over the page or card. It cannot see an element's blend mode, ancestor opacity, backdrop filters, images or gradients. For example, Chromium renders `#333` on white at 12.63:1 with normal blending but at 1:1 with `mix-blend-mode: screen`. The input colours are identical.
+
+For those cases, test the rendered composition in the consuming app.
+
+1. Reproduce the actual layers, clipping, stacking context and isolation. Freeze animation and use a fixed image or video frame. Cover both themes and the relevant interaction states.
+2. Capture the backdrop and a solid swatch of the label colour at the same coordinates, with the same blending and group opacity. Preserve layout and layer boundaries between captures. Use the browser compositor for nested effects. Avoid sampling anti-aliased glyph edges.
+3. Compare the two final sRGB pixels with `contrastRatio` from `@outfitter/parks/rules/contrast`. Sweep the area behind the label at each supported crop and keep the lowest ratio and its location. An average can hide disappearing text.
+4. Save the fixture and worst-case capture with the review. If the background can vary without bounds, use a controlled backing surface or remove the blend from the text. A passing sample cannot guarantee arbitrary content.
+
 ## Lint React components with Oxlint
 
 Load the Parks plugin in an app that uses the component package. This example uses Oxlint 1.95 and enables warnings on JSX and TSX files. Adjust the file patterns to cover your app's screens and compositions.

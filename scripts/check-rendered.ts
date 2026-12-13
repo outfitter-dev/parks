@@ -1,7 +1,7 @@
 /**
  * Runs all rendered browser checks against one shared static showcase server
  * with bounded parallelism to avoid oversubscribing CPU cores. Preserves every
- * standalone `check:*` script and keeps `check:contrast` report-only.
+ * standalone `check:*` script and fails on any unsuccessful check.
  *
  * Audits a built static export (`apps/showcase/out`, or `PARKS_EXPORT`), so
  * run `bun run build` first (even when passing an external URL, since focus
@@ -27,7 +27,6 @@ type CheckSpec = {
   name: string;
   args: string[];
   env?: Record<string, string>;
-  reportOnly?: boolean;
 };
 
 type CheckResult = {
@@ -91,13 +90,6 @@ function parseConcurrency(total: number): number {
   return Math.max(1, Math.min(3, availableParallelism(), total));
 }
 
-function statusLabel(result: CheckResult): string {
-  if (result.code === 0) {
-    return "PASS";
-  }
-  return result.spec.reportOnly ? "WARN (report only)" : "FAIL";
-}
-
 if (!existsSync(exportDir)) {
   console.error(
     `No showcase build at ${path.relative(process.cwd(), exportDir)}. Run: bun run build`
@@ -122,7 +114,6 @@ const checks: CheckSpec[] = [
   {
     name: "contrast",
     args: ["scripts/check-contrast.ts"],
-    reportOnly: true,
   },
   {
     name: "conversation",
@@ -178,21 +169,12 @@ try {
       const result = await runCheck(spec);
       results[index] = result;
       const seconds = (result.durationMs / 1000).toFixed(2);
-      const status = statusLabel(result);
+      const status = result.code === 0 ? "PASS" : "FAIL";
       const header = `\n=== ${spec.name} [${status} in ${seconds}s] ===\n`;
       const body = result.output.trim()
         ? `${result.output}${result.output.endsWith("\n") ? "" : "\n"}`
         : "";
       process.stdout.write(`${header}${body}`);
-      if (
-        result.code !== 0 &&
-        spec.reportOnly &&
-        process.env.GITHUB_ACTIONS === "true"
-      ) {
-        process.stdout.write(
-          `::warning::Rendered check '${spec.name}' reported findings (report-only).\n`
-        );
-      }
     }
   };
 
@@ -208,16 +190,11 @@ try {
 }
 
 const completed = results.filter((item): item is CheckResult => item !== null);
-const failed = completed.filter(
-  (result) => result.code !== 0 && !result.spec.reportOnly
-);
-const warned = completed.filter(
-  (result) => result.code !== 0 && result.spec.reportOnly
-);
+const failed = completed.filter((result) => result.code !== 0);
 const totalSeconds = ((performance.now() - startedAt) / 1000).toFixed(2);
 
 console.log(
-  `\nRendered checks: ${completed.length} ran with concurrency ${concurrency} in ${totalSeconds}s (${failed.length} failed, ${warned.length} report-only warnings).`
+  `\nRendered checks: ${completed.length} ran with concurrency ${concurrency} in ${totalSeconds}s (${failed.length} failed).`
 );
 
 if (signalExitCode !== null) {

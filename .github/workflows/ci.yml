@@ -70,7 +70,6 @@ jobs:
             bunx playwright-core install-deps chromium-headless-shell
           fi
       # Runs all rendered browser checks concurrently against one shared showcase server.
-      # Keeps contrast checks report-only.
       - name: Rendered checks
         run: bun run check:rendered
       - name: Upload showcase static export
