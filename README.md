@@ -36,6 +36,8 @@ The showcase serves a shadcn registry at `parks.outfitter.dev/r`. Add `"@outfitt
 
 The code moved here from `outfitter-dev/outpost` with its history.
 
+See [Parks releases](docs/releases.md) for cumulative notes when a GitHub release was not published to npm, including the 0.12.0 to 0.12.3 upgrade.
+
 ## Work on it
 
 ```sh
