@@ -34,6 +34,7 @@ const tarball = readdirSync(work).find((name) => name.endsWith(".tgz"));
 if (!tarball) {
   throw new Error("bun pm pack wrote no tarball");
 }
+
 const app = path.join(work, "app");
 cpSync(fixture, app, { recursive: true });
 const root = JSON.parse(readFileSync(path.join(repo, "package.json"), "utf8"));
