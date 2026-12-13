@@ -59,6 +59,13 @@ export const entries: Entry[] = [
     summary: "Narrow a list and recover when no records match.",
   },
   {
+    section: "patterns",
+    slug: "manage-collection",
+    title: "Manage a collection",
+    summary:
+      "Filter, select and act on many records, and open one beside the list.",
+  },
+  {
     section: "examples",
     slug: "chat",
     title: "AI chat",
