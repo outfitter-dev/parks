@@ -327,6 +327,13 @@ export const entries: Entry[] = [
     title: "Icons",
     summary: "Solar icons in the styles the UI uses.",
   },
+  {
+    section: "primitives",
+    slug: "inspector",
+    title: "Theme inspector",
+    summary:
+      "Why a control is the colour it is: trace, measure, edit and export the theme seeds.",
+  },
 ];
 
 export function findEntry(section: string, slug: string) {

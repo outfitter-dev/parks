@@ -1,0 +1,241 @@
+/* eslint-disable no-await-in-loop -- Each step drives one shared page and must finish before the next. */
+/**
+ * Rendered check for the theme inspector (/primitives/inspector).
+ *
+ * - The solid brand Button's fill and label traces reach the brand seeds.
+ * - Every measured trace row agrees with the browser.
+ * - Editing a seed updates the affected components and their previews.
+ * - The exported CSS round-trips: re-parsed and re-measured, every role matches.
+ * - The PARK-105 #facc15 case reports a measured label/fill ratio.
+ * - Keyboard: every tab stop in the inspector is reached and visible, in light
+ *   and dark, at 1280 and 320 px, with no horizontal page overflow.
+ *
+ *   bun scripts/check-inspector.ts [url]
+ */
+import { strict as assert } from "node:assert";
+import process from "node:process";
+
+import { chromium } from "playwright-core";
+import type { Page } from "playwright-core";
+
+import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
+
+const route = "/primitives/inspector";
+const editedBrand = "#2f6b4f";
+
+async function open(page: Page, url: string) {
+  await page.goto(`${url}${route}`);
+  await waitHydrated(page);
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
+  await page.locator("[data-trace-summary]").waitFor();
+  await page.locator("[data-state-row]").first().waitFor();
+}
+
+async function traceTokens(page: Page, tab: string) {
+  await page.getByRole("tab", { name: tab, exact: true }).click();
+  const rows = page.locator("[data-trace-row]");
+  await rows.first().waitFor();
+  return rows.evaluateAll((elements) =>
+    elements.map((element) =>
+      element instanceof HTMLElement
+        ? {
+            token: element.dataset.token ?? "",
+            agree: element.dataset.agree ?? "",
+          }
+        : { token: "", agree: "" }
+    )
+  );
+}
+
+async function checkTraces(page: Page) {
+  let measured = 0;
+  for (const tab of ["Fill", "Label", "Hover", "Focus ring"]) {
+    const rows = await traceTokens(page, tab);
+    const differ = rows.filter((row) => row.agree === "differ");
+    assert.deepEqual(differ, [], `${tab}: trace and browser disagree`);
+    measured += rows.filter((row) => row.agree === "agree").length;
+    if (tab === "Fill" || tab === "Label") {
+      const tokens = new Set(rows.map((row) => row.token));
+      for (const seed of ["--color-brand-500", "--color-brand-600"]) {
+        assert.ok(tokens.has(seed), `${tab} trace does not reach ${seed}`);
+      }
+      assert.ok(tokens.has("--brand"), `${tab} trace misses --brand`);
+    }
+  }
+  assert.ok(measured > 0, "No trace rows were measured");
+  return measured;
+}
+
+const previewFill = (page: Page) =>
+  page
+    .locator('[data-inspector-scope="edit-light"] [data-preview-button]')
+    .first()
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+
+async function checkEdit(page: Page) {
+  const before = await previewFill(page);
+  await page.locator('[data-seed="--brand"] input').fill(editedBrand);
+  await page.locator("[data-affected-component=button]").waitFor();
+  const after = await previewFill(page);
+  assert.notEqual(after, before, "Editing --brand did not change the preview");
+  const moved = await page.locator("[data-moved]").count();
+  assert.ok(moved > 0, "No affected role was marked as moved");
+  const components = await page
+    .locator("[data-affected-component]")
+    .allTextContents();
+  return { before, after, moved, components: components.length };
+}
+
+async function checkExport(page: Page) {
+  const code = await page.locator("[data-export]").getAttribute("data-export");
+  assert.ok(
+    code?.includes(`--brand: ${editedBrand}`),
+    "Export does not contain the edited seed"
+  );
+  await page.locator('[data-round-trip="match"]').waitFor();
+  const rows = await page.locator("[data-trip-role]").count();
+  const matches = await page.locator("[data-trip-role][data-matches]").count();
+  assert.ok(rows > 0, "Round trip compared no roles");
+  assert.equal(matches, rows, "Round trip: some roles differ");
+  return rows;
+}
+
+async function checkYellow(page: Page) {
+  await page.locator('[data-brand-case="#facc15"]').click();
+  await page.locator('[data-seed="--brand"][data-edited]').waitFor();
+  const ratios = await page
+    .locator("[data-state-row]")
+    .first()
+    .locator("[data-contrast]")
+    .evaluateAll((elements) =>
+      elements.map((element) =>
+        element instanceof HTMLElement
+          ? Number(element.dataset.contrast)
+          : Number.NaN
+      )
+    );
+  assert.equal(ratios.length, 2, "#facc15: expected a light and a dark ratio");
+  for (const ratio of ratios) {
+    assert.ok(Number.isFinite(ratio) && ratio >= 1, `#facc15 ratio ${ratio}`);
+  }
+  return ratios;
+}
+
+async function checkKeyboard(
+  page: Page,
+  width: number,
+  scheme: "light" | "dark"
+) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+  await open(page, process.env.INSPECTOR_URL ?? "");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  );
+  assert.ok(
+    overflow <= 0,
+    `${width}px ${scheme}: page overflows by ${overflow}px`
+  );
+  // Mark every element that should take focus; scroll containers that the
+  // browser makes focusable (a table wider than 320px) are extra stops.
+  const expected = await page.locator("[data-inspector]").evaluate((root) => {
+    const selector =
+      'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const stops = [...root.querySelectorAll(selector)].filter((element) => {
+      const box = element.getBoundingClientRect();
+      return (
+        element.getAttribute("tabindex") !== "-1" &&
+        !element.closest("[aria-hidden=true], [hidden], [inert]") &&
+        box.width > 0 &&
+        box.height > 0
+      );
+    });
+    for (const [index, element] of stops.entries()) {
+      if (element instanceof HTMLElement) {
+        element.dataset.tabStop = String(index);
+      }
+    }
+    return stops.length;
+  });
+  await page.locator("[data-inspector] [role=group] button").first().focus();
+  const reached = new Set<string>(["0"]);
+  let extra = 0;
+  for (let step = 0; step < expected + 60; step += 1) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const active = document.activeElement;
+      const box = active?.getBoundingClientRect();
+      return {
+        inside: Boolean(active?.closest("[data-inspector]")),
+        stop:
+          active instanceof HTMLElement
+            ? (active.dataset.tabStop ?? null)
+            : null,
+        // A code block scrolls inside its shadow root; its host takes focus.
+        scroller: [active, active?.shadowRoot?.activeElement].some(
+          (element) => element && element.scrollWidth > element.clientWidth
+        ),
+        tag: active?.outerHTML.slice(0, 200) ?? "",
+        visible: Boolean(box && box.width > 0 && box.height > 0),
+      };
+    });
+    if (!state.inside) {
+      break;
+    }
+    assert.ok(
+      state.visible,
+      `${width}px ${scheme}: focus landed on a hidden element`
+    );
+    if (state.stop === null) {
+      assert.ok(
+        state.scroller,
+        `${width}px ${scheme}: focus landed on an unexpected element: ${state.tag}`
+      );
+      extra += 1;
+    } else {
+      reached.add(state.stop);
+    }
+  }
+  assert.equal(
+    reached.size,
+    expected,
+    `${width}px ${scheme}: reached ${reached.size} of ${expected} tab stops`
+  );
+  return { reached: reached.size, extra };
+}
+
+const showcase = await resolveShowcaseUrl(process.argv.at(2));
+process.env.INSPECTOR_URL = showcase.url;
+const browser = await chromium.launch();
+
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 900 },
+  });
+  await open(page, showcase.url);
+  const measured = await checkTraces(page);
+  const edit = await checkEdit(page);
+  const trip = await checkExport(page);
+  const yellow = await checkYellow(page);
+  console.log(`Trace: ${measured} measured rows agree with the browser.`);
+  console.log(
+    `Edit: --brand ${editedBrand} moved ${edit.moved} roles across ${edit.components} components (preview ${edit.before} -> ${edit.after}).`
+  );
+  console.log(`Export: ${trip} roles round-trip.`);
+  console.log(
+    `#facc15: resting label/fill ${yellow.map((ratio) => `${ratio}:1`).join(" light, ")} dark.`
+  );
+  for (const width of [1280, 320]) {
+    for (const scheme of ["light", "dark"] as const) {
+      const stops = await checkKeyboard(page, width, scheme);
+      console.log(
+        `Keyboard ${width}px ${scheme}: ${stops.reached} tab stops reached, plus ${stops.extra} scrollable regions.`
+      );
+    }
+  }
+  console.log("Theme inspector: ok");
+} finally {
+  await browser.close();
+  await showcase.close();
+}
