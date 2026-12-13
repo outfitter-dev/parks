@@ -276,6 +276,10 @@
   --brand-foreground: oklch(
     from var(--brand) clamp(0.16, (0.6 - l) * 1000, 0.99) 0.01 h
   );
+  --brand-hover: light-dark(
+    color-mix(in oklch, var(--brand) 85%, var(--background)),
+    color-mix(in oklch, var(--brand) 85%, var(--foreground))
+  );
 
   --border: light-dark(
     oklch(
@@ -294,9 +298,9 @@
   --ring: color-mix(in oklch, var(--brand) 70%, transparent);
   /* The soft halo outside a focused control; --ring draws its edge. */
   --focus-ring: color-mix(in oklch, var(--brand) 35%, transparent);
-  --primary-hover: light-dark(
-    color-mix(in oklch, var(--primary) 85%, var(--background)),
-    color-mix(in oklch, var(--primary) 85%, var(--foreground))
+  --primary-hover: var(
+    --primary-hover-seed,
+    color-mix(in oklch, var(--primary) 85%, var(--background))
   );
 
   /* Semantic roles. Each tone names a palette (palette.css) and picks the
@@ -601,10 +605,7 @@
   --tone-strong: var(--brand-strong);
   --tone-foreground: var(--brand-on-tint);
   --tone-contrast: var(--brand-foreground);
-  --tone-solid-hover: light-dark(
-    color-mix(in oklch, var(--brand) 85%, var(--background)),
-    color-mix(in oklch, var(--brand) 85%, var(--foreground))
-  );
+  --tone-solid-hover: var(--brand-hover);
   --tone-fill: var(--brand-fill);
   --tone-fill-hover: var(--brand-fill-hover);
   --tone-border: var(--brand-border);

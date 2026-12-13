@@ -152,6 +152,7 @@ export function compileTheme(tokens: PresetValues): string {
   if (color.primary === "brand") {
     seeds["--primary-seed"] = "var(--brand)";
     seeds["--primary-foreground-seed"] = "var(--brand-foreground)";
+    seeds["--primary-hover-seed"] = "var(--brand-hover)";
   }
   const body = Object.entries(seeds)
     .map(([key, value]) => `  ${key}: ${value};`)

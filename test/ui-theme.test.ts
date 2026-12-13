@@ -50,4 +50,13 @@ describe("default theme", () => {
       })
     ).toContain("--control-h: var(--control-h-lg);");
   });
+
+  it("keeps ink hover separate and maps brand primary to brand hover", () => {
+    expect(compileTheme(presets.outfitter.values)).not.toContain(
+      "--primary-hover-seed"
+    );
+    expect(compileTheme(presets.linear.values)).toContain(
+      "--primary-hover-seed: var(--brand-hover);"
+    );
+  });
 });
