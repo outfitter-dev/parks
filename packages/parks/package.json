@@ -43,6 +43,11 @@
       "bun": "./src/hooks/*.ts",
       "default": "./dist/hooks/*.js"
     },
+    "#internal/*": {
+      "types": "./src/internal/*.ts",
+      "bun": "./src/internal/*.ts",
+      "default": "./dist/internal/*.js"
+    },
     "#rules/*": {
       "types": "./src/rules/*.ts",
       "bun": "./src/rules/*.ts",

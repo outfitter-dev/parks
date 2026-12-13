@@ -4,8 +4,9 @@
  * A long run of the same classes in two component files is usually one
  * affordance built twice: a popup surface, a field box, a footer bar. Those
  * drift, because a fix lands in one copy. This reads every class string under
- * `packages/parks/src/components` and `src/lib`, intersects each pair from
- * different files, and reports the shared sets of `MIN_SHARED` classes or more.
+ * `packages/parks/src/components`, `src/internal` and `src/lib`, intersects
+ * each pair from different files, and reports shared sets of `MIN_SHARED`
+ * classes or more.
  *
  * It reports by default. `--strict` fails when a cluster is not listed in
  * `ACCEPTED` below, where each entry says why the repeat is deliberate.
@@ -47,12 +48,6 @@ const ACCEPTED: Readonly<
       "[&_svg]:pointer-events-none [&_svg]:shrink-0 border border-transparent disabled:opacity-50 disabled:pointer-events-none focus-visible:focus-ring font-medium inline-flex items-center justify-center outline-none text-(length:--size-text) transition-all whitespace-nowrap",
     reason:
       "A segment is sized and laid out like a Button but is a tab or toggle with its own active state. A shared control base is the next step if a third control joins them.",
-  },
-  "card.tsx + item.tsx": {
-    classes:
-      "[a]:cursor-pointer [a]:hover:underline data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none disabled:opacity-50 enabled:cursor-pointer enabled:hover:underline focus-visible:focus-outline outline-focus-ring rounded-xs text-inherit underline-offset-4",
-    reason:
-      "CardTitle and ItemTitle both take a link or button child and stretch it over the surface; the header lib owns the text, not the hit area.",
   },
   "checkbox.tsx + radio-group.tsx": {
     classes:
@@ -259,6 +254,7 @@ function rawControls(dir: string): RawControl[] {
 if (import.meta.main) {
   const found = clusters([
     ...classStrings(path.join(SRC, "components")),
+    ...classStrings(path.join(SRC, "internal")),
     ...classStrings(path.join(SRC, "lib")),
     ...classStrings(path.join(SHOWCASE, "app")),
     ...classStrings(path.join(SHOWCASE, "demos")),

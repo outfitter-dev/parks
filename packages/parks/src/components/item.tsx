@@ -5,6 +5,7 @@ import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { Separator } from "#components/separator";
+import { frameTarget } from "#internal/frame-target";
 import { mergeProps, renderComponent } from "#lib/render";
 import type { RenderComponentProps } from "#lib/render";
 import { cnState } from "#lib/utils";
@@ -216,7 +217,8 @@ function ItemTarget({
           "data-stretch": stretch ? "" : undefined,
         },
         className: cnState(
-          "min-w-0 max-w-full rounded-xs text-start text-inherit underline-offset-4 outline-focus-ring enabled:cursor-pointer enabled:hover:underline [a]:cursor-pointer [a]:hover:underline focus-visible:focus-outline disabled:opacity-50 data-stretch:after:absolute data-stretch:after:inset-0 data-stretch:after:rounded-[inherit] data-stretch:focus-visible:outline-none",
+          frameTarget,
+          "min-w-0 max-w-full text-start",
           className
         ),
       },
