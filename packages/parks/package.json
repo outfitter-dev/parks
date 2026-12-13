@@ -14,7 +14,8 @@
   },
   "files": [
     "dist",
-    "docs",
+    "docs/authoring.md",
+    "docs/ui.md",
     "oxlint",
     "src",
     "icons.json",
@@ -78,7 +79,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "prepack": "mkdir -p docs && cp ../../docs/authoring.md ../../docs/ui.md docs/ && sed -i.bak 's#](../packages/parks/#](../#g; s#](../apps/#](https://github.com/outfitter-dev/parks/blob/main/apps/#g' docs/authoring.md && rm docs/authoring.md.bak && cp ../../THIRD_PARTY_NOTICES.md . && bun run build"
+    "prepack": "bun scripts/prepack.ts && bun run build"
   },
   "dependencies": {
     "@babel/parser": "7.29.15",

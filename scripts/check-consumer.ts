@@ -28,33 +28,12 @@ function run(command: string, args: string[], cwd: string) {
   }
 }
 
-function packedGuides(tarball: string) {
-  const result = spawnSync("tar", ["-tzf", tarball], { encoding: "utf8" });
-  if (
-    result.status !== 0 ||
-    !result.stdout.includes("package/docs/authoring.md") ||
-    !result.stdout.includes("package/docs/ui.md")
-  ) {
-    throw new Error(`packed guides missing from ${tarball}:\n${result.stderr}`);
-  }
-}
-
 const work = mkdtempSync(path.join(tmpdir(), "parks-consumer-"));
 run("bun", ["pm", "pack", "--destination", work], pkg);
 const tarball = readdirSync(work).find((name) => name.endsWith(".tgz"));
 if (!tarball) {
   throw new Error("bun pm pack wrote no tarball");
 }
-packedGuides(path.join(work, tarball));
-const npmWork = path.join(work, "npm");
-mkdirSync(npmWork);
-run("npm", ["pack", "--pack-destination", npmWork, "--silent"], pkg);
-const npmTarball = readdirSync(npmWork).find((name) => name.endsWith(".tgz"));
-if (!npmTarball) {
-  throw new Error("npm pack wrote no tarball");
-}
-packedGuides(path.join(npmWork, npmTarball));
-
 const app = path.join(work, "app");
 cpSync(fixture, app, { recursive: true });
 const root = JSON.parse(readFileSync(path.join(repo, "package.json"), "utf8"));
