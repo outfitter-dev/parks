@@ -248,7 +248,7 @@
   );
   --fill-strong: light-dark(
     color-mix(in oklch, var(--foreground) 11%, transparent),
-    color-mix(in oklch, var(--foreground) 15%, transparent)
+    color-mix(in oklch, var(--foreground) 14%, transparent)
   );
   --border-muted: light-dark(
     color-mix(in oklch, var(--foreground) 9%, transparent),
@@ -294,7 +294,10 @@
   --ring: color-mix(in oklch, var(--brand) 70%, transparent);
   /* The soft halo outside a focused control; --ring draws its edge. */
   --focus-ring: color-mix(in oklch, var(--brand) 35%, transparent);
-  --primary-hover: color-mix(in oklch, var(--primary) 85%, var(--background));
+  --primary-hover: light-dark(
+    color-mix(in oklch, var(--primary) 85%, var(--background)),
+    color-mix(in oklch, var(--primary) 85%, var(--foreground))
+  );
 
   /* Semantic roles. Each tone names a palette (palette.css) and picks the
      same steps from it, light value first: base (solid marks, dots), strong
@@ -302,7 +305,7 @@
      base), fill, fill-hover and border. Warning's base is a step lighter
      because amber reads dim at 600, so its contrast text stays dark. */
   --destructive: light-dark(var(--color-red-700), var(--color-red-400));
-  --destructive-strong: light-dark(var(--color-red-700), var(--color-red-300));
+  --destructive-strong: light-dark(var(--color-red-800), var(--color-red-300));
   --destructive-foreground: light-dark(
     var(--color-red-800),
     var(--color-red-200)
@@ -321,7 +324,7 @@
     color-mix(in oklch, var(--destructive) 35%, transparent)
   );
   --warning: light-dark(var(--color-amber-500), var(--color-amber-400));
-  --warning-strong: light-dark(var(--color-amber-700), var(--color-amber-300));
+  --warning-strong: light-dark(var(--color-amber-800), var(--color-amber-300));
   --warning-foreground: light-dark(
     var(--color-amber-800),
     var(--color-amber-200)
@@ -407,7 +410,7 @@
     color-mix(in oklch, var(--merged) 35%, transparent)
   );
   /* The brand as a tone, from the brand palette like the others. */
-  --brand-strong: light-dark(var(--color-brand-700), var(--color-brand-300));
+  --brand-strong: light-dark(var(--color-brand-800), var(--color-brand-300));
   --brand-on-tint: light-dark(var(--color-brand-800), var(--color-brand-200));
   --brand-fill: light-dark(
     color-mix(in oklch, var(--brand) 12%, transparent),
@@ -536,10 +539,16 @@
 }
 [data-tone="info"],
 [data-tone="success"],
-[data-tone="warning"],
 [data-tone="destructive"],
 [data-tone="merged"] {
-  --tone-solid-hover: color-mix(in oklch, var(--tone) 85%, var(--background));
+  --tone-solid-hover: color-mix(in oklch, var(--tone) 85%, var(--foreground));
+  --tone-mark: var(--tone);
+}
+[data-tone="warning"] {
+  --tone-solid-hover: light-dark(
+    color-mix(in oklch, var(--tone) 85%, var(--background)),
+    color-mix(in oklch, var(--tone) 85%, var(--foreground))
+  );
   --tone-mark: var(--tone);
 }
 [data-tone="info"] {
@@ -592,7 +601,10 @@
   --tone-strong: var(--brand-strong);
   --tone-foreground: var(--brand-on-tint);
   --tone-contrast: var(--brand-foreground);
-  --tone-solid-hover: color-mix(in oklch, var(--brand) 85%, var(--background));
+  --tone-solid-hover: light-dark(
+    color-mix(in oklch, var(--brand) 85%, var(--background)),
+    color-mix(in oklch, var(--brand) 85%, var(--foreground))
+  );
   --tone-fill: var(--brand-fill);
   --tone-fill-hover: var(--brand-fill-hover);
   --tone-border: var(--brand-border);

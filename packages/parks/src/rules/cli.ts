@@ -178,10 +178,11 @@ async function contrast(cssFile: string | undefined) {
     const failed = results.filter((result) => !result.ok);
     for (const result of failed) {
       const where = result.tone ? `${result.tone} ` : "";
+      const base = result.base ? ` over ${result.base}` : "";
       console.log(
         result.invalid
-          ? `${result.mode}  ${where}${result.text} on ${result.surface}: ${result.invalid}`
-          : `${result.mode}  ${where}${result.text} on ${result.surface}: ${result.ratio.toFixed(2)} (needs ${result.minimum})`
+          ? `${result.mode}  ${where}${result.text} on ${result.surface}${base}: ${result.invalid}`
+          : `${result.mode}  ${where}${result.text} on ${result.surface}${base}: ${result.ratio.toFixed(2)} (needs ${result.minimum})`
       );
     }
     console.log(

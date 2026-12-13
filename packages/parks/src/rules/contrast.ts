@@ -12,6 +12,7 @@ type Mode = "light" | "dark";
 type ContrastPair = {
   text: string;
   surface: string;
+  base?: "background" | "card";
   tone?: string;
   /** WCAG ratio the pair must reach for normal-size text. */
   minimum: number;
@@ -48,14 +49,44 @@ const contrastPairs: readonly ContrastPair[] = [
   { text: "muted-foreground", surface: "card", minimum: body },
   { text: "muted-foreground", surface: "muted", minimum: body },
   { text: "primary-foreground", surface: "primary", minimum: body },
+  { text: "primary-foreground", surface: "primary-hover", minimum: body },
   { text: "secondary-foreground", surface: "secondary", minimum: body },
   { text: "accent-foreground", surface: "accent", minimum: body },
   { text: "brand-foreground", surface: "brand", minimum: body },
-  ...tones.flatMap((tone) => [
-    { text: "tone-foreground", surface: "tone-fill", tone, minimum: body },
-    { text: "tone-strong", surface: "tone-fill", tone, minimum: body },
-    { text: "tone-contrast", surface: "tone", tone, minimum: body },
-  ]),
+  ...tones.flatMap((tone) =>
+    (["background", "card"] as const).flatMap((base) => [
+      {
+        text: "tone-foreground",
+        surface: "tone-fill",
+        base,
+        tone,
+        minimum: body,
+      },
+      {
+        text: "tone-foreground",
+        surface: "tone-fill-hover",
+        base,
+        tone,
+        minimum: body,
+      },
+      { text: "tone-strong", surface: "tone-fill", base, tone, minimum: body },
+      {
+        text: "tone-strong",
+        surface: "tone-fill-hover",
+        base,
+        tone,
+        minimum: body,
+      },
+      { text: "tone-contrast", surface: "tone", base, tone, minimum: body },
+      {
+        text: "tone-contrast",
+        surface: "tone-solid-hover",
+        base,
+        tone,
+        minimum: body,
+      },
+    ])
+  ),
 ];
 
 function channel(value: number) {
@@ -158,7 +189,7 @@ function probeContrast({
   for (const pair of pairs) {
     const surface = surfaceOf(pair.surface, pair.tone);
     const text = textOf(pair.text, pair.tone);
-    const base = pair.tone ? [page, card] : [page];
+    const base = pair.base === "card" ? [page, card] : [page];
     let invalid: string | undefined;
     if (/^rgba\(0, 0, 0, 0\)$|^transparent$/u.test(surface)) {
       invalid = `--${pair.surface} does not resolve to a colour`;

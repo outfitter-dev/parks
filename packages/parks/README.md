@@ -76,7 +76,7 @@ It flags class names that drift off the theme:
 
 To keep a deliberate exception, put `// parks-ignore <rule>: <reason>` on the line above or on the same line.
 
-`parks contrast <compiled.css>` scores every normal-size text role on its actual surface, in light and dark, against WCAG 4.5:1. That includes the strong and foreground text used on each tone's tint and contrast text on solid controls. It renders the roles in Chromium, so it needs `playwright-core` and its browser:
+`parks contrast <compiled.css>` scores every normal-size text role on its resting and hover surfaces, in light and dark, against WCAG 4.5:1. That includes the strong and foreground text used on each tone's tint and contrast text on solid controls. It renders the roles in Chromium, so it needs `playwright-core` and its browser:
 
 ```sh
 bun add -d playwright-core
