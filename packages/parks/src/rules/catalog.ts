@@ -85,6 +85,13 @@ function classUse(className: string, graph: TokenGraph): ClassUse | undefined {
   if (graph.utilities.has(base)) {
     return { className, states, utility: base };
   }
+  // A functional utility such as scroll-fade-* takes a value after its stem.
+  const functional = [...graph.utilities.keys()]
+    .filter((name) => name.endsWith("*") && base.startsWith(name.slice(0, -1)))
+    .toSorted((a, b) => b.length - a.length)[0];
+  if (functional !== undefined) {
+    return { className, states, utility: functional };
+  }
   const plain = base.replace(/\/[\w.[\]-]+$/u, "");
   for (const prefix of colourPrefixes) {
     if (!plain.startsWith(`${prefix}-`)) {
@@ -125,6 +132,32 @@ function importsFrom(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].flatMap((match) =>
     match[1] === undefined ? [] : [match[1]]
   );
+}
+
+/**
+ * Parks components a file imports as values. A type import renders
+ * nothing, whether the whole statement or every name in it is a type.
+ */
+function componentImports(text: string): string[] {
+  const names = new Set<string>();
+  for (const match of text.matchAll(
+    /^[ \t]*import\s+([^;]*?)\s*from\s+["']#components\/([\w-]+)["']/gmu
+  )) {
+    const clause = (match[1] ?? "").trim();
+    const specifiers = /^\{([^}]*)\}$/u
+      .exec(clause)?.[1]
+      ?.split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const typeOnly =
+      clause.startsWith("type ") ||
+      (specifiers !== undefined &&
+        specifiers.every((part) => part.startsWith("type ")));
+    if (match[2] && !typeOnly) {
+      names.add(match[2]);
+    }
+  }
+  return [...names];
 }
 
 function exportsOf(text: string): string[] {
@@ -237,15 +270,7 @@ function readCatalog(
         name: nameOf(file.path),
         path: file.path,
         exports: exportsOf(file.text),
-        // Value imports only: a type import renders nothing.
-        components: [
-          ...new Set(
-            importsFrom(
-              file.text,
-              /^[ \t]*import\s+(?!type\b)[^;]*?\s"#components\/([\w-]+)"/gmu
-            )
-          ),
-        ],
+        components: componentImports(file.text),
         helpers: [
           ...new Set(importsFrom(file.text, /from\s+"#lib\/([\w-]+)"/gu)),
         ],

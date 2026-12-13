@@ -95,7 +95,8 @@ function loadParks(root: string = packageRoot()): Parks {
   // extra utilities), in order; package imports such as tailwindcss are not
   // Parks source.
   const globals = read("src/styles/globals.css");
-  const local = [...globals.matchAll(/@import\s+["']\.\/([^"']+)["']/gu)]
+  const imports = globals.replaceAll(/\/\*[\s\S]*?\*\//gu, "");
+  const local = [...imports.matchAll(/@import\s+["']\.\/([^"']+)["']/gu)]
     .map((match) => `src/styles/${match[1] ?? ""}`)
     .filter((file) => existsSync(path.join(root, file)));
   const sources: TokenSource[] = [

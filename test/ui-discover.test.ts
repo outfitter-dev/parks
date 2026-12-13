@@ -126,6 +126,11 @@ describe("the parks CLI", () => {
     }
   });
 
+  it("rejects an unknown flag outside why", () => {
+    expect(run("inspect", "button", "--jsn").status).toBe(2);
+    expect(run("search", "button", "--jsn").status).toBe(2);
+  });
+
   it("rejects a malformed flag", () => {
     expect(run("why", "-x").status).not.toBe(0);
     expect(run("why", "--mode", "dusk", "--brand").status).not.toBe(0);

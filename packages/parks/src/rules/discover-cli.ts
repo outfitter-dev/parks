@@ -13,7 +13,7 @@ const usage = `usage:
 
 type Parsed = { json: boolean; words: string[]; context: TraceContext };
 
-function parse(args: readonly string[]): Parsed {
+function parse(args: readonly string[], command: string): Parsed {
   const parsed: Parsed = { json: false, words: [], context: {} };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? "";
@@ -33,9 +33,9 @@ function parse(args: readonly string[]): Parsed {
       }
       parsed.context.tone = tone;
       index += 1;
-    } else if (/^--[a-z][\w-]*$/u.test(arg)) {
-      // Any other double-dash word is a custom property query, such as
-      // --brand, --radius or --color-brand-500.
+    } else if (command === "why" && /^--[a-z][\w-]*$/u.test(arg)) {
+      // For why, any other double-dash word is a custom property query,
+      // such as --brand, --radius or --color-brand-500.
       parsed.words.push(arg);
     } else if (arg.startsWith("-")) {
       throw new Error(`unknown flag: ${arg}`);
@@ -187,7 +187,7 @@ function discover(
     return undefined;
   }
   try {
-    return run(parse(args));
+    return run(parse(args, command ?? ""));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     console.error(usage);

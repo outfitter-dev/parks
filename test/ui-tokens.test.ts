@@ -127,6 +127,21 @@ describe("nested utility rules", () => {
     expect(ring?.refs).toEqual(expect.arrayContaining(["--edge", "--seed"]));
   });
 
+  it("skips keyframe stops and keeps functional utility names", () => {
+    const graph = parseTokenGraph([
+      {
+        name: "motion.css",
+        text: `
+          @keyframes sweep { from { --edge: 0; } to { --edge: 1; } }
+          @utility fade-* { --fade: --value(integer); }
+        `,
+      },
+    ]);
+    expect(graph.definitions.has("--edge")).toBe(false);
+    expect(graph.utilities.has("fade-*")).toBe(true);
+    expect(classUse("hover:fade-4", graph)?.utility).toBe("fade-*");
+  });
+
   it("records a utility that has only nested rules", () => {
     expect(nested.utilities.get("layout-only")?.refs).toContain("--gap");
   });
@@ -159,6 +174,8 @@ describe("component map", () => {
             import { cn } from "#lib/utils";
             import { Badge } from "#components/badge";
             import type { CardProps } from "#components/card";
+            import { type DialogProps } from "#components/dialog";
+            import { Mark } from '#components/mark';
             const chip = cva("pick", {
               variants: {
                 tone: { brand: "bg-tone", plain: "text-surface" },
@@ -175,7 +192,7 @@ describe("component map", () => {
     expect(entry).toMatchObject({
       name: "chip",
       exports: ["Chip", "chipVariants"],
-      components: ["badge"],
+      components: ["badge", "mark"],
       helpers: ["utils"],
       primitives: ["button"],
       variants: { tone: ["brand", "plain"], size: ["sm", "lg"] },
