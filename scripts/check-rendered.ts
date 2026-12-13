@@ -118,6 +118,7 @@ const pageConcurrencyEnv: Record<string, string> = process.env
 // Ordered longest-first so bounded workers finish with minimal tail latency.
 const checks: CheckSpec[] = [
   { name: "overlays", args: ["scripts/check-menu-overlays.ts", showcase.url] },
+  { name: "brand-hover", args: ["scripts/check-brand-hover.ts", showcase.url] },
   { name: "data-table", args: ["scripts/check-data-table.ts", showcase.url] },
   {
     name: "contrast",

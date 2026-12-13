@@ -61,18 +61,14 @@ describe("default theme", () => {
     );
   });
 
-  it("darkens grey brand hover while chromatic brand hover stays light", () => {
-    const greyPalettes = new Set(["slate", "gray", "zinc", "stone", "neutral"]);
-
+  it("derives every palette's brand hover unless the consumer seeds it", () => {
     for (const brand of paletteNames) {
       const css = compileTheme({
         ...defaultTheme,
         color: { ...defaultTheme.color, brand, primary: "brand" },
       });
 
-      expect(css.includes("--brand-hover-seed"), brand).toBe(
-        greyPalettes.has(brand)
-      );
+      expect(css, brand).not.toContain("--brand-hover-seed");
       expect(css, brand).toContain("--primary-hover-seed: var(--brand-hover);");
     }
   });

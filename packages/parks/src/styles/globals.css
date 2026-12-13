@@ -278,9 +278,10 @@
   );
   --brand-hover: var(
     --brand-hover-seed,
-    light-dark(
-      color-mix(in oklch, var(--brand) 85%, var(--background)),
-      color-mix(in oklch, var(--brand) 85%, var(--foreground))
+    color-mix(
+      in oklch,
+      var(--brand) 85%,
+      oklch(from var(--brand-foreground) calc(1.15 - l) c h)
     )
   );
 
