@@ -79,20 +79,26 @@ function TrailList() {
       ) : (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle render={<h3 />}>No planned trails</EmptyTitle>
+            <EmptyTitle render={<h3 />}>
+              {filter === "All"
+                ? "No trails"
+                : `No ${filter.toLowerCase()} trails`}
+            </EmptyTitle>
           </EmptyHeader>
-          <EmptyContent>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setFilter("All");
-                all.current?.focus();
-              }}
-            >
-              Show all
-            </Button>
-          </EmptyContent>
+          {filter === "All" ? null : (
+            <EmptyContent>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setFilter("All");
+                  all.current?.focus();
+                }}
+              >
+                Show all
+              </Button>
+            </EmptyContent>
+          )}
         </Empty>
       )}
     </div>
