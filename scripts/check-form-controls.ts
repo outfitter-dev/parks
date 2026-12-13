@@ -399,10 +399,13 @@ async function answerQuestion(page: Page, url: string) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${url}/patterns/answer-question`);
   await waitHydrated(page);
-  const form = page.locator("main form");
+  const question = page.locator("main form").getByRole("group", {
+    name: "Where should the field study begin?",
+    exact: true,
+  });
   const recorded = page.getByText(/Recorded answer:/u).locator("strong");
-  const acadia = form.getByRole("radio", { name: /Acadia/u });
-  const glacier = form.getByRole("radio", { name: /Glacier/u });
+  const acadia = question.getByRole("radio", { name: /Acadia/u });
+  const glacier = question.getByRole("radio", { name: /Glacier/u });
 
   assert.equal(await recorded.textContent(), "None yet");
   await glacier.click();

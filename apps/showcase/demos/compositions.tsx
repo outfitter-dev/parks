@@ -274,7 +274,6 @@ function AskOptions({
   const inBox = boxed && look.header === "box";
   const choices = (
     <QuestionnaireChoices
-      aria-label="Options"
       variant={boxed ? "list" : "default"}
       className={boxed && !inBox ? stackedBox : undefined}
     >
