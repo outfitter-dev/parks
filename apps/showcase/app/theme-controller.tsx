@@ -1,5 +1,6 @@
 "use client";
 
+import { toast, Toaster } from "@outfitter/parks/components/toast";
 import { isPaletteName, paletteNames } from "@outfitter/parks/lib/palette";
 import {
   compileTheme,
@@ -115,6 +116,17 @@ function isMode(value: string): value is Mode {
   return value === "system" || value === "light" || value === "dark";
 }
 
+async function copyTokens(css: string) {
+  try {
+    await navigator.clipboard.writeText(css);
+    toast.success("Theme tokens copied", { id: "copy-theme" });
+  } catch {
+    toast.error("Couldn’t copy tokens. Allow clipboard access and try again.", {
+      id: "copy-theme",
+    });
+  }
+}
+
 export function ThemeController() {
   const cssRef = useRef("");
   const setValuesRef = useRef<((next: PresetValues) => void) | null>(null);
@@ -124,7 +136,7 @@ export function ThemeController() {
     persist: { key: defaultsKey() },
     onAction: (action) => {
       if (action === "copy") {
-        void navigator.clipboard.writeText(cssRef.current);
+        void copyTokens(cssRef.current);
         return;
       }
       const preset = presetActions[action];
@@ -180,6 +192,7 @@ export function ThemeController() {
   return (
     <>
       <style id="workbench-theme" dangerouslySetInnerHTML={{ __html: css }} />
+      <Toaster className="bottom-24 sm:inset-s-4 sm:inset-e-auto" />
       <DialRoot
         productionEnabled
         defaultOpen={false}
