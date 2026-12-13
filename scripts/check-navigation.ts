@@ -192,8 +192,90 @@ async function shell(page: Page, url: string) {
     .waitFor();
   await page.goBack();
   await nav.waitFor({ state: "hidden" });
+
+  await page.setViewportSize({ width: 1400, height: 844 });
+  await page.goto(`${url}/start/registry`);
+  const frame = page.locator("[data-shell]");
+  const viewport = page.getByRole("group", { name: "Viewport width" });
+  const phone = viewport.getByRole("button", { name: "phone", exact: true });
+  const fill = viewport.getByRole("button", { name: "fill", exact: true });
+  const sidebar = frame.locator('aside[aria-label="Sidebar"]');
+  const sidebarToggle = frame.locator(
+    'button[aria-label="Show sidebar"]:not([aria-haspopup])'
+  );
+  const resizeFrame = async (width: string, docked: boolean) => {
+    await frame.evaluate((element, value) => {
+      if (!(element instanceof HTMLElement)) {
+        throw new TypeError("AppFrame is not an HTML element");
+      }
+      const container = element.parentElement;
+      if (!container) {
+        throw new Error("AppFrame has no viewport container");
+      }
+      container.style.maxWidth = value;
+    }, width);
+    await page.waitForFunction(
+      ({ element, minimum }) =>
+        element instanceof HTMLElement &&
+        (minimum ? element.offsetWidth >= 896 : element.offsetWidth <= 390),
+      { element: await frame.elementHandle(), minimum: docked }
+    );
+  };
+
+  await phone.click();
+  await page.waitForFunction(
+    (element) => element instanceof HTMLElement && element.offsetWidth <= 390,
+    await frame.elementHandle()
+  );
+  await sidebarToggle.press("Enter");
+  await sidebar
+    .and(page.locator('[role="dialog"][aria-modal="true"]'))
+    .waitFor();
+  await sidebar
+    .getByRole("button", { name: "Hide sidebar" })
+    .and(page.locator(":focus"))
+    .waitFor();
+
+  // Viewport controls live outside this frame-level modal. Using one must keep
+  // its focus while the sidebar changes between overlaid and docked states.
+  await fill.click();
+  await page.waitForFunction(
+    (element) => element instanceof HTMLElement && element.offsetWidth >= 896,
+    await frame.elementHandle()
+  );
+  await fill.and(page.locator(":focus")).waitFor();
+  assert.equal(await sidebar.getAttribute("role"), null);
+  assert.equal(await sidebar.getAttribute("inert"), null);
+
+  await phone.click();
+  await page.waitForFunction(
+    (element) => element instanceof HTMLElement && element.offsetWidth <= 390,
+    await frame.elementHandle()
+  );
+  await phone.and(page.locator(":focus")).waitFor();
+  assert.equal(await sidebar.getAttribute("inert"), "");
+
+  await sidebarToggle.press("Enter");
+  await sidebar.and(page.locator('[role="dialog"]')).waitFor();
+  await sidebar.and(page.locator(":not([inert])")).waitFor();
+  const inbox = sidebar.locator("a").filter({ hasText: "Inbox" });
+  await inbox.focus();
+  await resizeFrame("100%", true);
+  await inbox.and(page.locator(":focus")).waitFor();
+  assert.equal(await sidebar.getAttribute("role"), null);
+
+  await sidebar.getByRole("button", { name: "Hide sidebar" }).focus();
+  await resizeFrame("390px", false);
+  await sidebarToggle.and(page.locator(":focus")).waitFor();
+  assert.equal(await sidebar.getAttribute("inert"), "");
+
+  await sidebarToggle.press("Enter");
+  await inbox.press("Enter");
+  await sidebar.and(page.locator(":not([role])")).waitFor();
+  assert.equal(await sidebar.getAttribute("inert"), "");
+  await sidebarToggle.and(page.locator(":focus")).waitFor();
   console.log(
-    "Navigation: plain Breadcrumb links, current Nav Item and responsive workbench passed."
+    "Navigation: plain links, current items, responsive workbench and AppFrame focus continuity passed."
   );
 }
 
