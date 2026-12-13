@@ -51,6 +51,17 @@ describe("changeset coverage", () => {
     expect(errors).toEqual([]);
   });
 
+  it("only requires a note once generator changes affect package output", () => {
+    const config = { path: "packages/parks/components.json", status: "M" };
+    expect(evaluateChangesetCoverage([config])).toEqual([]);
+    expect(
+      evaluateChangesetCoverage([
+        config,
+        { path: "packages/parks/src/components/button.tsx", status: "M" },
+      ])
+    ).toHaveLength(1);
+  });
+
   it("covers packed guides and allows generated release files", () => {
     expect(isConsumerChange("docs/authoring.md")).toBe(true);
     expect(isConsumerChange("docs/ui.md")).toBe(true);

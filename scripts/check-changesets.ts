@@ -19,7 +19,8 @@ const repo = path.dirname(import.meta.dirname);
 export function isConsumerChange(filePath: string) {
   return (
     (filePath.startsWith("packages/parks/") &&
-      filePath !== "packages/parks/CHANGELOG.md") ||
+      filePath !== "packages/parks/CHANGELOG.md" &&
+      filePath !== "packages/parks/components.json") ||
     ["docs/authoring.md", "docs/ui.md", "THIRD_PARTY_NOTICES.md"].includes(
       filePath
     )
