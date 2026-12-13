@@ -137,7 +137,9 @@ function statements(text: string): Statement[] {
       start = at + 1;
     } else if (char === "}" || char === ";") {
       const body = text.slice(start, at);
-      if (body.trim() !== "") {
+      // Keyframe stops are animation steps, not definitions.
+      const animated = scopes.some((scope) => scope.startsWith("@keyframes"));
+      if (body.trim() !== "" && !animated) {
         found.push({
           text: body,
           start,
@@ -159,7 +161,8 @@ function statements(text: string): Statement[] {
 }
 
 function utilityName(scope: string): string | undefined {
-  return /^@utility\s+([\w-]+)/u.exec(scope)?.[1];
+  // A functional utility keeps its trailing `*`: `scroll-fade-*`.
+  return /^@utility\s+([\w-]+\*?)/u.exec(scope)?.[1];
 }
 
 function addTo<K, V>(map: Map<K, V[]>, key: K, value: V) {
