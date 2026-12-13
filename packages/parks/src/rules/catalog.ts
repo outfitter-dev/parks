@@ -237,7 +237,15 @@ function readCatalog(
         name: nameOf(file.path),
         path: file.path,
         exports: exportsOf(file.text),
-        components: importsFrom(file.text, /from\s+"#components\/([\w-]+)"/gu),
+        // Value imports only: a type import renders nothing.
+        components: [
+          ...new Set(
+            importsFrom(
+              file.text,
+              /^[ \t]*import\s+(?!type\b)[^;]*?\s"#components\/([\w-]+)"/gmu
+            )
+          ),
+        ],
         helpers: [
           ...new Set(importsFrom(file.text, /from\s+"#lib\/([\w-]+)"/gu)),
         ],
@@ -256,8 +264,8 @@ function readCatalog(
 }
 
 /**
- * Components whose classes read a property, directly or through the roles
- * and utilities that depend on it.
+ * Components whose classes read a property directly: through a role, or
+ * through a utility whose rules read it or a role that depends on it.
  */
 function componentsAffectedBy(
   catalog: readonly CatalogEntry[],
@@ -265,8 +273,49 @@ function componentsAffectedBy(
   name: string
 ): CatalogEntry[] {
   const moved = new Set([name, ...dependentsOf(graph, name)]);
-  return catalog.filter((entry) => entry.roles.some((role) => moved.has(role)));
+  return catalog.filter(
+    (entry) =>
+      entry.roles.some((role) => moved.has(role)) ||
+      entry.utilities.some((utility) =>
+        (graph.utilities.get(utility)?.refs ?? []).some((ref) => moved.has(ref))
+      )
+  );
 }
 
-export { classUse, componentsAffectedBy, readCatalog, splitVariants };
+/**
+ * Components that render an affected component, following value imports
+ * outward. Each names the component it inherits the change through.
+ */
+function componentsInheriting(
+  catalog: readonly CatalogEntry[],
+  direct: readonly CatalogEntry[]
+): { name: string; through: string }[] {
+  const reached = new Map<string, string>();
+  const seen = new Set(direct.map((entry) => entry.name));
+  let frontier = new Set(seen);
+  while (frontier.size > 0) {
+    const current = frontier;
+    const next = new Set<string>();
+    for (const entry of catalog) {
+      const via = entry.components.find((name) => current.has(name));
+      if (via !== undefined && !seen.has(entry.name)) {
+        seen.add(entry.name);
+        reached.set(entry.name, via);
+        next.add(entry.name);
+      }
+    }
+    frontier = next;
+  }
+  return [...reached]
+    .map(([name, through]) => ({ name, through }))
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
+export {
+  classUse,
+  componentsAffectedBy,
+  componentsInheriting,
+  readCatalog,
+  splitVariants,
+};
 export type { CatalogEntry, CatalogFile, ClassUse };

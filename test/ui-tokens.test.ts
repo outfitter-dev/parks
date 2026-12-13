@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   classUse,
   componentsAffectedBy,
+  componentsInheriting,
   readCatalog,
   splitVariants,
 } from "../packages/parks/src/rules/catalog";
@@ -104,6 +105,33 @@ describe("token graph", () => {
   });
 });
 
+describe("nested utility rules", () => {
+  const nested = parseTokenGraph([
+    {
+      name: "nested.css",
+      text: `
+        @utility ring-only {
+          @apply ring-3;
+          &:focus-visible { @apply text-surface; --edge: var(--seed); }
+        }
+        @utility layout-only {
+          &:has(> .title) { margin: var(--gap); }
+        }
+      `,
+    },
+  ]);
+
+  it("gives nested rules to the utility that encloses them", () => {
+    const ring = nested.utilities.get("ring-only");
+    expect(ring?.applies).toEqual(["ring-3", "text-surface"]);
+    expect(ring?.refs).toEqual(expect.arrayContaining(["--edge", "--seed"]));
+  });
+
+  it("records a utility that has only nested rules", () => {
+    expect(nested.utilities.get("layout-only")?.refs).toContain("--gap");
+  });
+});
+
 describe("component map", () => {
   it("splits variants without breaking brackets", () => {
     expect(splitVariants("data-[a=b:c]:hover:bg-tone")).toEqual({
@@ -130,6 +158,7 @@ describe("component map", () => {
             import { Button } from "@ui-sdk/react/button";
             import { cn } from "#lib/utils";
             import { Badge } from "#components/badge";
+            import type { CardProps } from "#components/card";
             const chip = cva("pick", {
               variants: {
                 tone: { brand: "bg-tone", plain: "text-surface" },
@@ -198,5 +227,27 @@ describe("shipped tokens and components", () => {
       (entry) => entry.name
     );
     expect(moved).toEqual(expect.arrayContaining(["checkbox", "input"]));
+  });
+
+  it("counts a utility that reads a property directly", () => {
+    const moved = componentsAffectedBy(catalog, graph, "--radius").map(
+      (entry) => entry.name
+    );
+    expect(moved).toContain("card");
+  });
+
+  it("follows composed controls and ignores type imports", () => {
+    const direct = componentsAffectedBy(catalog, graph, "--color-tone");
+    const inherited = componentsInheriting(catalog, direct);
+    const names = new Set(direct.map((entry) => entry.name));
+    for (const entry of inherited) {
+      expect(names.has(entry.name)).toBe(false);
+      expect(
+        catalog.find((item) => item.name === entry.name)?.components
+      ).toContain(entry.through);
+    }
+    for (const entry of catalog) {
+      expect(entry.components).not.toContain(entry.name);
+    }
   });
 });

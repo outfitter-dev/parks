@@ -28,7 +28,7 @@ function run(command: string, args: string[], cwd: string) {
   }
 }
 
-const work = mkdtempSync(path.join(tmpdir(), "parks-consumer-"));
+const work = mkdtempSync(path.join(tmpdir(), "parks consumer-"));
 run("bun", ["pm", "pack", "--destination", work], pkg);
 const tarball = readdirSync(work).find((name) => name.endsWith(".tgz"));
 if (!tarball) {

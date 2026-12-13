@@ -49,6 +49,28 @@ describe("parks why", () => {
     expect(result?.components.length).toBeGreaterThan(10);
   });
 
+  it("reads utilities from the stylesheets globals.css imports", () => {
+    for (const name of ["shimmer", "scroll-fade-x", "no-scrollbar"]) {
+      expect(parks.graph.utilities.has(name)).toBe(true);
+    }
+  });
+
+  it("keeps nested @apply inside its utility", () => {
+    expect(parks.graph.utilities.get("invalid-ring")?.applies).toContain(
+      "ring-invalid-focus-ring"
+    );
+    expect(parks.graph.utilities.has("card-header-layout")).toBe(true);
+  });
+
+  it("separates components that inherit a change", () => {
+    const result = why(parks, "--color-brand-500", {});
+    const inherited = result?.inherited ?? [];
+    expect(inherited.every((entry) => entry.through.length > 0)).toBe(true);
+    for (const entry of inherited) {
+      expect(result?.components).not.toContain(entry.name);
+    }
+  });
+
   it("returns null for an unknown query", () => {
     expect(why(parks, "--not-a-token", {})).toBeNull();
   });
@@ -87,6 +109,19 @@ describe("the parks CLI", () => {
     const result = run("why", "--border-strength");
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("--border-strength");
+  });
+
+  it("accepts single-word custom properties", () => {
+    for (const query of ["--brand", "--radius"]) {
+      const result = run("why", query, "--json");
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout).token).toBe(query);
+    }
+  });
+
+  it("rejects a malformed flag", () => {
+    expect(run("why", "-x").status).not.toBe(0);
+    expect(run("why", "--mode", "dusk", "--brand").status).not.toBe(0);
   });
 
   it("fails with the component list for an unknown name", () => {
