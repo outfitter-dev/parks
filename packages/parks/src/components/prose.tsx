@@ -19,7 +19,7 @@ const proseClasses = [
   "[&_h4]:mt-5 [&_h4]:mb-2 [&_h4]:text-sm [&_h4]:font-semibold",
   // Body
   "[&_p]:my-3 [&_p]:text-pretty",
-  "[&_a]:font-medium [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-brand-strong",
+  "[&_a]:font-medium [&_a]:text-brand-strong [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:decoration-2",
   "[&_strong]:font-semibold",
   "[&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-border-strong [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_blockquote]:italic",
   // Lists

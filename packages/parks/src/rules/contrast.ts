@@ -53,6 +53,8 @@ const contrastPairs: readonly ContrastPair[] = [
   { text: "secondary-foreground", surface: "secondary", minimum: body },
   { text: "accent-foreground", surface: "accent", minimum: body },
   { text: "brand-foreground", surface: "brand", minimum: body },
+  { text: "brand-strong", surface: "background", minimum: body },
+  { text: "brand-strong", surface: "card", minimum: body },
   ...tones.flatMap((tone) =>
     (["background", "card"] as const).flatMap((base) => [
       {

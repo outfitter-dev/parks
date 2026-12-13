@@ -388,7 +388,14 @@ describe("contrast ratio", () => {
   });
 
   it("checks every normal-size role pair at 4.5:1", () => {
-    expect(contrastPairs).toHaveLength(96);
+    expect(contrastPairs).toHaveLength(98);
+    for (const surface of ["background", "card"]) {
+      expect(contrastPairs).toContainEqual({
+        text: "brand-strong",
+        surface,
+        minimum: 4.5,
+      });
+    }
     expect(contrastPairs.every(({ minimum }) => minimum === 4.5)).toBe(true);
     expect(contrastPairs).toContainEqual({
       text: "tone-strong",
