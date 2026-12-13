@@ -62,7 +62,11 @@ function TrailList() {
         Showing {results.length} of {trails.length} trails
       </p>
       {results.length ? (
-        <ItemGroup render={<ul aria-label="Trails" />} variant="list">
+        <ItemGroup
+          role="list"
+          render={<ul aria-label="Trails" />}
+          variant="list"
+        >
           {results.map((trail) => (
             <Item key={trail.name} render={<li />} size="sm">
               <ItemContent>
