@@ -106,7 +106,13 @@ function normalise(value: string): string {
   return value.replaceAll(/\s+/gu, " ").trim();
 }
 
-type Statement = { text: string; start: number; scope: string };
+type Statement = {
+  text: string;
+  start: number;
+  scope: string;
+  /** The nearest enclosing `@utility`, however deeply the rule is nested. */
+  utility: string | undefined;
+};
 
 /**
  * Split CSS into declarations and the innermost rule each sits in. Values
@@ -132,7 +138,16 @@ function statements(text: string): Statement[] {
     } else if (char === "}" || char === ";") {
       const body = text.slice(start, at);
       if (body.trim() !== "") {
-        found.push({ text: body, start, scope: scopes.at(-1) ?? "" });
+        found.push({
+          text: body,
+          start,
+          scope: scopes.at(-1) ?? "",
+          // A rule nested inside a utility still belongs to that utility.
+          utility: scopes
+            .map(utilityName)
+            .toReversed()
+            .find((name) => name !== undefined),
+        });
       }
       if (char === "}") {
         scopes.pop();
@@ -168,7 +183,7 @@ function parseTokenGraph(sources: readonly TokenSource[]): TokenGraph {
       const leading = statement.text.length - statement.text.trimStart().length;
       const line = lineAt(text, statement.start + leading);
       const body = statement.text.trim();
-      const utility = utilityName(statement.scope);
+      const { utility } = statement;
       if (utility !== undefined && !utilities.has(utility)) {
         utilities.set(utility, {
           name: utility,

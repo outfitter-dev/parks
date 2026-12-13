@@ -10,7 +10,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { classUse, componentsAffectedBy, readCatalog } from "#rules/catalog";
+import {
+  classUse,
+  componentsAffectedBy,
+  componentsInheriting,
+  readCatalog,
+} from "#rules/catalog";
 import type { CatalogEntry } from "#rules/catalog";
 import {
   dependentsOf,
@@ -34,7 +39,7 @@ type Parks = {
 
 /** The package root: two levels above src/rules or dist/rules. */
 function packageRoot(): string {
-  return path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
+  return path.resolve(import.meta.dirname, "../..");
 }
 
 /** The first sentence of the file's first block comment. */
@@ -79,9 +84,16 @@ function docSections(file: string, text: string): DocSection[] {
 
 function loadParks(root: string = packageRoot()): Parks {
   const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+  // globals.css first pulls in its own local stylesheets (the palette and
+  // extra utilities), in order; package imports such as tailwindcss are not
+  // Parks source.
+  const globals = read("src/styles/globals.css");
+  const local = [...globals.matchAll(/@import\s+["']\.\/([^"']+)["']/gu)]
+    .map((match) => `src/styles/${match[1] ?? ""}`)
+    .filter((file) => existsSync(path.join(root, file)));
   const graph = parseTokenGraph([
-    { name: "src/styles/palette.css", text: read("src/styles/palette.css") },
-    { name: "src/styles/globals.css", text: read("src/styles/globals.css") },
+    ...local.map((file) => ({ name: file, text: read(file) })),
+    { name: "src/styles/globals.css", text: globals },
     {
       name: "src/themes/outfitter.css",
       text: read("src/themes/outfitter.css"),
@@ -190,6 +202,7 @@ function why(parks: Parks, query: string, context: TraceContext) {
     return null;
   }
   const trace = traceToken(parks.graph, token, context);
+  const direct = componentsAffectedBy(parks.catalog, parks.graph, token);
   return {
     token,
     context,
@@ -197,9 +210,9 @@ function why(parks: Parks, query: string, context: TraceContext) {
     trace,
     seeds: seedsOf(trace),
     dependents: dependentsOf(parks.graph, token),
-    components: componentsAffectedBy(parks.catalog, parks.graph, token).map(
-      (entry) => entry.name
-    ),
+    components: direct.map((entry) => entry.name),
+    /** Components that render one of those, and so change with them. */
+    inherited: componentsInheriting(parks.catalog, direct),
   };
 }
 

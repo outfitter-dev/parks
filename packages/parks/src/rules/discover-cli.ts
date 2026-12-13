@@ -33,13 +33,9 @@ function parse(args: readonly string[]): Parsed {
       }
       parsed.context.tone = tone;
       index += 1;
-    } else if (
-      arg.startsWith("--") &&
-      arg.length > 2 &&
-      !/^--[a-z]+$/u.test(arg)
-    )
-    // A custom property such as --color-brand-500 is a query, not a flag.
-    {
+    } else if (/^--[a-z][\w-]*$/u.test(arg)) {
+      // Any other double-dash word is a custom property query, such as
+      // --brand, --radius or --color-brand-500.
       parsed.words.push(arg);
     } else if (arg.startsWith("-")) {
       throw new Error(`unknown flag: ${arg}`);
@@ -138,6 +134,10 @@ function runWhy(parsed: Parsed): number {
       list("seeds", result.seeds) || "seeds: none (fixed in the stylesheet)",
       `read by ${result.dependents.length} other propert${result.dependents.length === 1 ? "y" : "ies"}; reaches ${result.components.length} component${result.components.length === 1 ? "" : "s"}`,
       list("components", result.components),
+      list(
+        "inherited by",
+        result.inherited.map((entry) => `${entry.name} (via ${entry.through})`)
+      ),
       "",
       "The trace is the stylesheet's structure. Colours resolve in a browser; run parks contrast on your compiled CSS to measure them.",
     ].join("\n")
