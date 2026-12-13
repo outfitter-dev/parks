@@ -323,7 +323,7 @@ async function editSettings(page: Page, url: string) {
   const save = form.getByRole("button", { name: "Save", exact: true });
   const status = form.getByRole("status");
   const fail = form.getByRole("checkbox", { name: /Fail next save/u });
-  const discard = form.getByRole("button", { name: "Discard", exact: true });
+  const cancel = form.getByRole("button", { name: "Cancel", exact: true });
   const reset = form.getByRole("button", { name: "Reset", exact: true });
   const original = await draft.inputValue();
   const next = "Sequoia".repeat(12);
@@ -376,9 +376,9 @@ async function editSettings(page: Page, url: string) {
   );
 
   await draft.fill("Denali");
-  await discard.focus();
-  await discard.press("Enter");
-  await assertFocus(draft, "Discard returns focus to the restored draft");
+  await cancel.focus();
+  await cancel.press("Enter");
+  await assertFocus(draft, "Cancel returns focus to the restored draft");
   assert.equal(await draft.inputValue(), "Yosemite");
   assert.equal(await status.textContent(), "Draft discarded.");
   await draft.fill("Denali");

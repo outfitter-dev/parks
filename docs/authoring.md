@@ -14,6 +14,8 @@ Use the existing primitive directly or compose its public parts. Keep product da
 
 Start with a task in **Patterns**. For example, [Edit settings](https://parks.outfitter.dev/patterns/edit-settings) shows when a draft becomes a saved name and how to recover from a failed save. If you start with a control, follow the example link from [Inputs](https://parks.outfitter.dev/components/inputs) or [Forms](https://parks.outfitter.dev/components/forms) and use the links at the end of the pattern to return.
 
+The Edit settings example moves focus from Save or Retry to the draft synchronously before the button disables. Enter already leaves focus in the draft, and Cancel returns focus to the restored draft. Request completion never moves focus, because someone may have moved elsewhere while waiting. This focus choice belongs to the pattern example and is separate from the time-zone Select in Settings below.
+
 | When you need to explain… | Put it in… |
 | --- | --- |
 | A shared value such as spacing, type or color | A foundation in Primitives |
@@ -42,8 +44,6 @@ Every border, badge, animation and line of copy should orient the person using t
 The showcase's [settings example](../apps/showcase/demos/examples/settings.tsx) composes a labelled time-zone field from the [Select family](../packages/parks/src/components/select.tsx). Open **Examples → Settings** in the showcase.
 
 The family owns opening the popup, keyboard navigation, selection, focus, dismissal and the appearance of the trigger and rows. The caller supplies the options, initial value and field label. An app that saves the choice owns draft and committed values and the save operation. The showcase's Save changes button is a fixture without persistence, so use an app fixture to verify that reopening a saved setting restores its value.
-
-When Save or Retry disables during a request, move keyboard focus synchronously to the draft before disabling the button. Enter already leaves focus in the draft. Discard returns focus to the restored draft. Do not move focus when the request later succeeds or fails, because someone may have moved elsewhere while waiting.
 
 Review the popup's visible edge against the trigger and the selected label against the trigger label. These are separate alignment relationships. Check the accessible name from the visible Time zone label, open the list with the keyboard, choose an option, and dismiss with Escape to check focus returns to the trigger. When placing this field in a dialog, exercise that complete flow inside the dialog too.
 
