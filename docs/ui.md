@@ -211,3 +211,20 @@ Values are stacked, not hard-coded:
 - **Components** use roles or the Tailwind scale (`p-0.75`, `--spacing(60)`), never a literal colour, a palette step, an ad hoc `/NN` opacity, a `dark:` override or a literal length. The only literals allowed are 1px and 2px hairline offsets. The rules live in `packages/parks/src/rules/source.ts` and ship as `parks check`; `bun run lint:ui-source` applies all of them to package TSX and registry sources, and the same lint command holds the showcase demos to the opacity and `dark:` rules. `parks contrast` (and `bun run check:contrast` for every preset here) scores each normal-size text role on its resting and hover surfaces in light and dark at 4.5:1, including solid and tinted controls. In CI it reports and does not block.
 
 A theme that sets `--primary-seed` (for example `var(--brand)`) replaces the default ink primary.
+
+### Embedded views
+
+Use `applyHostTheme` from `@outfitter/parks/lib/host-theme` on a single embedded document or mode subtree. The default stylesheet and presets are unchanged. The host supplies resolved roles, so this adapter overrides those roles locally after the normal seed calculation. Restore before each update and at teardown. A theme change should leave the components mounted, with their focus and draft intact.
+
+| [MCP Apps variables](https://apps.extensions.modelcontextprotocol.io/api/types/app.McpUiStyleVariableKey.html) | Parks behavior |
+| --- | --- |
+| Primary background and text | Set page and card together. Secondary text, borders and hover surface accompany a valid pair. |
+| Inverse background and text | Supply primary fill and its label as a pair. A checked choice uses the primary through the selection role. |
+| Primary ring and info colors | Focus has its own edge and halo. Info text and fill travel together. Status colors remain under Parks control. |
+| Sans, mono, weights, text and heading sizes | Use available local fonts. Each pixel size needs matching line height. Text xs through lg map to xs, sm, base and lg. Headings sm through 3xl map to xl through 6xl. |
+| Medium and large radii | Use round field and panel corners. The separate xs and xl pair exposes `--host-radius-xs` and `--host-radius-xl` so nested controls can calculate a common center. |
+| Regular border width and medium shadow | Expose a one to two pixel `--host-border-width` for the view’s strokes and use the shadow for raised frames. |
+
+The optional blue treatment uses published [UI palette](https://github.com/openai/apps-sdk-ui/blob/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/styles/variables-primitive.css#L207-L228), [focus and info roles](https://github.com/openai/apps-sdk-ui/blob/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/styles/variables-semantic.css) and [MCP fallback values](https://github.com/openai/mcp-extensions/blob/37f3e8b599ace3bca6bfcf6f7ee3d0df4154e794/typescript/styles.css#L18-L53). These are reference colors. Host personalization can change multiple roles independently. The light primary uses blue 500 for 5.39:1 contrast against white. The dark primary uses a pale blue with dark ink. Verify focus, text and selected states against the actual host surface in each mode.
+
+Unknown properties, resource references, unresolved variable references and missing pairs leave their local roles alone. Host variables can still specify poor color combinations. Keep the original data local to the view and test the rendered result. The [interactive example](https://parks.outfitter.dev/patterns/answer-question) applies a light desktop sample to just the questionnaire.

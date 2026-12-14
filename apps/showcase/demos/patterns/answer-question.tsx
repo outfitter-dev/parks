@@ -1,16 +1,20 @@
 "use client";
 
 import { Button } from "@outfitter/parks/components/button";
+import { Field, FieldLabel } from "@outfitter/parks/components/field";
 import { Prose } from "@outfitter/parks/components/prose";
 import { QuestionnaireForm } from "@outfitter/parks/components/questionnaire";
+import { Switch } from "@outfitter/parks/components/switch";
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@outfitter/parks/components/toggle-group";
+import { applyHostTheme } from "@outfitter/parks/lib/host-theme";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { Specimen } from "../kit";
+import { lightHost } from "./host-styles";
 
 const options = [
   {
@@ -30,7 +34,14 @@ const options = [
 function AnswerEditor() {
   const [answer, setAnswer] = useState<string[]>([]);
   const [layout, setLayout] = useState<"stacked" | "tray">("stacked");
+  const [preview, setPreview] = useState(false);
   const choices = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (preview && choices.current) {
+      return applyHostTheme(choices.current, lightHost, { accent: "blue" });
+    }
+  }, [preview]);
 
   function reset() {
     setAnswer([]);
@@ -43,10 +54,23 @@ function AnswerEditor() {
 
   return (
     <div className="grid w-full min-w-0 gap-4">
-      <p className="wrap-anywhere">
-        Recorded answer: <strong>{answer[0] ?? "None yet"}</strong>
-      </p>
-      <div ref={choices}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="wrap-anywhere">
+          Recorded answer: <strong>{answer[0] ?? "None yet"}</strong>
+        </p>
+        <Field orientation="horizontal" className="w-auto">
+          <Switch size="sm" checked={preview} onCheckedChange={setPreview} />
+          <FieldLabel>Preview host styles</FieldLabel>
+        </Field>
+      </div>
+      <div
+        ref={choices}
+        className={
+          preview
+            ? "light bg-background text-foreground rounded-lg p-3 font-sans text-sm font-normal"
+            : undefined
+        }
+      >
         <QuestionnaireForm
           name="field-study-park"
           question="Where should the field study begin?"
@@ -110,6 +134,12 @@ export function AnswerQuestionPattern() {
           decision before recording it.
         </p>
         <h2>What changes</h2>
+        <p>
+          Preview host styles applies a light desktop sample to the question.
+          The type, spacing between lines, corners and colors come from the
+          embedded view. The blue accent stays consistent across hosts. The
+          surrounding page keeps its own theme.
+        </p>
         <p>
           Choosing an option records it as the current answer. Choosing another
           replaces it. The stacked and tray layouts present the same answer, so

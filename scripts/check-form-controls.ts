@@ -411,6 +411,53 @@ async function answerQuestion(page: Page, url: string) {
   await glacier.click();
   assert.equal(await glacier.isChecked(), true);
   assert.equal(await recorded.textContent(), "Glacier");
+  const preview = page.getByRole("switch", { name: "Preview host styles" });
+  const choice = question.locator(
+    '[data-slot="questionnaire-choice"][data-checked]'
+  );
+  const sample = () =>
+    question.evaluate((node) => {
+      const styles = getComputedStyle(node);
+      return [
+        styles.getPropertyValue("--text-sm"),
+        styles.getPropertyValue("--radius"),
+        styles.getPropertyValue("--ring"),
+      ];
+    });
+  const original = await sample();
+  const pageInk = await recorded.evaluate(
+    (node) => getComputedStyle(node).color
+  );
+  await preview.click();
+  const [small, radius, ring] = await sample();
+  assert.equal(small, "13px");
+  assert.equal(radius, "10px");
+  assert.match(ring, /#0169cc/u);
+  await choice.evaluate(async (row) => {
+    await Promise.all(
+      row
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished)
+    );
+  });
+  assert.equal(
+    await choice.evaluate((row) => getComputedStyle(row).backgroundColor),
+    "rgb(229, 242, 255)"
+  );
+  assert.equal(
+    await choice
+      .locator('[data-slot="questionnaire-choice-shortcut"]')
+      .evaluate((node) => getComputedStyle(node).backgroundColor),
+    "rgb(1, 105, 204)"
+  );
+  assert.equal(
+    await recorded.evaluate((node) => getComputedStyle(node).color),
+    pageInk
+  );
+  assert.equal(await glacier.isChecked(), true);
+  await preview.click();
+  assert.deepEqual(await sample(), original);
+  assert.equal(await glacier.isChecked(), true);
   await glacier.press("ArrowUp");
   assert.equal(await acadia.isChecked(), true);
   assert.equal(await recorded.textContent(), "Acadia");

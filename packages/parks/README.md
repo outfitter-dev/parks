@@ -52,6 +52,31 @@ Import `@outfitter/parks/globals.css` instead of `styles.css` to start from the 
 
 Dark mode follows the system unless the root element carries `.light` or `.dark`; either class also switches a subtree.
 
+## Match an embedded view to its host
+
+An MCP App can opt in after connecting. Use the latest **full** host context at startup and on `hostcontextchanged`. The bridge stays in the app. Parks reads only supported style variables and never installs host font CSS.
+
+```ts
+import { applyHostTheme } from "@outfitter/parks/lib/host-theme";
+
+const root = document.documentElement;
+let restore: (() => void) | undefined;
+function refresh() {
+  const context = app.getHostContext();
+  restore?.();
+  root.classList.toggle("light", context?.theme === "light");
+  root.classList.toggle("dark", context?.theme === "dark");
+  restore = applyHostTheme(root, context?.styles?.variables);
+}
+app.addEventListener("hostcontextchanged", refresh);
+await app.connect();
+refresh();
+```
+
+When the view unmounts, remove the listener and call `restore?.()`. For a preview inside a page, pass a dedicated `.light` or `.dark` container with `bg-background text-foreground font-sans text-sm font-normal`. Portals outside that container keep the surrounding theme.
+
+By default the host supplies focus, info and inverse colors where available. Pass `{ accent: "blue" }` as the third argument for a consistent blue primary, ring and info tint. Missing groups keep the existing theme. Try **Preview host styles** in [Answer a question](https://parks.outfitter.dev/patterns/answer-question) or see the [role mapping](docs/ui.md#embedded-views).
+
 ## Check your UI against the Parks rules
 
 The package ships a `parks` command. Add it to your checks:
