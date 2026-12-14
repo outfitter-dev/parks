@@ -1,11 +1,12 @@
 // Representative light desktop values. No SDK, user preferences or remote fonts.
 export const lightHost = {
-  "--color-background-primary": "#fff",
+  // Some hosts provide a pair in one snapshot. The dark branch here is a fixture.
+  "--color-background-primary": "light-dark(#fff, #171717)",
   "--color-background-inverse": "#1a1c1f",
   "--color-text-inverse": "#fff",
   "--color-ring-primary": "#0169cc",
   "--color-background-tertiary": "#f6f6f7",
-  "--color-text-primary": "#1a1c1f",
+  "--color-text-primary": "light-dark(#1a1c1f, #fafafa)",
   "--color-text-secondary": "oklab(0.22559 -0.00157553 -0.0121412 / 0.65)",
   "--color-border-primary": "rgba(26, 28, 31, 0.118)",
   "--color-border-secondary": "rgba(26, 28, 31, 0.08)",

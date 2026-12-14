@@ -3,13 +3,13 @@ type HostVariables = Readonly<Record<string, string | undefined>>;
 type HostThemeOptions = { accent?: "host" | "blue" };
 
 // A host may send valid CSS that depends on variables, attributes or resources
-// outside this view. Accept literal values for specific properties only.
+// outside this view. A self-contained light-dark() depends only on our mode.
 function literal(property: string, value?: string) {
   const text = typeof value === "string" ? value.trim() : "";
   if (
     !text ||
     text.length > 512 ||
-    /[\\;{}@]|\/\*|(?:var|env|attr|url|light-dark|if)\(|\b(?:inherit|initial|unset|revert|revert-layer|currentcolor)\b/iu.test(
+    /[\\;{}@]|\/\*|(?:var|env|attr|url|if)\(|\b(?:inherit|initial|unset|revert|revert-layer|currentcolor)\b/iu.test(
       text
     ) ||
     !CSS.supports(property, text)
