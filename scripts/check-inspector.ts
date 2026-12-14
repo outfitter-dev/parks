@@ -18,6 +18,7 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
+import { paletteNames } from "../packages/parks/src/lib/palette";
 import { resolveShowcaseUrl } from "./showcase-server";
 import { waitHydrated } from "./wait-hydrated";
 
@@ -30,6 +31,77 @@ async function open(page: Page, url: string) {
   await page.addStyleTag({ content: "* { transition: none !important; }" });
   await page.locator("[data-trace-summary]").waitFor();
   await page.locator("[data-state-row]").first().waitFor();
+}
+
+async function checkLabels(page: Page) {
+  const panel = page.locator('[data-inspector-panel="labels"]');
+  const orange = panel.locator('[data-label-palette="orange"]');
+  const preview = orange.locator('[data-label-choice="Light"] button').first();
+  const fill = () =>
+    preview.evaluate((button) => getComputedStyle(button).backgroundColor);
+  await preview.waitFor();
+  const rest = await fill();
+  await preview.hover();
+  const hover = await fill();
+  assert.notEqual(hover, rest);
+  const pin = panel.getByRole("button", { name: "Pin hover" });
+  await pin.click();
+  assert.equal(await fill(), hover);
+  await pin.click();
+  assert.equal(await fill(), rest);
+  await panel.getByRole("combobox").click();
+  await page.getByRole("option", { name: "All palettes" }).click();
+  const cells = panel.locator("[data-label-choice]");
+  await cells.nth(paletteNames.length * 6 - 1).waitFor();
+  for (const ink of ["#fafafa", "#ffffff"]) {
+    if (ink === "#ffffff") {
+      await panel.getByText("White", { exact: true }).click();
+    }
+    await orange.getByText(`Ink ${ink}`, { exact: true }).first().waitFor();
+    for (const palette of paletteNames) {
+      const group = panel.locator(`[data-label-palette="${palette}"]`);
+      for (const mode of ["light", "dark"]) {
+        const row = group.locator(`[data-inspector-scope="base-${mode}"]`);
+        const choices = await row
+          .locator("[data-label-choice]")
+          .allTextContents();
+        assert.equal(choices.length, 3);
+        assert.ok(choices[1]?.includes(ink));
+        assert.ok(choices[2]?.includes("#171717"));
+        for (const text of choices) {
+          assert.doesNotMatch(text, /Below/u);
+          assert.match(text, /\d+\.\d+:1 \/ \d+\.\d+:1/u);
+        }
+      }
+    }
+  }
+  // Neutral steps depend on the inspector preset, even when the page
+  // outside the inspector keeps the original theme.
+  const neutral = panel.locator(
+    '[data-label-palette="neutral"] [data-label-choice="Auto"] button'
+  );
+  const fills = () =>
+    neutral.evaluateAll((buttons) =>
+      buttons.map((button) => getComputedStyle(button).backgroundColor)
+    );
+  const initial = await fills();
+  await page.getByText("Linear-like", { exact: true }).first().click();
+  await page.waitForFunction((previous) => {
+    const buttons = document.querySelectorAll(
+      '[data-label-palette="neutral"] [data-label-choice="Auto"] button'
+    );
+    return (
+      buttons.length === 2 &&
+      [...buttons].every(
+        (button, index) =>
+          getComputedStyle(button).backgroundColor !== previous[index]
+      )
+    );
+  }, initial);
+
+  console.log(
+    `Label comparison: ${paletteNames.length} palettes, both modes, near-white, white and pinned hover passed.`
+  );
 }
 
 async function traceTokens(page: Page, tab: string) {
@@ -213,6 +285,8 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
+  await open(page, showcase.url);
+  await checkLabels(page);
   await open(page, showcase.url);
   const measured = await checkTraces(page);
   const edit = await checkEdit(page);
