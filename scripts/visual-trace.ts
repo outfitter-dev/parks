@@ -14,7 +14,10 @@ import {
 import type { CatalogEntry } from "../packages/parks/src/rules/catalog";
 import { loadParks } from "../packages/parks/src/rules/discover";
 import type { Parks } from "../packages/parks/src/rules/discover";
-import type { TokenGraph } from "../packages/parks/src/rules/tokens";
+import type {
+  TokenGraph,
+  TokenSource,
+} from "../packages/parks/src/rules/tokens";
 
 type SourceChanges = {
   /** Custom properties whose definitions differ. */
@@ -48,6 +51,40 @@ function componentTexts(root: string): Map<string, string> {
   );
 }
 
+/**
+ * Each @utility's body with comments and formatting removed, so a changed
+ * declaration value counts and a reformatted one does not.
+ */
+export function utilityBodies(
+  sources: readonly TokenSource[]
+): Map<string, string> {
+  const bodies = new Map<string, string>();
+  for (const { text } of sources) {
+    const css = text.replaceAll(/\/\*[\s\S]*?\*\//gu, "");
+    for (const match of css.matchAll(/@utility\s+([\w-]+\*?)\s*\{/gu)) {
+      let depth = 1;
+      let at = match.index + match[0].length;
+      const start = at;
+      while (at < css.length && depth > 0) {
+        if (css[at] === "{") {
+          depth += 1;
+        } else if (css[at] === "}") {
+          depth -= 1;
+        }
+        at += 1;
+      }
+      const body = css
+        .slice(start, at - 1)
+        .replaceAll(/\s+/gu, " ")
+        .replaceAll(/\s*([{};:,])\s*/gu, "$1")
+        .trim();
+      const name = match[1] ?? "";
+      bodies.set(name, [bodies.get(name), body].filter(Boolean).join("|"));
+    }
+  }
+  return bodies;
+}
+
 /** Loads both checkouts' package sources and lists what differs. */
 export function compareSources(
   baseRoot: string,
@@ -69,12 +106,10 @@ export function compareSources(
     ...base.graph.utilities.keys(),
     ...head.graph.utilities.keys(),
   ]);
-  const rules = (graph: TokenGraph, name: string) => {
-    const utility = graph.utilities.get(name);
-    return JSON.stringify([utility?.applies, utility?.refs]);
-  };
+  const baseBodies = utilityBodies(base.sources);
+  const headBodies = utilityBodies(head.sources);
   const utilities = [...utilityNames]
-    .filter((name) => rules(base.graph, name) !== rules(head.graph, name))
+    .filter((name) => baseBodies.get(name) !== headBodies.get(name))
     .toSorted();
   const before = componentTexts(baseRoot);
   const after = componentTexts(headRoot);

@@ -3,7 +3,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { loadParks } from "../packages/parks/src/rules/discover";
-import { compareSources, explain } from "../scripts/visual-trace";
+import {
+  compareSources,
+  explain,
+  utilityBodies,
+} from "../scripts/visual-trace";
 
 const root = path.join(import.meta.dirname, "..");
 const parks = loadParks();
@@ -51,5 +55,26 @@ describe("visual change trace", () => {
     expect(causes).toEqual([
       { kind: "measured", text: "badge color: red → green" },
     ]);
+  });
+});
+
+describe("utility bodies", () => {
+  const sheet = (divisor: number, spacing = " ") =>
+    `/* lift */\n@utility label-lift {\n  translate:${spacing}0 calc(var(--x) / ${divisor});\n  &:hover { color: red; }\n}`;
+
+  it("changes when a declaration value changes", () => {
+    const before = utilityBodies([{ name: "a", text: sheet(4) }]);
+    const after = utilityBodies([{ name: "a", text: sheet(2) }]);
+
+    expect(before.get("label-lift")).not.toBe(after.get("label-lift"));
+  });
+
+  it("ignores comments and formatting", () => {
+    const before = utilityBodies([{ name: "a", text: sheet(4) }]);
+    const after = utilityBodies([
+      { name: "a", text: `\n\n${sheet(4, "   ").replace("/* lift */", "")}` },
+    ]);
+
+    expect(before.get("label-lift")).toBe(after.get("label-lift"));
   });
 });

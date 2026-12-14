@@ -42,8 +42,19 @@ const still = `*, *::before, *::after {
   caret-color: transparent !important;
 }`;
 
-const interactive =
-  'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), [role="checkbox"], [role="switch"], [role="radio"], [role="tab"], select, textarea';
+const interactive = [
+  "button:not([disabled])",
+  "a[href]",
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[role="checkbox"]',
+  '[role="switch"]',
+  '[role="radio"]',
+  '[role="tab"]',
+  // Focusable widgets such as resize handles (role="separator").
+  '[tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])',
+].join(", ");
 
 function slug(text: string): string {
   return text

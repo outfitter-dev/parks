@@ -14,7 +14,13 @@
  * always exits 0 unless it could not run.
  */
 /* eslint-disable no-await-in-loop -- comparisons run one at a time in a single page */
-import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
@@ -45,8 +51,8 @@ const headRoot = path.resolve(options.head);
 const out = path.resolve(options.out);
 const exportOf = (root: string) => path.join(root, "apps/showcase/out");
 
-/** Component and primitive pages, unless --routes names others. */
-function defaultRoutes(root: string): string[] {
+/** Component and primitive pages a built showcase exports. */
+function exportedRoutes(root: string): string[] {
   return ["components", "primitives"].flatMap((group) =>
     readdirSync(path.join(exportOf(root), group))
       .filter((file) => file.endsWith(".html"))
@@ -142,7 +148,31 @@ type Row = {
 
 const started = performance.now();
 const { head: parks, changes } = compareSources(baseRoot, headRoot);
-const routes = options.routes?.split(",") ?? defaultRoutes(headRoot);
+const baseRoutes = new Set(exportedRoutes(baseRoot));
+const headRoutes = new Set(exportedRoutes(headRoot));
+// A page added or removed between the checkouts is captured on its own
+// side only, and its sections are listed as new or removed.
+const routes = options.routes?.split(",") ?? [
+  ...new Set([...headRoutes, ...baseRoutes]),
+];
+const absent = routes.filter(
+  (route) => !baseRoutes.has(route) && !headRoutes.has(route)
+);
+if (absent.length > 0) {
+  console.error(`Neither showcase exports: ${absent.join(", ")}`);
+  process.exit(2);
+}
+// Only replace a folder this script wrote; never empty someone else's.
+if (
+  existsSync(out) &&
+  readdirSync(out).length > 0 &&
+  !existsSync(path.join(out, "report.json"))
+) {
+  console.error(
+    `${out} already holds other files; choose an empty or new --out folder.`
+  );
+  process.exit(2);
+}
 rmSync(out, { recursive: true, force: true });
 
 const browser = await chromium.launch();
@@ -157,8 +187,18 @@ let captured = 0;
 let skipped: string[] = [];
 try {
   const [before, after] = await Promise.all([
-    captureShowcase(browser, baseServer.url, routes, path.join(out, "base")),
-    captureShowcase(browser, headServer.url, routes, path.join(out, "head")),
+    captureShowcase(
+      browser,
+      baseServer.url,
+      routes.filter((route) => baseRoutes.has(route)),
+      path.join(out, "base")
+    ),
+    captureShowcase(
+      browser,
+      headServer.url,
+      routes.filter((route) => headRoutes.has(route)),
+      path.join(out, "head")
+    ),
   ]);
   captured = after.captures.length;
   skipped = [...new Set([...before.skipped, ...after.skipped])];
