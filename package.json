@@ -48,6 +48,7 @@
     "check:inspector": "bun scripts/check-inspector.ts",
     "check:collection": "bun scripts/check-collection.ts",
     "check:rendered": "bun scripts/check-rendered.ts",
+    "report:visual": "bun scripts/visual-report.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
     "deploy": "bun run build && bun run check:registry-npm && cf deploy apps/showcase/out",
