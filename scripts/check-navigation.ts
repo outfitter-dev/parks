@@ -390,6 +390,7 @@ async function themeWorkbench(page: Page, url: string) {
   await assertClearance("/patterns/edit-settings");
   await assertClearance("/patterns/answer-question");
   await assertClearance("/patterns/filter-list");
+  await assertClearance("/patterns/manage-collection");
   console.log(
     "Theme workbench: visible focus and pointer target, keyboard toggle and mobile link clearance passed."
   );

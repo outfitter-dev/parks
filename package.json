@@ -46,6 +46,7 @@
     "check:brand-hover": "bun scripts/check-brand-hover.ts",
     "check:data-table": "bun scripts/check-data-table.ts",
     "check:inspector": "bun scripts/check-inspector.ts",
+    "check:collection": "bun scripts/check-collection.ts",
     "check:rendered": "bun scripts/check-rendered.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
     "registry:build": "shadcn build registry.json -o apps/showcase/public/r",
