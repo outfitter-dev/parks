@@ -177,6 +177,7 @@ export function SeedEditor({
                     "--primary-seed": "initial",
                     "--primary-foreground-seed": "initial",
                     "--primary-hover-seed": "initial",
+                    "--primary-button-hover-seed": "initial",
                   });
                 }
               }}
@@ -185,7 +186,7 @@ export function SeedEditor({
               <ToggleGroupItem value="brand">Brand</ToggleGroupItem>
             </ToggleGroup>
             <p className="text-muted-foreground text-sm">
-              Brand sets the three --primary-*-seed values.
+              Brand sets the four --primary-*-seed values.
             </p>
           </div>
         </div>

@@ -5,6 +5,7 @@ export const brandOnPrimary = {
   "--primary-seed": "var(--brand)",
   "--primary-foreground-seed": "var(--brand-foreground)",
   "--primary-hover-seed": "var(--brand-hover)",
+  "--primary-button-hover-seed": "var(--brand-hover-seed)",
 };
 export const brandCases: { label: string; edits: Edits }[] = [
   ...[

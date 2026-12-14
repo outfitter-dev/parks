@@ -58,7 +58,7 @@ function PaletteRow({
       {samples?.length === 3 ? (
         <div className="grid grid-cols-3 gap-1 text-center text-xs tabular-nums">
           {samples.map(
-            ({ name, label, fill, hover, restRatio, hoverRatio }) => (
+            ({ name, label, fill, hover, blend, restRatio, hoverRatio }) => (
               <div
                 key={name}
                 data-label-choice={name}
@@ -69,21 +69,38 @@ function PaletteRow({
                   type="button"
                   size="sm"
                   tone="brand"
+                  variant={blend ? "solid" : "tint"}
                   aria-label={`Continue, ${palette}, ${mode} mode, ${name} label`}
-                  style={{
-                    color: label.css,
-                    ...{
-                      "--tone": pinned ? hover.css : fill.css,
-                      "--tone-solid-hover": hover.css,
-                    },
-                  }}
+                  style={
+                    blend
+                      ? {
+                          color: "var(--button-solid-ink)",
+                          ...{
+                            "--button-solid": pinned ? hover.css : fill.css,
+                            "--button-solid-hover": hover.css,
+                            "--button-solid-ink": label.css,
+                          },
+                        }
+                      : {
+                          color: label.css,
+                          ...{
+                            "--tone-fill": pinned ? hover.css : fill.css,
+                            "--tone-fill-hover": hover.css,
+                          },
+                        }
+                  }
                 >
                   Continue
                 </Button>
                 <span className="font-mono">
                   {pinned ? hover.hex : fill.hex}
                 </span>
-                <span className="text-muted-foreground">Ink {label.hex}</span>
+                <span className="text-muted-foreground">
+                  {blend ? "Source ink" : "Ink"} {label.hex}
+                  {label.alpha < 1
+                    ? ` / ${Math.round(label.alpha * 100)}%`
+                    : ""}
+                </span>
                 <span>
                   {formatRatio(restRatio)} / {formatRatio(hoverRatio)}
                 </span>
@@ -187,8 +204,9 @@ export function ForegroundView({ graph }: { graph: TokenGraph }) {
       ))}
       <p className="text-muted-foreground text-xs">
         Choose All palettes to see every hue. Pin hover to compare hover fills
-        and their hex values. This preview leaves your seeds and export
-        unchanged.
+        and their hex values. Auto is the shipped 95% Screen treatment; Light
+        and Dark keep the earlier normal-blend comparison. This preview leaves
+        your seeds and export unchanged.
       </p>
     </div>
   );

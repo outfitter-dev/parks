@@ -179,9 +179,17 @@
     oklch(0.966 calc(var(--neutral-tint) * 1.2) var(--neutral-hue)),
     oklch(0.135 calc(var(--neutral-tint) * 1.4) var(--neutral-hue))
   );
+  --foreground-light: oklch(
+    0.965 calc(var(--neutral-tint) * 0.6) var(--neutral-hue)
+  );
+  --button-solid-ink: color-mix(
+    in srgb,
+    var(--foreground-light) 95%,
+    transparent
+  );
   --foreground: light-dark(
     oklch(0.18 calc(var(--neutral-tint) * 2) var(--neutral-hue)),
-    oklch(0.965 calc(var(--neutral-tint) * 0.6) var(--neutral-hue))
+    var(--foreground-light)
   );
   --card: light-dark(
     oklch(1 calc(var(--neutral-tint) * 0.2) var(--neutral-hue)),
@@ -538,6 +546,33 @@
     inset 0 1px 0 var(--shadow-highlight);
 }
 
+/* Solid Button only. Start from the visible sRGB tone. Keeping OKLab
+   a and b fixed changes only OKLCH lightness, including for near-greys.
+   Cap L first, then account for colours (notably greens) whose sRGB
+   luminance still runs high. Carry the clipped linear RGB luminance in
+   alpha for one calculation and restore the opaque fill afterwards.
+   The correction targets Y=.145 with extra headroom for saturated reds
+   that lose green and blue at the gamut edge. Verify with check:brand-hover. */
+[data-tone] {
+  --button-base: rgb(
+    from var(--tone) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)
+  );
+  --button-candidate: oklab(from var(--button-base) min(l, 0.55) a b);
+  --button-luminance: color(
+    from var(--button-candidate) srgb-linear r g b /
+      calc(
+        clamp(0, r, 1) * 0.2126 + clamp(0, g, 1) * 0.7152 + clamp(0, b, 1) *
+          0.0722
+      )
+  );
+  --button-solid: oklab(
+    from var(--button-luminance)
+      calc(l - max(0, alpha - 0.145) * (1.1 + 4 * max(0, a))) a b / 1
+  );
+  --button-hover: color-mix(in oklab, var(--button-solid) 85%, black);
+  --button-solid-hover: var(--button-hover);
+}
+
 /*
  * The current tone. A component that takes `tone` sets data-tone, and its
  * classes read --tone-* (bg-tone-fill, text-tone-foreground, ring-tone-border
@@ -548,6 +583,7 @@
  */
 [data-tone="neutral"] {
   --tone: var(--primary);
+  --button-solid-hover: var(--primary-button-hover-seed, var(--button-hover));
   --tone-strong: var(--foreground);
   --tone-foreground: var(--muted-foreground);
   --tone-contrast: var(--primary-foreground);
@@ -618,6 +654,7 @@
 }
 [data-tone="brand"] {
   --tone: var(--brand);
+  --button-solid-hover: var(--brand-hover-seed, var(--button-hover));
   --tone-strong: var(--brand-strong);
   --tone-foreground: var(--brand-on-tint);
   --tone-contrast: var(--brand-foreground);
@@ -674,6 +711,15 @@
 
 @utility choice-on {
   @apply border-selection bg-selection text-selection-foreground;
+}
+
+/* Bare text (for example from raw HTML) has no box to blend. Keep it
+   opaque. Button's trimmed spans and icons receive the actual Screen ink. */
+@utility button-solid-label {
+  color: var(--foreground-light);
+  & > * {
+    @apply text-button-solid-ink;
+  }
 }
 
 /* Keyboard focus, in three shapes. Put each under the variant that owns the
@@ -1001,6 +1047,9 @@
   --color-brand-fill: var(--brand-fill);
   --color-brand-fill-hover: var(--brand-fill-hover);
   --color-brand-border: var(--brand-border);
+  --color-button-solid: var(--button-solid);
+  --color-button-solid-ink: var(--button-solid-ink);
+  --color-button-solid-hover: var(--button-solid-hover);
   --color-tone: var(--tone);
   --color-tone-strong: var(--tone-strong);
   --color-tone-foreground: var(--tone-foreground);

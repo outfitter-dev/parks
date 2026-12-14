@@ -5,7 +5,7 @@ import { definitionFor } from "@outfitter/parks/rules/tokens";
 import type { TokenGraph } from "@outfitter/parks/rules/tokens";
 
 import { normalText } from "./contrast";
-import { probe } from "./measure";
+import { pairOn, probe } from "./measure";
 import type { Measured } from "./measure";
 import type { Mode } from "./model";
 
@@ -65,6 +65,7 @@ export function paletteScope(
   const scope = document.createElement("div");
   // Neutral shades are root-computed from the preset hue and tint.
   scope.dataset.inspectorScope = `base-${mode}`;
+  scope.dataset.tone = "brand";
   scope.className = mode;
   scope.hidden = true;
   for (const step of steps) {
@@ -91,21 +92,58 @@ export function foregroundSamples(
   }
   try {
     const original = probe(scope, "var(--brand)");
-    const auto = probe(scope, "var(--brand-foreground)");
+    const autoFill = probe(scope, "var(--button-solid)");
+    const auto = probe(scope, "var(--button-solid-ink)");
+    const autoHover = probe(scope, "var(--button-solid-hover)");
     const light = probe(scope, white ? "#ffffff" : "#fafafa");
     const dark = probe(scope, "#171717");
-    if (!original || !auto || !light || !dark) {
+    if (!original || !autoFill || !auto || !autoHover || !light || !dark) {
       return [];
     }
     return [
-      { name: "Auto", label: auto, fill: original },
+      {
+        name: "Auto",
+        label: auto,
+        fill: autoFill,
+        hover: autoHover,
+        blend: true,
+      },
       {
         name: "Light",
         label: light,
         fill: adjust(scope, original, light, true),
+        blend: false,
       },
-      { name: "Dark", label: dark, fill: adjust(scope, original, dark, false) },
+      {
+        name: "Dark",
+        label: dark,
+        fill: adjust(scope, original, dark, false),
+        blend: false,
+      },
     ].flatMap((sample) => {
+      if (sample.hover) {
+        const restPair = pairOn(
+          sample.fill,
+          sample.fill,
+          sample.label,
+          1,
+          "screen"
+        );
+        const hoverPair = pairOn(
+          sample.hover,
+          sample.hover,
+          sample.label,
+          1,
+          "screen"
+        );
+        return [
+          {
+            ...sample,
+            restRatio: restPair.ratio,
+            hoverRatio: hoverPair.ratio,
+          },
+        ];
+      }
       scope.style.setProperty("--brand", sample.fill.css);
       scope.style.setProperty("--brand-foreground", sample.label.css);
       const hover = probe(scope, "var(--brand-hover)");

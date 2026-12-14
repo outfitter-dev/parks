@@ -68,7 +68,10 @@ describe("default theme", () => {
         color: { ...defaultTheme.color, brand, primary: "brand" },
       });
 
-      expect(css, brand).not.toContain("--brand-hover-seed");
+      expect(css, brand).not.toContain("--brand-hover-seed:");
+      expect(css, brand).toContain(
+        "--primary-button-hover-seed: var(--brand-hover-seed);"
+      );
       expect(css, brand).toContain("--primary-hover-seed: var(--brand-hover);");
     }
   });

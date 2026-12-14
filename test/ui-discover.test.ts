@@ -21,7 +21,7 @@ describe("parks inspect", () => {
     expect(button?.exports).toContain("buttonVariants");
     expect(button?.composes.primitives).toContain("button");
     expect(button?.variants.variant).toContain("solid");
-    expect(button?.roles).toContain("--color-tone");
+    expect(button?.roles).toContain("--color-button-solid");
     expect(button?.utilities).toContain("focus-ring");
     expect(button?.states).toContain("focus-visible");
     expect(button?.usedBy).toContain("dialog");
@@ -35,8 +35,8 @@ describe("parks inspect", () => {
 
 describe("parks why", () => {
   it("traces a class to the theme seeds", () => {
-    const result = why(parks, "bg-tone", { tone: "brand" });
-    expect(result?.token).toBe("--color-tone");
+    const result = why(parks, "bg-button-solid", { tone: "brand" });
+    expect(result?.token).toBe("--color-button-solid");
     expect(result?.seeds).toEqual(
       expect.arrayContaining(["--color-brand-500", "--color-brand-600"])
     );

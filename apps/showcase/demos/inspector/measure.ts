@@ -38,18 +38,29 @@ function canvas(): CanvasRenderingContext2D {
 
 /** Paint layers bottom to top; each layer may carry its own opacity. */
 export function paint(
-  layers: readonly (string | { color: string; alpha: number })[]
+  layers: readonly (
+    | string
+    | {
+        color: string;
+        alpha: number;
+        blend?: GlobalCompositeOperation;
+      }
+  )[]
 ): Rgb {
   const ctx = canvas();
   ctx.clearRect(0, 0, 1, 1);
   for (const layer of layers) {
-    const { color, alpha } =
-      typeof layer === "string" ? { color: layer, alpha: 1 } : layer;
+    const { color, alpha, blend } =
+      typeof layer === "string"
+        ? { color: layer, alpha: 1, blend: "source-over" as const }
+        : layer;
     ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = blend ?? "source-over";
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, 1, 1);
   }
   ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
   const [red = 0, green = 0, blue = 0] = ctx.getImageData(0, 0, 1, 1).data;
   return [red, green, blue];
 }
@@ -152,13 +163,17 @@ export function pairOn(
   background: Measured,
   fill: Measured,
   label: Measured,
-  opacity = 1
+  opacity = 1,
+  blend: GlobalCompositeOperation = "source-over"
 ): Pair {
   const fillRgb = paint([background.css, { color: fill.css, alpha: opacity }]);
-  const labelLayer = paint([background.css, fill.css, label.css]);
+  // Complete the isolated button before adding its backdrop. Mask the
+  // group once for disabled opacity, retaining any alpha in the fill.
   const labelRgb = paint([
-    background.css,
-    { color: `rgb(${labelLayer.join(" ")})`, alpha: opacity },
+    fill.css,
+    { color: label.css, alpha: 1, blend },
+    { color: "black", alpha: opacity, blend: "destination-in" },
+    { color: background.css, alpha: 1, blend: "destination-over" },
   ]);
   return {
     fill: fillRgb,

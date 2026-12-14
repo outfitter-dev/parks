@@ -34,7 +34,7 @@ import { cnState } from "#lib/utils";
  * - The 1px in each calc is the transparent border.
  *
  * Colour and emphasis are separate: `tone` picks the colour role (see
- * #lib/tone) and `variant` the emphasis. `solid` fills with the tone (the
+ * #lib/tone) and `variant` the emphasis. `solid` adjusts the tone for light Screen ink (the
  * neutral solid is the primary button), `tint` is a soft tonal fill, and
  * outline, secondary, ghost and link keep their neutral chrome but take the
  * tone's text colour. shadcn's `default` and `destructive` stay as aliases
@@ -48,7 +48,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        solid: "bg-tone text-tone-contrast hover:bg-tone-solid-hover",
+        solid:
+          "bg-button-solid button-solid-label hover:bg-button-solid-hover isolate *:mix-blend-screen forced-colors:*:mix-blend-normal",
         tint: "bg-tone-fill text-tone-strong hover:bg-tone-fill-hover",
         outline:
           "border-control-outline-border bg-control-outline text-secondary-foreground hover:bg-control-outline-hover hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",

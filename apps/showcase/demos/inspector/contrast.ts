@@ -46,7 +46,13 @@ export function contrastCells(
           state,
           mode,
           opacity,
-          pair: pairOn(background, fill, label, opacity),
+          pair: pairOn(
+            background,
+            fill,
+            label,
+            opacity,
+            state.label.includes("button-solid-ink") ? "screen" : "source-over"
+          ),
         },
       ];
     })
@@ -74,8 +80,6 @@ export function explain(
     ]),
   ];
   const edited = drivers.filter((name) => name in edits);
-  const onBlack = contrastRatio(black, cell.pair.fill);
-  const onWhite = contrastRatio(white, cell.pair.fill);
   const lines = [
     `The label (${cell.state.label}) on the fill (${cell.state.fill}) measures ${formatRatio(cell.pair.ratio)}. Normal-size text needs ${normalText}:1 (WCAG 2, SC 1.4.3).`,
     `The pair reads these seeds: ${drivers.join(", ") || "none"}${edited.length ? `. You changed ${edited.join(", ")}` : ""}.`,
@@ -86,20 +90,30 @@ export function explain(
     );
     return { lines, exempt: true };
   }
-  const better = onBlack >= onWhite ? "black" : "white";
-  lines.push(
-    `On this fill, black text would measure ${formatRatio(onBlack)} and white ${formatRatio(onWhite)}, so the closest fix is a label nearer ${better}.`
-  );
-  if (cell.state.label.includes("tone-contrast")) {
+  if (cell.state.label.includes("button-solid-ink")) {
     lines.push(
-      edits["--brand-foreground"]
-        ? "You set --brand-foreground yourself. Choose a value toward the better end, or clear it to let Parks pick a side."
-        : "--brand-foreground picks the dark or light end from the lightness of --brand (globals.css). Move --brand further from the middle, or set --brand-foreground explicitly."
+      "Solid Button ink is the light theme label at 95% opacity, blended with Screen over the fill. Move the fill darker when this effective label misses the target."
     );
+  } else {
+    const onBlack = contrastRatio(black, cell.pair.fill);
+    const onWhite = contrastRatio(white, cell.pair.fill);
+    const better = onBlack >= onWhite ? "black" : "white";
+    lines.push(
+      `On this fill, black text would measure ${formatRatio(onBlack)} and white ${formatRatio(onWhite)}, so the closest fix is a label nearer ${better}.`
+    );
+    if (cell.state.label.includes("tone-contrast")) {
+      lines.push(
+        edits["--brand-foreground"]
+          ? "You set --brand-foreground yourself. Choose a value toward the better end, or clear it to let Parks pick a side."
+          : "--brand-foreground picks the dark or light end from the lightness of --brand (globals.css). Move --brand further from the middle, or set --brand-foreground explicitly."
+      );
+    }
   }
   if (cell.state.key === "hover") {
     lines.push(
-      "The hover fill is --brand-hover, mixed from --brand away from the label. Set --brand-hover-seed to pin it."
+      cell.state.label.includes("button-solid-ink")
+        ? "The solid Button hover is --button-solid-hover, mixed darker from --button-solid. Set --brand-hover-seed to pin it for the brand tone."
+        : "The hover fill is --brand-hover, mixed from --brand away from the label. Set --brand-hover-seed to pin it."
     );
   }
   return { lines, exempt: false };

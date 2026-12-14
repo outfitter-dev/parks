@@ -14,6 +14,8 @@ type ContrastPair = {
   surface: string;
   base?: "background" | "card";
   tone?: string;
+  /** Browser compositing used by the text painted over the surface. */
+  blend?: "screen";
   /** WCAG ratio the pair must reach for normal-size text. */
   minimum: number;
 };
@@ -87,6 +89,22 @@ const contrastPairs: readonly ContrastPair[] = [
         tone,
         minimum: body,
       },
+      {
+        text: "button-solid-ink",
+        surface: "button-solid",
+        base,
+        tone,
+        blend: "screen" as const,
+        minimum: body,
+      },
+      {
+        text: "button-solid-ink",
+        surface: "button-solid-hover",
+        base,
+        tone,
+        blend: "screen" as const,
+        minimum: body,
+      },
     ])
   ),
 ];
@@ -127,7 +145,8 @@ function checkContrast(samples: readonly Sample[]): ContrastResult[] {
  * the page background, the surface and the text colour on a canvas, so
  * translucent roles composite the way they render, and reads back the
  * opaque result. A surface is read as a background and a text role as a
- * colour; one that does not resolve to a colour is reported as invalid.
+ * colour. Declared blends use the same canvas compositing operation as the
+ * component; one that does not resolve to a colour is reported as invalid.
  */
 function probeContrast({
   pairs,
@@ -143,11 +162,26 @@ function probeContrast({
   if (!context) {
     throw new Error("No 2D canvas context");
   }
-  const paint = (colours: readonly string[]): Rgb => {
+  const draw = (colour: string, operation: GlobalCompositeOperation) => {
+    context.globalCompositeOperation = operation;
+    context.fillStyle = colour;
+    context.fillRect(0, 0, 1, 1);
+  };
+  const paint = (
+    base: readonly string[],
+    surface: string,
+    text?: string,
+    blend: GlobalCompositeOperation = "source-over"
+  ): Rgb => {
     context.clearRect(0, 0, 1, 1);
-    for (const colour of colours) {
-      context.fillStyle = colour;
-      context.fillRect(0, 0, 1, 1);
+    draw(surface, "source-over");
+    if (text) {
+      draw(text, blend);
+    }
+    // Screen sees only the isolated fill. Put the card and page behind
+    // that group afterwards, even when the hover seed is translucent.
+    for (const colour of base) {
+      draw(colour, "destination-over");
     }
     const [red = 0, green = 0, blue = 0] = context.getImageData(
       0,
@@ -191,7 +225,7 @@ function probeContrast({
   for (const pair of pairs) {
     const surface = surfaceOf(pair.surface, pair.tone);
     const text = textOf(pair.text, pair.tone);
-    const base = pair.base === "card" ? [page, card] : [page];
+    const base = pair.base === "card" ? [card, page] : [page];
     let invalid: string | undefined;
     if (/^rgba\(0, 0, 0, 0\)$|^transparent$/u.test(surface)) {
       invalid = `--${pair.surface} does not resolve to a colour`;
@@ -202,8 +236,8 @@ function probeContrast({
       ...pair,
       mode,
       invalid,
-      surfaceRgb: paint([...base, surface]),
-      textRgb: paint([...base, surface, text]),
+      surfaceRgb: paint(base, surface),
+      textRgb: paint(base, surface, text, pair.blend),
     });
   }
   container.remove();

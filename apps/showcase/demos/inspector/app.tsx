@@ -128,7 +128,7 @@ export function InspectorApp({ data }: { data: InspectorData }) {
       <Panel
         id="labels"
         title="Button label contrast"
-        description="Auto uses the shipped colours. Light and Dark keep a fixed label and adjust the fill along the palette only when needed for 4.5:1 contrast."
+        description="Auto uses the shipped 95% Screen ink. Light and Dark keep a fixed normal-blend label and adjust the fill along the palette only when needed for 4.5:1 contrast."
       >
         <ForegroundView graph={graphs.base} />
       </Panel>

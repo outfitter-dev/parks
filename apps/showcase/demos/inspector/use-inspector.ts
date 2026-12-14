@@ -27,9 +27,9 @@ import { inspectorTone, useMeasurements } from "./use-measurements";
 
 /** The traces the page opens: the Button's fill, label, hover and focus ring. */
 export const traceTargets = [
-  { token: "--color-tone", label: "Fill" },
-  { token: "--color-tone-contrast", label: "Label" },
-  { token: "--color-tone-solid-hover", label: "Hover" },
+  { token: "--color-button-solid", label: "Fill" },
+  { token: "--color-button-solid-ink", label: "Label" },
+  { token: "--color-button-solid-hover", label: "Hover" },
   { token: "--color-focus-ring", label: "Focus ring" },
 ] as const;
 
