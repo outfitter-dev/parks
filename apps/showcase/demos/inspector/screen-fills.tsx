@@ -100,9 +100,9 @@ export function ScreenFills({
             <section
               key={palette}
               data-screen-palette={palette}
-              className="grid min-w-0 gap-2 border-t py-3"
+              className="grid min-w-0 gap-2 pb-3"
             >
-              <h3 className="flex flex-wrap items-center gap-2">
+              <h3 className="flex flex-wrap items-center gap-2 border-t pt-3">
                 {first && (
                   <span
                     className="border-border size-4 rounded-full border"
