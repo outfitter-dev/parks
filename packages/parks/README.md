@@ -46,7 +46,7 @@ A theme sets seeds and the stylesheet derives every colour, radius and shadow fr
 }
 ```
 
-Solid brand controls derive a hover colour away from `--brand-foreground`, so a direct `--brand` override keeps its label contrast in light and dark. Set `--brand-hover-seed` only when the brand needs an intentional hover colour; Parks uses that seed unchanged. If primary controls should use the brand too, set `--primary-seed: var(--brand)`, `--primary-foreground-seed: var(--brand-foreground)` and `--primary-hover-seed: var(--brand-hover)` together. Run `parks contrast` on the compiled consumer stylesheet after changing colour seeds.
+Solid buttons use light theme ink at 95% with Screen blending over an isolated fill. They adjust OKLCH lightness for contrast and darken that fill on hover. Set `--brand-hover-seed` for an intentional brand hover. For a brand primary use `compileTheme` or set `--primary-seed: var(--brand)`, `--primary-foreground-seed: var(--brand-foreground)`, `--primary-hover-seed: var(--brand-hover)` and `--primary-button-hover-seed: var(--brand-hover-seed)` together. The last setting shares any explicit brand hover with the primary button. Run `parks contrast` on the compiled stylesheet and check local overrides on the rendered button.
 
 Import `@outfitter/parks/globals.css` instead of `styles.css` to start from the plain defaults with no theme.
 

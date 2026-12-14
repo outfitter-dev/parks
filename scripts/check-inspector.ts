@@ -2,7 +2,8 @@
 /**
  * Rendered check for the theme inspector (/primitives/inspector).
  *
- * - The solid brand Button's fill and label traces reach the brand seeds.
+ * - The solid brand Button's fill trace reaches the brand seeds; its label
+ *   reaches the shared light foreground.
  * - Every measured trace row agrees with the browser.
  * - Editing a seed updates the affected components and their previews.
  * - The exported CSS round-trips: re-parsed and re-measured, every role matches.
@@ -107,6 +108,34 @@ async function checkLabels(page: Page) {
   const panel = page.locator('[data-inspector-panel="labels"]');
   const orange = panel.locator('[data-label-palette="orange"]');
   const preview = orange.locator('[data-label-choice="Light"] button').first();
+  const auto = orange.locator('[data-label-choice="Auto"] button').first();
+  const shipped = await auto.locator("span").evaluate((label) => {
+    const color = getComputedStyle(label).color;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      return { alpha: 0, blend: "" };
+    }
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    return {
+      alpha: context.getImageData(0, 0, 1, 1).data[3] ?? 0,
+      blend: getComputedStyle(label).mixBlendMode,
+    };
+  });
+  assert.equal(shipped.blend, "screen");
+  assert.ok(
+    shipped.alpha === 242 || shipped.alpha === 243,
+    `Auto ink alpha is ${shipped.alpha}/255, expected 95%`
+  );
+  assert.equal(
+    await preview
+      .locator("span")
+      .evaluate((label) => getComputedStyle(label).mixBlendMode),
+    "normal"
+  );
   const fill = () =>
     preview.evaluate((button) => getComputedStyle(button).backgroundColor);
   await preview.waitFor();
@@ -198,12 +227,22 @@ async function checkTraces(page: Page) {
     const differ = rows.filter((row) => row.agree === "differ");
     assert.deepEqual(differ, [], `${tab}: trace and browser disagree`);
     measured += rows.filter((row) => row.agree === "agree").length;
-    if (tab === "Fill" || tab === "Label") {
+    if (tab === "Fill") {
       const tokens = new Set(rows.map((row) => row.token));
       for (const seed of ["--color-brand-500", "--color-brand-600"]) {
         assert.ok(tokens.has(seed), `${tab} trace does not reach ${seed}`);
       }
       assert.ok(tokens.has("--brand"), `${tab} trace misses --brand`);
+    } else if (tab === "Label") {
+      const tokens = new Set(rows.map((row) => row.token));
+      assert.ok(
+        tokens.has("--button-solid-ink"),
+        `${tab} trace misses --button-solid-ink`
+      );
+      assert.ok(
+        tokens.has("--foreground-light"),
+        `${tab} trace misses --foreground-light`
+      );
     }
   }
   assert.ok(measured > 0, "No trace rows were measured");

@@ -48,5 +48,6 @@ describe("theme inspector scopes", () => {
     const css = scopeCss("base-light", graph, seedValues(graph), "light");
     expect(css).toContain("--primary-seed: initial;");
     expect(css).toContain("--primary-hover-seed: initial;");
+    expect(css).toContain("--primary-button-hover-seed: initial;");
   });
 });

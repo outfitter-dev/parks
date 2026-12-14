@@ -153,6 +153,7 @@ export function compileTheme(tokens: PresetValues): string {
     seeds["--primary-seed"] = "var(--brand)";
     seeds["--primary-foreground-seed"] = "var(--brand-foreground)";
     seeds["--primary-hover-seed"] = "var(--brand-hover)";
+    seeds["--primary-button-hover-seed"] = "var(--brand-hover-seed)";
   }
   const body = Object.entries(seeds)
     .map(([key, value]) => `  ${key}: ${value};`)

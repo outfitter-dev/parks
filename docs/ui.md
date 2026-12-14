@@ -55,6 +55,10 @@ Colour and emphasis are separate props. `tone` is the colour role: `neutral`, `i
 
 A component sets `data-tone` and its classes read the `--tone-*` roles from `globals.css` (`bg-tone-fill`, `text-tone-foreground`, `ring-tone-border`, `bg-tone-mark` and so on), so there is no compound class per tone and variant. Use the same utilities to give a custom element a tone: set `data-tone` on it.
 
+Solid buttons in either mode use the theme’s light foreground at 95% alpha. Screen blends each label and current-colour icon with the isolated button fill. The fill adjusts OKLCH lightness while keeping the original chroma and hue before gamut mapping. CSS caps lightness and corrects for sRGB luminance, so the result can differ slightly from the inspector’s first passing 1% step. Hover darkens the adjusted fill. The other emphasis variants and solid badges keep their tone roles.
+
+On a solid Button, override `--button-solid`, `--button-solid-ink` or `--button-solid-hover` for an intentional exception. For plain ink also set `*:mix-blend-normal` on the Button. Use `--brand-hover-seed` for an explicit brand hover or `--primary-button-hover-seed` for the neutral primary. Check custom combinations on the rendered button at rest and on hover. Direct callers of `buttonVariants` should set `data-tone` and wrap text in a span so the label blends like Button’s own trimmed text.
+
 shadcn's values and the older tone-as-variant values still work as aliases on Button and Badge: Button `default` is `solid`, `destructive` is a destructive `solid`; Badge `success`, `warning`, `info`, `destructive` and `neutral` are that tone as a `tint`. Alert uses `tone` only. Map domain states to a `Tone` in one table (see `agentModeTones` in the workbench kit), not to class strings.
 
 ## Rows

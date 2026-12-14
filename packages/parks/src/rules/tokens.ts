@@ -261,6 +261,8 @@ function rank(scope: string, context: TraceContext): number | undefined {
     let score: number | undefined;
     if (tone !== undefined) {
       score = tone === context.tone ? 3 : undefined;
+    } else if (selector === "[data-tone]" && context.tone) {
+      score = 3;
     } else if (selector === ":root") {
       score = 1;
     } else if (selector === ".light") {

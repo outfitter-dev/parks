@@ -81,7 +81,11 @@ export function BlendReport({
               <span
                 key={name}
                 data-lab-sample={name}
-                className={buttonVariants({ size: "sm", className: "isolate" })}
+                className={buttonVariants({
+                  variant: "tint",
+                  size: "sm",
+                  className: "isolate",
+                })}
                 style={{ backgroundColor: sample.fill }}
               >
                 <span

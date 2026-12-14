@@ -14,6 +14,8 @@ type ContrastPair = {
   surface: string;
   base?: "background" | "card";
   tone?: string;
+  /** Browser compositing used by the text painted over the surface. */
+  blend?: "screen";
   /** WCAG ratio the pair must reach for normal-size text. */
   minimum: number;
 };
@@ -87,6 +89,22 @@ const contrastPairs: readonly ContrastPair[] = [
         tone,
         minimum: body,
       },
+      {
+        text: "button-solid-ink",
+        surface: "button-solid",
+        base,
+        tone,
+        blend: "screen" as const,
+        minimum: body,
+      },
+      {
+        text: "button-solid-ink",
+        surface: "button-solid-hover",
+        base,
+        tone,
+        blend: "screen" as const,
+        minimum: body,
+      },
     ])
   ),
 ];
@@ -127,7 +145,8 @@ function checkContrast(samples: readonly Sample[]): ContrastResult[] {
  * the page background, the surface and the text colour on a canvas, so
  * translucent roles composite the way they render, and reads back the
  * opaque result. A surface is read as a background and a text role as a
- * colour; one that does not resolve to a colour is reported as invalid.
+ * colour. Declared blends use the same canvas compositing operation as the
+ * component; one that does not resolve to a colour is reported as invalid.
  */
 function probeContrast({
   pairs,
@@ -143,10 +162,20 @@ function probeContrast({
   if (!context) {
     throw new Error("No 2D canvas context");
   }
-  const paint = (colours: readonly string[]): Rgb => {
+  const paint = (
+    colours: readonly string[],
+    top?: { colour: string; blend?: "screen" }
+  ): Rgb => {
     context.clearRect(0, 0, 1, 1);
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = "source-over";
     for (const colour of colours) {
       context.fillStyle = colour;
+      context.fillRect(0, 0, 1, 1);
+    }
+    if (top) {
+      context.globalCompositeOperation = top.blend ?? "source-over";
+      context.fillStyle = top.colour;
       context.fillRect(0, 0, 1, 1);
     }
     const [red = 0, green = 0, blue = 0] = context.getImageData(
@@ -203,7 +232,7 @@ function probeContrast({
       mode,
       invalid,
       surfaceRgb: paint([...base, surface]),
-      textRgb: paint([...base, surface, text]),
+      textRgb: paint([...base, surface], { colour: text, blend: pair.blend }),
     });
   }
   container.remove();

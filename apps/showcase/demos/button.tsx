@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@outfitter/parks/components/table";
+import { tones } from "@outfitter/parks/lib/tone";
 import { cn } from "@outfitter/parks/lib/utils";
 import { PenIcon as PenBoldIcon } from "@solar-icons/react/bold/pen";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
@@ -42,14 +43,12 @@ const variants = [
   { variant: "link", label: "Link" },
 ] as const;
 
-const buttonTones = ["neutral", "destructive", "brand", "success"] as const;
-
 /** Tone is the colour, variant the emphasis: any tone takes any variant. */
 function ButtonTones() {
   return (
     <Specimen
       title="Tones"
-      note="`tone` picks the colour and `variant` the emphasis. Outline, secondary, ghost and link keep neutral chrome and take the tone's text. shadcn's `destructive` is a destructive solid."
+      note="`tone` picks the colour and `variant` the emphasis. Solid buttons use light ink at 95% with Screen blending. The fill adjusts in OKLCH for readable labels at rest and on hover."
     >
       <Table aria-label="Button tones by variant">
         <TableHeader>
@@ -63,7 +62,7 @@ function ButtonTones() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {buttonTones.map((tone) => (
+          {tones.map((tone) => (
             <TableRow key={tone}>
               <TableHead scope="row">{tone}</TableHead>
               {variants.map(({ variant }) => (

@@ -21,7 +21,11 @@ function Sample({ result, hover }: { result: Fill; hover: boolean }) {
         {result.lightnessOnly ? "OKLCH L" : "Black mix"}
       </span>
       <span
-        className={buttonVariants({ size: "sm", className: "isolate w-full" })}
+        className={buttonVariants({
+          variant: "tint",
+          size: "sm",
+          className: "isolate w-full",
+        })}
         style={{ backgroundColor: state.fill }}
       >
         <span

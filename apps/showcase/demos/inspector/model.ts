@@ -94,6 +94,7 @@ export const optionalSeeds = [
   "--primary-seed",
   "--primary-foreground-seed",
   "--primary-hover-seed",
+  "--primary-button-hover-seed",
 ] as const;
 
 /** The preset styles.css applies when an app sets no seeds. */

@@ -233,7 +233,13 @@ describe("shipped tokens and components", () => {
   it("maps Button and the choice controls", () => {
     const button = catalog.find((entry) => entry.name === "button");
     expect(button?.variants["variant"]).toContain("solid");
-    expect(button?.roles).toContain("--color-tone");
+    expect(button?.roles).toEqual(
+      expect.arrayContaining([
+        "--color-button-solid",
+        "--color-button-solid-ink",
+        "--color-button-solid-hover",
+      ])
+    );
     const checkbox = catalog.find((entry) => entry.name === "checkbox");
     expect(checkbox?.utilities).toContain("choice-on");
     expect(checkbox?.roles).toContain("--color-selection");
