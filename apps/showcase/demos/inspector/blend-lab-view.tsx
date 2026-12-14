@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@outfitter/parks/components/button";
 import { Field, FieldLabel } from "@outfitter/parks/components/field";
 import { Input } from "@outfitter/parks/components/input";
 import {
@@ -198,37 +197,26 @@ export function BlendLab({
           </Field>
         </div>
       </div>
-      <div
-        role="group"
+      <ToggleGroup<Blend>
         aria-label="Blend modes"
-        className="flex flex-wrap gap-2"
+        multiple
+        variant="outline"
+        size="sm"
+        spacing={2}
+        className="max-w-full flex-wrap"
+        value={selected}
+        onValueChange={(next) => {
+          if (next.length) {
+            setSelected(blends.filter((mode) => next.includes(mode)));
+          }
+        }}
       >
-        {blends.map((blend) => {
-          const active = selected.includes(blend);
-          return (
-            <Button
-              key={blend}
-              type="button"
-              size="sm"
-              className="capitalize"
-              aria-pressed={active}
-              variant={active ? "solid" : "outline"}
-              disabled={active && selected.length === 1}
-              onClick={() =>
-                setSelected(
-                  active
-                    ? selected.filter((item) => item !== blend)
-                    : blends.filter(
-                        (item) => item === blend || selected.includes(item)
-                      )
-                )
-              }
-            >
-              {blend.replace("-", " ")}
-            </Button>
-          );
-        })}
-      </div>
+        {blends.map((blend) => (
+          <ToggleGroupItem key={blend} value={blend} className="capitalize">
+            {blend.replace("-", " ")}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       <p className="text-muted-foreground text-xs">
         Light moves the fill toward black. Dark moves it toward white. Auto
         tries both and favours the smaller passing shift.{" "}

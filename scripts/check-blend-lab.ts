@@ -11,6 +11,22 @@ export async function checkBlendLab(page: Page) {
   const sample = normal.locator('[data-lab-sample="Rest"] span').first();
 
   await normal.getByText("Meets target").waitFor();
+  const modes = lab.getByRole("group", { name: "Blend modes" });
+  const first = modes.getByText("normal", { exact: true });
+  await first.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.ok(
+    await modes
+      .getByText("screen", { exact: true })
+      .evaluate((el) => el.matches(":focus"))
+  );
+  assert.equal(await lab.locator("[data-blend-result]").count(), 3);
+  await page.keyboard.press("Space");
+  await lab
+    .locator('[data-blend-result="screen"]')
+    .waitFor({ state: "detached" });
+  await page.keyboard.press("Space");
+  await lab.locator('[data-blend-result="screen"]').waitFor();
   const adjusted = (await normal.textContent()) ?? "";
   assert.match(adjusted, /% toward black/u);
   await adjust.click();
