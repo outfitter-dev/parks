@@ -713,6 +713,15 @@
   @apply border-selection bg-selection text-selection-foreground;
 }
 
+/* Bare text (for example from raw HTML) has no box to blend. Keep it
+   opaque. Button's trimmed spans and icons receive the actual Screen ink. */
+@utility button-solid-label {
+  color: var(--foreground-light);
+  & > * {
+    @apply text-button-solid-ink;
+  }
+}
+
 /* Keyboard focus, in three shapes. Put each under the variant that owns the
    focus: `focus-visible:focus-ring`, `has-focus-visible:focus-ring`.
    - focus-ring: a bordered control. --ring draws the edge, --focus-ring the halo.

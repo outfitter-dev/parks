@@ -20,6 +20,7 @@ import { waitHydrated } from "./wait-hydrated";
 type Sample = {
   background: Rgb;
   foreground: Rgb;
+  bareText: Rgb;
   backgroundCss: string;
   foregroundCss: string;
   solidCss: string;
@@ -98,7 +99,13 @@ function sample(button: Locator): Promise<Sample> {
     paint(labelStyle.color, "source-over");
     const inkAlpha = pixel().at(3) ?? 0;
 
+    // Raw text nodes paint with the host colour, without Screen.
+    paint(style.backgroundColor, "copy");
+    paint(style.color, "source-over");
+    paint(page, "destination-over");
+    const [r, g, b] = pixel();
     return {
+      bareText: [r, g, b],
       background: [backgroundRed, backgroundGreen, backgroundBlue],
       foreground: [foregroundRed, foregroundGreen, foregroundBlue],
       backgroundCss: style.backgroundColor,
@@ -160,6 +167,10 @@ async function checkButton(
       state.foregroundCss,
       state.inkCss,
       `${label} uses --button-solid-ink`
+    );
+    assert.ok(
+      contrastRatio(state.bareText, state.background) >= normalLabelMinimum,
+      `${label} keeps unwrapped text readable`
     );
     assert.equal(state.isolation, "isolate", `${label} isolates the Button`);
     assert.equal(state.blend, "screen", `${label} screens the trimmed label`);

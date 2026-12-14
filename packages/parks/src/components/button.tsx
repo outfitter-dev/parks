@@ -49,7 +49,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         solid:
-          "bg-button-solid text-button-solid-ink hover:bg-button-solid-hover isolate *:mix-blend-screen forced-colors:*:mix-blend-normal",
+          "bg-button-solid button-solid-label hover:bg-button-solid-hover isolate *:mix-blend-screen forced-colors:*:mix-blend-normal",
         tint: "bg-tone-fill text-tone-strong hover:bg-tone-fill-hover",
         outline:
           "border-control-outline-border bg-control-outline text-secondary-foreground hover:bg-control-outline-hover hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
