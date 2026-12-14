@@ -126,7 +126,7 @@ export function useInspector(data: InspectorData) {
       ),
       ...compareRoles,
       ...blendStops.map((stop) => stop.name),
-      "--color-button-solid-ink",
+      "--color-tone-contrast",
       ...affected,
       ...exportReach,
     ]),

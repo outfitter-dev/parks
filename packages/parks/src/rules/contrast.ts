@@ -162,21 +162,26 @@ function probeContrast({
   if (!context) {
     throw new Error("No 2D canvas context");
   }
+  const draw = (colour: string, operation: GlobalCompositeOperation) => {
+    context.globalCompositeOperation = operation;
+    context.fillStyle = colour;
+    context.fillRect(0, 0, 1, 1);
+  };
   const paint = (
-    colours: readonly string[],
-    top?: { colour: string; blend?: "screen" }
+    base: readonly string[],
+    surface: string,
+    text?: string,
+    blend: GlobalCompositeOperation = "source-over"
   ): Rgb => {
     context.clearRect(0, 0, 1, 1);
-    context.globalAlpha = 1;
-    context.globalCompositeOperation = "source-over";
-    for (const colour of colours) {
-      context.fillStyle = colour;
-      context.fillRect(0, 0, 1, 1);
+    draw(surface, "source-over");
+    if (text) {
+      draw(text, blend);
     }
-    if (top) {
-      context.globalCompositeOperation = top.blend ?? "source-over";
-      context.fillStyle = top.colour;
-      context.fillRect(0, 0, 1, 1);
+    // Screen sees only the isolated fill. Put the card and page behind
+    // that group afterwards, even when the hover seed is translucent.
+    for (const colour of base) {
+      draw(colour, "destination-over");
     }
     const [red = 0, green = 0, blue = 0] = context.getImageData(
       0,
@@ -220,7 +225,7 @@ function probeContrast({
   for (const pair of pairs) {
     const surface = surfaceOf(pair.surface, pair.tone);
     const text = textOf(pair.text, pair.tone);
-    const base = pair.base === "card" ? [page, card] : [page];
+    const base = pair.base === "card" ? [card, page] : [page];
     let invalid: string | undefined;
     if (/^rgba\(0, 0, 0, 0\)$|^transparent$/u.test(surface)) {
       invalid = `--${pair.surface} does not resolve to a colour`;
@@ -231,8 +236,8 @@ function probeContrast({
       ...pair,
       mode,
       invalid,
-      surfaceRgb: paint([...base, surface]),
-      textRgb: paint([...base, surface], { colour: text, blend: pair.blend }),
+      surfaceRgb: paint(base, surface),
+      textRgb: paint(base, surface, text, pair.blend),
     });
   }
   container.remove();

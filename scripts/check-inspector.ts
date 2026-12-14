@@ -396,6 +396,7 @@ try {
     viewport: { width: 1280, height: 900 },
   });
   await open(page, showcase.url);
+  await page.locator("[data-blend-min]").nth(1).waitFor();
   await checkScreenFills(page);
   await checkBlendLab(page);
   await checkLabels(page);
@@ -404,6 +405,18 @@ try {
   const edit = await checkEdit(page);
   const trip = await checkExport(page);
   const yellow = await checkYellow(page);
+  await page
+    .locator('[data-seed="--brand-hover-seed"] input')
+    .fill("rgb(0 0 0 / 57%)");
+  await page.locator('[data-seed="--brand-hover-seed"][data-edited]').waitFor();
+  const hover = page
+    .locator('[data-state-row="hover"] [data-contrast]')
+    .first();
+  const hoverRatio = Number(await hover.getAttribute("data-contrast"));
+  assert.ok(
+    hoverRatio > 4 && hoverRatio < 4.5,
+    `Isolated translucent hover should fail, got ${hoverRatio}`
+  );
   console.log(`Trace: ${measured} measured rows agree with the browser.`);
   console.log(
     `Edit: --brand ${editedBrand} moved ${edit.moved} roles across ${edit.components} components (preview ${edit.before} -> ${edit.after}).`

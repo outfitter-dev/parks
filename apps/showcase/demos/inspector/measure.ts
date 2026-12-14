@@ -167,14 +167,13 @@ export function pairOn(
   blend: GlobalCompositeOperation = "source-over"
 ): Pair {
   const fillRgb = paint([background.css, { color: fill.css, alpha: opacity }]);
-  const labelLayer = paint([
-    background.css,
+  // Complete the isolated button before adding its backdrop. Mask the
+  // group once for disabled opacity, retaining any alpha in the fill.
+  const labelRgb = paint([
     fill.css,
     { color: label.css, alpha: 1, blend },
-  ]);
-  const labelRgb = paint([
-    background.css,
-    { color: `rgb(${labelLayer.join(" ")})`, alpha: opacity },
+    { color: "black", alpha: opacity, blend: "destination-in" },
+    { color: background.css, alpha: 1, blend: "destination-over" },
   ]);
   return {
     fill: fillRgb,

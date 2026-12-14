@@ -88,7 +88,10 @@ function sample(button: Locator): Promise<Sample> {
     paint(page, "source-over");
     paint(style.backgroundColor, "source-over");
     const [backgroundRed, backgroundGreen, backgroundBlue] = pixel();
+    context.clearRect(0, 0, 1, 1);
+    paint(style.backgroundColor, "source-over");
     paint(labelStyle.color, "screen");
+    paint(page, "destination-over");
     const [foregroundRed, foregroundGreen, foregroundBlue] = pixel();
 
     context.clearRect(0, 0, 1, 1);

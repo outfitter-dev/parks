@@ -81,6 +81,11 @@ const selfTests: {
     expect: "dark primary-foreground on primary",
   },
   {
+    name: "isolated Screen ink on a translucent hover",
+    css: ":root { --brand-hover-seed: rgb(0 0 0 / 57%); }",
+    expect: "light brand button-solid-ink on button-solid-hover",
+  },
+  {
     name: "an invalid seed",
     css: ":root { --primary-seed: orange-500; }",
     expect: "--primary does not resolve to a colour",
