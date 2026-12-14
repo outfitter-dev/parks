@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loadInspectorData } from "../apps/showcase/demos/inspector/data";
+import { loadInspectorData } from "./data";
 import {
   buildGraph,
   defaultPreset,
@@ -9,7 +9,7 @@ import {
   scopeCss,
   seedValues,
   smallestOverrides,
-} from "../apps/showcase/demos/inspector/model";
+} from "./model";
 
 const data = loadInspectorData();
 
