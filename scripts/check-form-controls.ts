@@ -8,6 +8,7 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Locator, Page } from "playwright-core";
 
+import { checkHostTheme } from "./check-host-theme";
 import { waitHydrated } from "./wait-hydrated";
 
 const exportDir = path.join(import.meta.dirname, "../apps/showcase/out");
@@ -411,6 +412,7 @@ async function answerQuestion(page: Page, url: string) {
   await glacier.click();
   assert.equal(await glacier.isChecked(), true);
   assert.equal(await recorded.textContent(), "Glacier");
+  await checkHostTheme(page, question, recorded, glacier);
   await glacier.press("ArrowUp");
   assert.equal(await acadia.isChecked(), true);
   assert.equal(await recorded.textContent(), "Acadia");
