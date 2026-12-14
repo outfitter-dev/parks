@@ -20,6 +20,7 @@ import { Blends } from "./blends";
 import { Compare } from "./compare";
 import { ContrastNotes } from "./contrast-notes";
 import { ExportView } from "./export-view";
+import { ForegroundView } from "./foreground-view";
 import { MeasureScopes } from "./measure-scopes";
 import { defaultPreset, modes, presetIds, presetLabel } from "./model";
 import type { InspectorData } from "./model";
@@ -122,6 +123,13 @@ export function InspectorApp({ data }: { data: InspectorData }) {
           </ScopePanel>
         ))}
       </div>
+      <Panel
+        id="labels"
+        title="Button label contrast"
+        description="Auto uses the shipped colours. Light and Dark keep a fixed label and adjust the fill along the palette only when needed for 4.5:1 contrast."
+      >
+        <ForegroundView graph={graphs.base} />
+      </Panel>
       <Panel
         id="trace"
         title="Why is it this colour?"
