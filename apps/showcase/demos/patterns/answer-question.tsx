@@ -1,10 +1,8 @@
 "use client";
 
 import { Button } from "@outfitter/parks/components/button";
-import { Field, FieldLabel } from "@outfitter/parks/components/field";
 import { Prose } from "@outfitter/parks/components/prose";
 import { QuestionnaireForm } from "@outfitter/parks/components/questionnaire";
-import { Switch } from "@outfitter/parks/components/switch";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -34,12 +32,12 @@ const options = [
 function AnswerEditor() {
   const [answer, setAnswer] = useState<string[]>([]);
   const [layout, setLayout] = useState<"stacked" | "tray">("stacked");
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState<"parks" | "host" | "blue">("parks");
   const choices = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (preview && choices.current) {
-      return applyHostTheme(choices.current, lightHost, { accent: "blue" });
+    if (preview !== "parks" && choices.current) {
+      return applyHostTheme(choices.current, lightHost, { accent: preview });
     }
   }, [preview]);
 
@@ -58,17 +56,27 @@ function AnswerEditor() {
         <p className="wrap-anywhere">
           Recorded answer: <strong>{answer[0] ?? "None yet"}</strong>
         </p>
-        <Field orientation="horizontal" className="w-auto">
-          <Switch size="sm" checked={preview} onCheckedChange={setPreview} />
-          <FieldLabel>Preview host styles</FieldLabel>
-        </Field>
+        <ToggleGroup
+          aria-label="Preview theme"
+          size="sm"
+          value={[preview]}
+          onValueChange={([next]) => {
+            if (next === "parks" || next === "host" || next === "blue") {
+              setPreview(next);
+            }
+          }}
+        >
+          <ToggleGroupItem value="parks">Parks</ToggleGroupItem>
+          <ToggleGroupItem value="host">Host</ToggleGroupItem>
+          <ToggleGroupItem value="blue">Host blue</ToggleGroupItem>
+        </ToggleGroup>
       </div>
       <div
         ref={choices}
         className={
-          preview
-            ? "light bg-background text-foreground rounded-lg p-3 font-sans text-sm font-normal"
-            : undefined
+          preview === "parks"
+            ? undefined
+            : "light bg-background text-foreground rounded-lg p-3 font-sans text-sm font-normal"
         }
       >
         <QuestionnaireForm
@@ -135,10 +143,10 @@ export function AnswerQuestionPattern() {
         </p>
         <h2>What changes</h2>
         <p>
-          Preview host styles applies a light desktop sample to the question.
-          The type, spacing between lines, corners and colors come from the
-          embedded view. The blue accent stays consistent across hosts. The
-          surrounding page keeps its own theme.
+          Select <strong>Host</strong> to try a light desktop sample with the
+          host’s type, corners and neutral selection. <strong>Host blue</strong>{" "}
+          keeps the same layout and gives selections a blue accent. Choose{" "}
+          <strong>Parks</strong> to return to the surrounding page’s theme.
         </p>
         <p>
           Choosing an option records it as the current answer. Choosing another

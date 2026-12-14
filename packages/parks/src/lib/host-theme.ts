@@ -134,6 +134,12 @@ function colors(vars: HostVariables, set: SetRole, blue: boolean) {
   if (inverse && contrast) {
     set("--primary", inverse);
     set("--primary-foreground", contrast);
+    // The mode root derives the list tint and hover from --brand. Keep the
+    // shortcut on the same inverse pair as a standalone checked control.
+    set("--brand", inverse);
+    set("--brand-foreground", contrast);
+    set("--brand-strong", "var(--foreground)");
+    set("--brand-on-tint", "var(--foreground)");
   }
   set("--ring", focus);
   if (info && fill) {
