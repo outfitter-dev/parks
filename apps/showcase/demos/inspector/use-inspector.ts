@@ -11,6 +11,7 @@ import { contrastCells } from "./contrast";
 import { roundTrip } from "./export-view";
 import {
   buildGraph,
+  defaultPreset,
   editsSource,
   exportCss,
   modes,
@@ -37,6 +38,8 @@ export const scopeIds = ["edit", "base", "other", "trip"] as const;
 export function useInspector(data: InspectorData) {
   const [preset, setPreset] = useState<PresetId>("outfitter");
   const [edits, setEdits] = useState<Edits>({});
+  // Bumped whenever edits are replaced wholesale, so seed fields drop drafts.
+  const [revision, setRevision] = useState(0);
   const [compareWith, setCompareWith] = useState<CompareWith>("default");
   const live = useRef<HTMLButtonElement>(null);
   const disabled = useRef<HTMLButtonElement>(null);
@@ -50,8 +53,14 @@ export function useInspector(data: InspectorData) {
     const presetSeeds = seedValues(base);
     const editedSeeds = seedValues(edit);
     const overrides = smallestOverrides(presetSeeds, editedSeeds);
-    const exported = exportCss(overrides);
-    const trip = buildGraph(data, preset, [
+    // The export is pasted after styles.css, so it is a delta against the
+    // default preset, and its round trip starts from that preset too.
+    const exportedSeeds = smallestOverrides(
+      seedValues(buildGraph(data, defaultPreset)),
+      editedSeeds
+    );
+    const exported = exportCss(exportedSeeds);
+    const trip = buildGraph(data, defaultPreset, [
       { name: "exported.css", text: exported, theme: true },
     ]);
     return {
@@ -62,6 +71,7 @@ export function useInspector(data: InspectorData) {
       presetSeeds,
       editedSeeds,
       overrides,
+      exportedSeeds,
       exported,
     };
   }, [data, preset, other, edits]);
@@ -93,6 +103,10 @@ export function useInspector(data: InspectorData) {
   );
   const changedSeeds = graphs.overrides.map(([name]) => name);
   const affected = reachedRoles(graphs.edit, changedSeeds);
+  const exportReach = reachedRoles(
+    graphs.edit,
+    graphs.exportedSeeds.map(([name]) => name)
+  );
   const traceNames = [
     ...new Set(
       traceTargets.flatMap((target) =>
@@ -114,6 +128,7 @@ export function useInspector(data: InspectorData) {
       ...blendStops.map((stop) => stop.name),
       "--color-tone-contrast",
       ...affected,
+      ...exportReach,
     ]),
   ];
   const { readings, traced } = useMeasurements({
@@ -128,17 +143,22 @@ export function useInspector(data: InspectorData) {
     ...movedRoles([...names, ...traceNames], readings, "base", "edit"),
   ]);
   const cells = contrastCells(states, readings, "edit", liveOpacity);
-  const trip = roundTrip(affected, readings);
+  const trip = roundTrip(exportReach, readings);
 
   return {
     preset,
     setPreset: (next: PresetId) => {
       setPreset(next);
       setEdits({});
+      setRevision((current) => current + 1);
     },
     other,
     edits,
-    setEdits,
+    revision,
+    replaceEdits: (next: Edits) => {
+      setEdits(next);
+      setRevision((current) => current + 1);
+    },
     setEdit: (name: string, value: string | undefined) =>
       setEdits((current) => {
         const rest = Object.fromEntries(

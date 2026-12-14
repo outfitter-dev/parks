@@ -63,11 +63,15 @@ function tripSummary(total: number, failed: number): string {
 export function ExportView({
   css,
   overrides,
+  presetName,
+  fromPreset,
   rows,
   readings,
 }: {
   css: string;
   overrides: number;
+  presetName: string;
+  fromPreset: boolean;
   rows: readonly RoundTrip[];
   readings: Readings;
 }) {
@@ -77,8 +81,8 @@ export function ExportView({
       <CodeBlock code={css} label="theme-overrides.css" language="css" />
       <p className="text-sm">
         {overrides === 0
-          ? "Nothing to export yet: every seed matches the preset."
-          : `${overrides} ${overrides === 1 ? "seed differs" : "seeds differ"} from the preset, so the block sets only ${overrides === 1 ? "that one" : "those"}.`}
+          ? "Nothing to export yet: every seed matches the Outfitter defaults."
+          : `${overrides} ${overrides === 1 ? "seed differs" : "seeds differ"} from the Outfitter defaults that styles.css ships, so the block sets only ${overrides === 1 ? "that one" : "those"}${fromPreset ? `, including the ${presetName} preset's own seeds` : ""}. Paste it after styles.css and nothing else is needed.`}
       </p>
       <div className="grid grid-cols-1 gap-2">
         <p
@@ -89,9 +93,11 @@ export function ExportView({
           {tripSummary(rows.length, failed.length)}
         </p>
         <p className="text-muted-foreground text-sm">
-          The block above is parsed again with parseTokenGraph, applied to a
-          fresh scope beside the edited preview, and every role it reaches is
-          measured in both. A match is within one sRGB step per channel.
+          The block above is parsed again with parseTokenGraph on top of the
+          Outfitter defaults, the same order as pasting it after styles.css,
+          applied to a fresh scope beside the edited preview, and every role it
+          reaches is measured in both. A match is within one sRGB step per
+          channel.
         </p>
       </div>
       {rows.length ? (

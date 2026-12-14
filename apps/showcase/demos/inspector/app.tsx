@@ -21,7 +21,7 @@ import { Compare } from "./compare";
 import { ContrastNotes } from "./contrast-notes";
 import { ExportView } from "./export-view";
 import { MeasureScopes } from "./measure-scopes";
-import { modes, presetIds, presetLabel } from "./model";
+import { defaultPreset, modes, presetIds, presetLabel } from "./model";
 import type { InspectorData } from "./model";
 import { ScopePanel } from "./preview";
 import { SeedEditor } from "./seed-editor";
@@ -160,7 +160,8 @@ export function InspectorApp({ data }: { data: InspectorData }) {
             presetSeeds={graphs.presetSeeds}
             editedSeeds={graphs.editedSeeds}
             onChange={inspector.setEdit}
-            onReplace={inspector.setEdits}
+            onReplace={inspector.replaceEdits}
+            revision={inspector.revision}
           />
           <Affected
             graph={graphs.edit}
@@ -190,7 +191,9 @@ export function InspectorApp({ data }: { data: InspectorData }) {
       >
         <ExportView
           css={graphs.exported}
-          overrides={graphs.overrides.length}
+          overrides={graphs.exportedSeeds.length}
+          presetName={presetLabel(inspector.preset)}
+          fromPreset={inspector.preset !== defaultPreset}
           rows={inspector.trip}
           readings={readings}
         />

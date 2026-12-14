@@ -50,16 +50,19 @@ export function SeedEditor({
   editedSeeds,
   onChange,
   onReplace,
+  revision,
 }: {
   edits: Edits;
   presetSeeds: ReadonlyMap<string, string>;
   editedSeeds: ReadonlyMap<string, string>;
   onChange: (name: string, value: string | undefined) => void;
   onReplace: (next: Edits) => void;
+  /** Changes when edits are replaced wholesale; fields then drop drafts. */
+  revision: number;
 }) {
   const field = (name: string, kind: Kind = "color") => (
     <SeedField
-      key={name}
+      key={`${name}-${revision}`}
       name={name}
       kind={kind}
       edits={edits}

@@ -35,13 +35,24 @@ export type BlendResult = {
   blended: number;
 };
 
-const near = (one: Rgb, two: Rgb) =>
-  one.every((part, index) => Math.abs(part - (two[index] ?? 0)) <= 2);
+/** The label over a backdrop pixel, at the label's own alpha. */
+function over(label: Measured, back: Rgb): Rgb {
+  const mix = (front: number, behind: number) =>
+    Math.round(front * label.alpha + behind * (1 - label.alpha));
+  return [
+    mix(label.rgb[0], back[0]),
+    mix(label.rgb[1], back[1]),
+    mix(label.rgb[2], back[2]),
+  ];
+}
 
 /**
- * Draw the gradient, read it back, draw the label over it and read again.
- * Pixels the label left unchanged are backdrop; pixels equal to the label
- * colour are glyph cores; the rest are anti-aliased edges, counted apart.
+ * Draw the gradient and read it back, then draw the label white on black on a
+ * second canvas to find which pixels the glyphs fully cover. Mask pixels at 0
+ * are backdrop, pixels at 255 are glyph cores, and the rest are anti-aliased
+ * edges, counted apart. Each core is scored as the label at its
+ * own alpha over that backdrop pixel, and the canvas is then redrawn with the
+ * real label colour for display.
  */
 function composite(
   element: HTMLCanvasElement,
@@ -67,9 +78,23 @@ function composite(
   context.font = `600 ${Math.round(30 * scale)}px ${font}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
+  const maskCanvas = document.createElement("canvas");
+  maskCanvas.width = w;
+  maskCanvas.height = h;
+  const maskContext = maskCanvas.getContext("2d", { willReadFrequently: true });
+  if (!maskContext) {
+    throw new Error("No 2D canvas context");
+  }
+  maskContext.fillStyle = "black";
+  maskContext.fillRect(0, 0, w, h);
+  maskContext.font = context.font;
+  maskContext.textAlign = "center";
+  maskContext.textBaseline = "middle";
+  maskContext.fillStyle = "white";
+  maskContext.fillText(sample, w / 2, h / 2);
+  const mask = maskContext.getImageData(0, 0, w, h).data;
   context.fillStyle = label.css;
   context.fillText(sample, w / 2, h / 2);
-  const painted = context.getImageData(0, 0, w, h).data;
   const result: BlendResult = {
     glyphMin: Infinity,
     glyphAt: 0,
@@ -86,32 +111,28 @@ function composite(
       backdrop[at + 1] ?? 0,
       backdrop[at + 2] ?? 0,
     ];
-    const ratio = contrastRatio(label.rgb, back);
+    const ratio = contrastRatio(over(label, back), back);
     if (ratio < result.bandMin) {
       result.bandMin = ratio;
       result.bandAt = x / w;
     }
   }
-  for (let at = 0; at < painted.length; at += 4) {
-    const front: Rgb = [
-      painted[at] ?? 0,
-      painted[at + 1] ?? 0,
-      painted[at + 2] ?? 0,
-    ];
+  for (let at = 0; at < mask.length; at += 4) {
+    const coverage = mask[at] ?? 0;
+    if (coverage === 0) {
+      continue;
+    }
+    if (coverage < 255) {
+      result.blended += 1;
+      continue;
+    }
+    result.solid += 1;
     const back: Rgb = [
       backdrop[at] ?? 0,
       backdrop[at + 1] ?? 0,
       backdrop[at + 2] ?? 0,
     ];
-    if (near(front, back)) {
-      continue;
-    }
-    if (!near(front, label.rgb)) {
-      result.blended += 1;
-      continue;
-    }
-    result.solid += 1;
-    const ratio = contrastRatio(label.rgb, back);
+    const ratio = contrastRatio(over(label, back), back);
     if (ratio < result.glyphMin) {
       result.glyphMin = ratio;
       result.glyphAt = ((at / 4) % w) / w;
@@ -142,9 +163,14 @@ function BlendCanvas({ mode, readings }: { mode: Mode; readings: Readings }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const summary = result
-    ? `Lowest under the glyphs ${formatRatio(result.glyphMin)} at ${Math.round(result.glyphAt * 100)}% across, near the ${nearestStop(result.glyphAt)}.`
-    : "Measuring.";
+  const measured = result !== null && Number.isFinite(result.glyphMin);
+  let summary = "Measuring.";
+  if (measured) {
+    summary = `Lowest under the glyphs ${formatRatio(result.glyphMin)} at ${Math.round(result.glyphAt * 100)}% across, near the ${nearestStop(result.glyphAt)}.`;
+  } else if (result) {
+    summary =
+      "Contrast under the glyphs is unavailable: no pixel was fully covered by the label.";
+  }
   return (
     <figure className="grid min-w-0 content-start gap-2" data-blend={mode}>
       <canvas
@@ -159,16 +185,22 @@ function BlendCanvas({ mode, readings }: { mode: Mode; readings: Readings }) {
         {result ? (
           <>
             <span
-              data-blend-min={result.glyphMin.toFixed(2)}
+              data-blend-min={
+                measured ? result.glyphMin.toFixed(2) : "unavailable"
+              }
               className={
-                result.glyphMin < normalText ? "text-destructive" : undefined
+                measured && result.glyphMin < normalText
+                  ? "text-destructive"
+                  : undefined
               }
             >
               {summary}
-              {result.glyphMin < normalText ? ` Below ${normalText}:1.` : ""}
+              {measured && result.glyphMin < normalText
+                ? ` Below ${normalText}:1.`
+                : ""}
             </span>
             <span className="text-muted-foreground">
-              {`Lowest along the whole band ${formatRatio(result.bandMin)} at ${Math.round(result.bandAt * 100)}%. ${result.solid} solid glyph pixels measured; ${result.blended} anti-aliased edge pixels left out.`}
+              {`Lowest along the whole band ${Number.isFinite(result.bandMin) ? formatRatio(result.bandMin) : "unavailable"} at ${Math.round(result.bandAt * 100)}%. ${result.solid} solid glyph pixels measured; ${result.blended} anti-aliased edge pixels left out.`}
             </span>
           </>
         ) : (
@@ -187,7 +219,7 @@ export function Blends({ readings }: { readings: Readings }) {
         {blendStops.map((stop) => stop.name).join(" to ")}, all measured in the
         edited scope. The canvas is read once without the label and once with
         it, and every pixel the label fully covers is compared with the backdrop
-        beneath it.
+        beneath it, with the label at its own alpha over that pixel.
       </p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {modes.map((mode) => (

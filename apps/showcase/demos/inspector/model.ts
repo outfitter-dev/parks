@@ -86,6 +86,19 @@ export function seedValues(graph: TokenGraph): Map<string, string> {
   return values;
 }
 
+/**
+ * Seeds a preset may leave unset. compileTheme writes them only when the
+ * primary follows the brand; "initial" and absent mean the same thing.
+ */
+export const optionalSeeds = [
+  "--primary-seed",
+  "--primary-foreground-seed",
+  "--primary-hover-seed",
+] as const;
+
+/** The preset styles.css applies when an app sets no seeds. */
+export const defaultPreset: PresetId = "outfitter";
+
 /** Scopes whose declarations the browser computes once, on the root. */
 function rootComputed(scope: string): boolean {
   return scope === ":root" || scope === "@theme" || scope === "@theme static";
@@ -104,17 +117,25 @@ export function scopeCss(
   seeds: ReadonlyMap<string, string>,
   mode: Mode
 ): string {
+  // A preset that leaves the optional seeds out still has to clear them here,
+  // or the page's own theme would leak into the scope through inheritance.
+  const values = new Map<string, string>([
+    ...optionalSeeds
+      .filter((name) => !seeds.has(name))
+      .map((name): [string, string] => [name, "initial"]),
+    ...seeds,
+  ]);
   const restated = new Map<string, string>();
-  for (const seed of seeds.keys()) {
+  for (const seed of values.keys()) {
     for (const name of dependentsOf(graph, seed)) {
       const definition = definitionFor(graph, name, { mode });
-      if (definition && !seeds.has(name) && rootComputed(definition.scope)) {
+      if (definition && !values.has(name) && rootComputed(definition.scope)) {
         restated.set(name, definition.value);
       }
     }
   }
   const body = declarations({
-    ...Object.fromEntries(seeds),
+    ...Object.fromEntries(values),
     ...Object.fromEntries(restated),
   });
   return `[data-inspector-scope="${id}"] {\n${body}\n}`;
@@ -207,21 +228,46 @@ export function expand(
   return out + value.slice(at);
 }
 
-/** Seeds that differ from the preset: the smallest override set. */
-export function smallestOverrides(
-  preset: ReadonlyMap<string, string>,
-  edited: ReadonlyMap<string, string>
-): [string, string][] {
-  return [...edited].filter(([name, value]) => preset.get(name) !== value);
+function effective(
+  seeds: ReadonlyMap<string, string>,
+  name: string
+): string | undefined {
+  const value = seeds.get(name);
+  return value === "initial" ? undefined : value;
 }
 
-/** The override set as CSS ready to paste after the Parks stylesheet. */
+/**
+ * Seeds whose value differs between a baseline and an edited theme: the
+ * smallest override set. A seed the baseline sets and the edit leaves out is
+ * cleared with "initial".
+ */
+export function smallestOverrides(
+  baseline: ReadonlyMap<string, string>,
+  edited: ReadonlyMap<string, string>
+): [string, string][] {
+  const names = [...new Set([...edited.keys(), ...baseline.keys()])];
+  return names.flatMap((name): [string, string][] => {
+    const value = effective(edited, name);
+    if (effective(baseline, name) === value) {
+      return [];
+    }
+    return [[name, value ?? "initial"]];
+  });
+}
+
+/**
+ * The override set as CSS to paste after the Parks stylesheet. It is a delta
+ * against the Outfitter defaults styles.css ships, so it carries a preset's
+ * own seeds as well as any edits.
+ */
 export function exportCss(overrides: readonly [string, string][]): string {
   if (overrides.length === 0) {
-    return "/* No seeds differ from the preset. */\n";
+    return "/* No seeds differ from the Outfitter defaults. */\n";
   }
-  return `/* Paste after @outfitter/parks/styles.css. .light and .dark are listed
-   because Parks restates mode-derived roles on them. */
+  return `/* Paste after @outfitter/parks/styles.css. This is a delta against the
+   Outfitter defaults that stylesheet ships, so it needs nothing else.
+   .light and .dark are listed because Parks restates mode-derived roles
+   on them. */
 :root,
 .light,
 .dark {
