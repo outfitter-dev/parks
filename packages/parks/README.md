@@ -116,6 +116,19 @@ For those cases, test the rendered composition in the consuming app.
 3. Compare the two final sRGB pixels with `contrastRatio` from `@outfitter/parks/rules/contrast`. Sweep the area behind the label at each supported crop and keep the lowest ratio and its location. An average can hide disappearing text.
 4. Save the fixture and worst-case capture with the review. If the background can vary without bounds, use a controlled backing surface or remove the blend from the text. A passing sample cannot guarantee arbitrary content.
 
+## Find components and trace colours (experimental)
+
+Three commands answer questions from the installed package's own source, theme and guides. They are meant for people and coding agents choosing what to build with, and print JSON with `--json`.
+
+```sh
+bunx parks search "empty results"           # components and guide sections for a task
+bunx parks inspect button                   # exports, variants, states, colour roles and guides
+bunx parks why bg-tone --tone brand         # trace a class or role back to the theme seeds
+bunx parks why --color-brand-500            # what a seed reaches
+```
+
+`parks why` follows the stylesheet's structure: which role reads which, and which seeds a role depends on. It does not resolve colours or measure contrast; run `parks contrast` on your compiled CSS for that. Search ranks by shared words, so a task described in different words can miss a component; `parks inspect` with a name is exact. The output shape may change before 1.0.
+
 ## Lint React components with Oxlint
 
 Load the Parks plugin in an app that uses the component package. This example uses Oxlint 1.95 and enables warnings on JSX and TSX files. Adjust the file patterns to cover your app's screens and compositions.
