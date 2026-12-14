@@ -16,6 +16,7 @@ import type { PresetId } from "@outfitter/parks/lib/theme";
 import type { ReactNode } from "react";
 
 import { Affected } from "./affected";
+import { BlendLab } from "./blend-lab-view";
 import { Blends } from "./blends";
 import { Compare } from "./compare";
 import { ContrastNotes } from "./contrast-notes";
@@ -129,6 +130,13 @@ export function InspectorApp({ data }: { data: InspectorData }) {
         description="Auto uses the shipped colours. Light and Dark keep a fixed label and adjust the fill along the palette only when needed for 4.5:1 contrast."
       >
         <ForegroundView graph={graphs.base} />
+      </Panel>
+      <Panel
+        id="blend-lab"
+        title="Button blend lab"
+        description="Compare ink treatments on the same solid brand fill. See how far the background has to move to keep both states readable."
+      >
+        <BlendLab graph={graphs.base} readings={readings} />
       </Panel>
       <Panel
         id="trace"

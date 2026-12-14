@@ -51,15 +51,14 @@ function adjust(
   return original;
 }
 
-export function foregroundSamples(
+export function paletteScope(
   graph: TokenGraph,
   palette: PaletteName,
-  mode: Mode,
-  white: boolean
+  mode: Mode
 ) {
   const brand = definitionFor(graph, "--brand", { mode });
   if (!brand) {
-    return [];
+    return null;
   }
   // Recompute the shipped foreground and hover formulas in an isolated mode
   // scope. Neither the page theme nor the inspector's draft seeds are inputs.
@@ -77,6 +76,19 @@ export function foregroundSamples(
   scope.style.setProperty("--brand", brand.value);
   scope.style.setProperty("--brand-hover-seed", "initial");
   document.body.append(scope);
+  return scope;
+}
+
+export function foregroundSamples(
+  graph: TokenGraph,
+  palette: PaletteName,
+  mode: Mode,
+  white: boolean
+) {
+  const scope = paletteScope(graph, palette, mode);
+  if (!scope) {
+    return [];
+  }
   try {
     const original = probe(scope, "var(--brand)");
     const auto = probe(scope, "var(--brand-foreground)");

@@ -19,6 +19,7 @@ import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
 import { paletteNames } from "../packages/parks/src/lib/palette";
+import { checkBlendLab } from "./check-blend-lab";
 import { resolveShowcaseUrl } from "./showcase-server";
 import { waitHydrated } from "./wait-hydrated";
 
@@ -286,6 +287,7 @@ try {
     viewport: { width: 1280, height: 900 },
   });
   await open(page, showcase.url);
+  await checkBlendLab(page);
   await checkLabels(page);
   await open(page, showcase.url);
   const measured = await checkTraces(page);
