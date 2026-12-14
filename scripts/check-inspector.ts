@@ -54,6 +54,25 @@ async function checkScreenFills(page: Page) {
       ?.map((value) => Number(value.slice(0, -2)));
     assert.ok(ratios?.length === 2 && Math.min(...ratios) >= 4.5, text);
   }
+  const unchanged = await cells
+    .filter({ has: page.getByText(/^0% /u) })
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const original = item
+          .closest("[data-screen-palette]")
+          ?.querySelector("h3")
+          ?.textContent?.match(/#[0-9a-f]{6}/u)?.[0];
+        return Boolean(
+          original &&
+          item.textContent?.includes(original) &&
+          item.textContent.includes("ΔE 0.000")
+        );
+      })
+    );
+  assert.ok(
+    unchanged.length > 0 && unchanged.every(Boolean),
+    "Zero adjustment must preserve the original sRGB fill"
+  );
   const orange = panel.locator('[data-screen-palette="orange"]');
   const mix = orange.locator('[data-fill-path="mix"]');
 

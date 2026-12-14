@@ -51,12 +51,11 @@ function* steps(
   const end = side === "Light" ? "black" : "white";
 
   for (let amount = 0; amount <= 100; amount += 1) {
-    const fill = probe(
-      scope,
-      lightnessOnly
-        ? `oklch(from ${original} calc(l * ${100 - amount} / 100) c h)`
-        : `color-mix(in oklab, ${original}, ${end} ${amount}%)`
-    );
+    const candidate = lightnessOnly
+      ? `oklch(from ${original} calc(l * ${100 - amount} / 100) c h)`
+      : `color-mix(in oklab, ${original}, ${end} ${amount}%)`;
+    // A round trip through OKLCH can shift near-neutral sRGB bytes even at 0%.
+    const fill = probe(scope, amount === 0 ? original : candidate);
     if (!fill) {
       return;
     }
