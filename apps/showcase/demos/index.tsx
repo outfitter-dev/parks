@@ -36,6 +36,7 @@ import { SettingsExample } from "./examples/settings";
 import { FormsDemo } from "./forms";
 import { HeadersDemo } from "./headers";
 import { IconsDemo } from "./icons";
+import { ThemeInspector } from "./inspector";
 import { OverlaysDemo } from "./overlays";
 import { AnswerQuestionPattern } from "./patterns/answer-question";
 import { EditSettingsPattern } from "./patterns/edit-settings";
@@ -101,4 +102,5 @@ export const demos: Record<string, ComponentType> = {
   "primitives/type": TypeDemo,
   "primitives/shape": ShapeDemo,
   "primitives/icons": IconsDemo,
+  "primitives/inspector": ThemeInspector,
 };

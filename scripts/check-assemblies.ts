@@ -193,6 +193,10 @@ export function acceptedReason(cluster: Cluster): string | undefined {
 const ACCEPTED_RAW_CONTROLS: Readonly<Record<string, string>> = {
   "showcase/demos/compositions.tsx:button":
     "AskProgress renders a clickable segmented progress strip; Progress is non-interactive.",
+  "showcase/demos/inspector/blends.tsx:a":
+    "Inline link to the package README inside a Prose paragraph.",
+  "showcase/demos/inspector/contrast-notes.tsx:a":
+    "Inline link to the package README inside a Prose paragraph.",
   "showcase/demos/content.tsx:a":
     "Inline anchor inside a Prose paragraph demonstrating link styling.",
   "showcase/demos/surfaces/blog.tsx:a":
