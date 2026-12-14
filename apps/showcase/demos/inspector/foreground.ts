@@ -64,6 +64,8 @@ export function foregroundSamples(
   // Recompute the shipped foreground and hover formulas in an isolated mode
   // scope. Neither the page theme nor the inspector's draft seeds are inputs.
   const scope = document.createElement("div");
+  // Neutral shades are root-computed from the preset hue and tint.
+  scope.dataset.inspectorScope = `base-${mode}`;
   scope.className = mode;
   scope.hidden = true;
   for (const step of steps) {

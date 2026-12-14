@@ -50,11 +50,7 @@ function PaletteRow({
     setSamples(foregroundSamples(graph, palette, mode, white));
   }, [graph, palette, mode, white]);
   return (
-    <ScopePanel
-      scope={`labels-${palette}`}
-      mode={mode}
-      className="gap-2 px-1 sm:px-4"
-    >
+    <ScopePanel scope="base" mode={mode} className="gap-2 px-1 sm:px-4">
       <div className="flex items-center justify-between px-2 text-xs font-medium">
         <span className="capitalize">{mode} mode</span>
         <span className="text-muted-foreground">Rest / hover</span>
@@ -172,6 +168,7 @@ export function ForegroundView({ graph }: { graph: TokenGraph }) {
             <span
               aria-hidden="true"
               className="size-3 rounded-full"
+              data-inspector-scope="base-light"
               style={{ backgroundColor: `var(--color-${name}-500)` }}
             />
             {name}

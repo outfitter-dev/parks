@@ -61,9 +61,7 @@ async function checkLabels(page: Page) {
     for (const palette of paletteNames) {
       const group = panel.locator(`[data-label-palette="${palette}"]`);
       for (const mode of ["light", "dark"]) {
-        const row = group.locator(
-          `[data-inspector-scope="labels-${palette}-${mode}"]`
-        );
+        const row = group.locator(`[data-inspector-scope="base-${mode}"]`);
         const choices = await row
           .locator("[data-label-choice]")
           .allTextContents();
@@ -77,6 +75,30 @@ async function checkLabels(page: Page) {
       }
     }
   }
+  // Neutral steps depend on the inspector preset, even when the page
+  // outside the inspector keeps the original theme.
+  const neutral = panel.locator(
+    '[data-label-palette="neutral"] [data-label-choice="Auto"] button'
+  );
+  const fills = () =>
+    neutral.evaluateAll((buttons) =>
+      buttons.map((button) => getComputedStyle(button).backgroundColor)
+    );
+  const initial = await fills();
+  await page.getByText("Linear-like", { exact: true }).first().click();
+  await page.waitForFunction((previous) => {
+    const buttons = document.querySelectorAll(
+      '[data-label-palette="neutral"] [data-label-choice="Auto"] button'
+    );
+    return (
+      buttons.length === 2 &&
+      [...buttons].every(
+        (button, index) =>
+          getComputedStyle(button).backgroundColor !== previous[index]
+      )
+    );
+  }, initial);
+
   console.log(
     `Label comparison: ${paletteNames.length} palettes, both modes, near-white, white and pinned hover passed.`
   );
