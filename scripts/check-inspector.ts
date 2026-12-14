@@ -34,6 +34,56 @@ async function open(page: Page, url: string) {
   await page.locator("[data-state-row]").first().waitFor();
 }
 
+async function checkScreenFills(page: Page) {
+  const panel = page.locator('[data-inspector-panel="screen-fills"]');
+  const cells = panel.locator("[data-fill-path]");
+  await cells.nth(paletteNames.length * 2 - 1).waitFor();
+  assert.deepEqual(
+    await panel
+      .locator("[data-screen-palette]")
+      .evaluateAll((rows) =>
+        rows.map(
+          (row) => row instanceof HTMLElement && row.dataset.screenPalette
+        )
+      ),
+    [...paletteNames]
+  );
+  for (const text of await cells.allInnerTexts()) {
+    const ratios = text
+      .match(/[0-9.]+:1/gu)
+      ?.map((value) => Number(value.slice(0, -2)));
+    assert.ok(ratios?.length === 2 && Math.min(...ratios) >= 4.5, text);
+  }
+  const orange = panel.locator('[data-screen-palette="orange"]');
+  const mix = orange.locator('[data-fill-path="mix"]');
+
+  const fill = () => mix.getByText(/^#/u).textContent();
+  const rest = await fill();
+  assert.ok(rest);
+  await page
+    .locator('[data-blend-result="screen"]')
+    .getByText(rest, { exact: true })
+    .first()
+    .waitFor();
+  const [mixed, adjusted] = await orange.getByText(/^C /u).allTextContents();
+  assert.ok(Number(adjusted?.slice(2)) > Number(mixed?.slice(2)));
+  assert.equal(
+    await panel
+      .locator('[data-screen-palette="neutral"]')
+      .getByText(/^0%/u)
+      .count(),
+    2
+  );
+  const hover = panel.getByRole("button", { name: "Show hover fills" });
+  await hover.click();
+  assert.notEqual(await fill(), rest);
+  await hover.click();
+  assert.equal(await fill(), rest);
+  console.log(
+    "Screen fills: both paths across all palettes, chroma, unchanged neutral and hover passed."
+  );
+}
+
 async function checkLabels(page: Page) {
   const panel = page.locator('[data-inspector-panel="labels"]');
   const orange = panel.locator('[data-label-palette="orange"]');
@@ -42,6 +92,7 @@ async function checkLabels(page: Page) {
     preview.evaluate((button) => getComputedStyle(button).backgroundColor);
   await preview.waitFor();
   const rest = await fill();
+  assert.ok(rest);
   await preview.hover();
   const hover = await fill();
   assert.notEqual(hover, rest);
@@ -287,6 +338,7 @@ try {
     viewport: { width: 1280, height: 900 },
   });
   await open(page, showcase.url);
+  await checkScreenFills(page);
   await checkBlendLab(page);
   await checkLabels(page);
   await open(page, showcase.url);

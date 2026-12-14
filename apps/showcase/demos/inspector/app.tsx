@@ -26,6 +26,7 @@ import { MeasureScopes } from "./measure-scopes";
 import { defaultPreset, modes, presetIds, presetLabel } from "./model";
 import type { InspectorData } from "./model";
 import { ScopePanel } from "./preview";
+import { ScreenFills } from "./screen-fills";
 import { SeedEditor } from "./seed-editor";
 import { StatesView } from "./states-view";
 import { TraceTabs } from "./trace-tabs";
@@ -137,6 +138,13 @@ export function InspectorApp({ data }: { data: InspectorData }) {
         description="Compare ink treatments on the same solid brand fill. See how far the background has to move to keep both states readable."
       >
         <BlendLab graph={graphs.base} readings={readings} />
+      </Panel>
+      <Panel
+        id="screen-fills"
+        title="Lightness or black mix?"
+        description="Screen at 95% with light theme ink. Each method stops at the first 1% step that reaches 4.5:1 at rest and on hover."
+      >
+        <ScreenFills graph={graphs.base} readings={readings} />
       </Panel>
       <Panel
         id="trace"

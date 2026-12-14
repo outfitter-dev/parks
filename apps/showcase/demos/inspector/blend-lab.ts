@@ -18,8 +18,14 @@ export type Blend = (typeof blends)[number];
 export type Strategy = "Auto" | "Light" | "Dark";
 export type Inks = { Light: string; Dark: string };
 
-type Step = { fill: Rgb; hover: Rgb; amount: number; distance: number };
-type Ramp = { source: string; side: keyof Inks; steps: Step[] };
+type Step = {
+  fill: Rgb;
+  hover: Rgb;
+  amount: number;
+  distance: number;
+  chroma: number;
+};
+type Ramp = { source: string; side: keyof Inks; steps: Iterable<Step> };
 
 // Measure the actual sRGB swatches, including gamut mapping and byte rounding.
 function lab(scope: HTMLElement, hex: string) {
@@ -31,9 +37,51 @@ function lab(scope: HTMLElement, hex: string) {
   return value.slice(6, -1).split(/\s+/u).map(Number);
 }
 
-// Build the two ramps once per palette and ink. Moving the opacity slider
-// then only needs to composite the cached solid colours.
-export function ramps(graph: TokenGraph, palette: PaletteName, inks: Inks) {
+// Both paths use the same fractional lightness reduction. Only the mix
+// scales chroma too. Measure after the browser converts to sRGB.
+function* steps(
+  scope: HTMLElement,
+  original: string,
+  start: number[],
+  side: keyof Inks,
+  source: string,
+  lightnessOnly = false
+): Generator<Step> {
+  scope.style.setProperty("--brand-foreground", source);
+  const end = side === "Light" ? "black" : "white";
+
+  for (let amount = 0; amount <= 100; amount += 1) {
+    const fill = probe(
+      scope,
+      lightnessOnly
+        ? `oklch(from ${original} calc(l * ${100 - amount} / 100) c h)`
+        : `color-mix(in oklab, ${original}, ${end} ${amount}%)`
+    );
+    if (!fill) {
+      return;
+    }
+    scope.style.setProperty("--brand", fill.hex);
+    const hover = probe(scope, "var(--brand-hover)");
+    if (!hover) {
+      return;
+    }
+    const actual = lab(scope, fill.hex);
+    const distance = Math.hypot(...actual.map((x, i) => x - (start[i] ?? 0)));
+    yield {
+      fill: fill.rgb,
+      hover: hover.rgb,
+      amount,
+      distance,
+      chroma: Math.hypot(...actual.slice(1)),
+    };
+  }
+}
+
+function withPalette<T>(
+  graph: TokenGraph,
+  palette: PaletteName,
+  read: (scope: HTMLElement, original: string, start: number[]) => T[]
+): T[] {
   const scope = paletteScope(graph, palette, "light");
   if (!scope) {
     return [];
@@ -47,34 +95,55 @@ export function ramps(graph: TokenGraph, palette: PaletteName, inks: Inks) {
     if (start.length !== 3 || !start.every(Number.isFinite)) {
       return [];
     }
-    return (["Light", "Dark"] as const).map((side): Ramp => {
-      const source = inks[side];
-      scope.style.setProperty("--brand-foreground", source);
-      const end = side === "Light" ? "black" : "white";
-      const steps: Step[] = [];
-      for (let amount = 0; amount <= 100; amount += 1) {
-        const fill = probe(
-          scope,
-          `color-mix(in oklab, ${original.hex}, ${end} ${amount}%)`
-        );
-        if (!fill) {
-          return { source, side, steps: [] };
-        }
-        scope.style.setProperty("--brand", fill.hex);
-        const hover = probe(scope, "var(--brand-hover)");
-        if (!hover) {
-          return { source, side, steps: [] };
-        }
-        const distance = Math.hypot(
-          ...lab(scope, fill.hex).map((x, i) => x - (start[i] ?? 0))
-        );
-        steps.push({ fill: fill.rgb, hover: hover.rgb, amount, distance });
-      }
-      return { source, side, steps };
-    });
+    return read(scope, original.hex, start);
   } finally {
     scope.remove();
   }
+}
+
+// Build the two ramps once per palette and ink. Moving the opacity slider
+// then only needs to composite the cached solid colours.
+export function ramps(graph: TokenGraph, palette: PaletteName, inks: Inks) {
+  return withPalette(graph, palette, (scope, original, start) =>
+    (["Light", "Dark"] as const).map((side): Ramp => ({
+      side,
+      source: inks[side],
+      steps: [...steps(scope, original, start, side, inks[side])],
+    }))
+  );
+}
+
+export const screenOpacity = 95;
+
+export function screenFills(
+  graph: TokenGraph,
+  palette: PaletteName,
+  source: string,
+  target: number
+) {
+  return withPalette(graph, palette, (scope, original, start) =>
+    // A single fixed mode needs only the steps up to the first pass.
+    [false, true].flatMap((lightnessOnly) => {
+      const ramp: Ramp = {
+        side: "Light",
+        source,
+        steps: steps(scope, original, start, "Light", source, lightnessOnly),
+      };
+      const results = compare(
+        [ramp],
+        "Light",
+        ["screen"],
+        screenOpacity,
+        target,
+        true
+      );
+      return results.map((result) => ({
+        ...result,
+        lightnessOnly,
+        originalChroma: Math.hypot(...start.slice(1)),
+      }));
+    })
+  );
 }
 
 function pixel(
@@ -115,6 +184,7 @@ function measure(
     side: ramp.side,
     amount: step.amount,
     distance: step.distance,
+    chroma: step.chroma,
   };
 }
 type Sample = ReturnType<typeof measure>;
@@ -131,11 +201,7 @@ export function compare(
   canvas.width = 1;
   canvas.height = 1;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (
-    !ctx ||
-    ranges.length !== 2 ||
-    ranges.some((range) => !range.steps.length)
-  ) {
+  if (!ctx || !ranges.length) {
     return [];
   }
   return selected.flatMap((blend) => {
