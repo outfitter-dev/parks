@@ -45,6 +45,7 @@
     "check:conversation": "bun scripts/check-conversation.ts",
     "check:brand-hover": "bun scripts/check-brand-hover.ts",
     "check:data-table": "bun scripts/check-data-table.ts",
+    "check:collection": "bun scripts/check-collection.ts",
     "check:rendered": "bun scripts/check-rendered.ts",
     "report:visual": "bun scripts/visual-report.ts",
     "ui:glyphs": "bun scripts/glyph-offsets.tsx",
