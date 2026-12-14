@@ -23,6 +23,8 @@ See [`packages/parks/README.md`](packages/parks/README.md) for theming, the Park
 
 `bun run check:rendered` requires every preset to pass `bun run check:contrast`. The default is 4.5:1. For an intentional exception, review the measured pair and its reason in `contrast-exceptions/<preset-id>.json` (for example, `contrast-exceptions/linear.json`). Use the [package exception format](packages/parks/README.md#intentional-contrast-exceptions). There is no global bypass. Check [blended backgrounds](packages/parks/README.md#blends-and-variable-backgrounds) in the rendered composition as well.
 
+To see what a change does to the showcase, build both checkouts (`bun run build`) and run `bun run report:visual --base <other checkout>`. It captures every section in light and dark, resting, hovered and focused, and writes `visual-report/report.md` with before, after and diff images grouped by page and section. Each change lists the slots whose resolved colour, shadow, border or size moved (measured) and the components, utilities or tokens that probably caused it (inferred). Inference comes from the token graph and reads component files only, so a class kept in a shared helper under `src/lib` shows up as measured but not inferred. The report takes about 95 seconds for the full showcase and never fails a build.
+
 Read [Building UI with Parks](docs/authoring.md) for composing screens from shared primitives and verifying their behavior. Consumer agent instructions can reference this guide.
 
 ## Registry
