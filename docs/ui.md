@@ -180,6 +180,10 @@ The React exports keep their Parks names; SDK parts use SDK slot names (for exam
 - **Prose.** Our own wrapper for rendered Markdown, after shadcn's Typography page (which ships no component). `size="sm"` tightens it for cards and bubbles. Long-form text only.
 - **Utilities.** `styles/shadcn-utilities.css` holds the small shadcn utility classes these components expect; `globals.css` imports it.
 
+### Charts
+
+`Chart` from `@outfitter/parks/components/chart` draws one numeric series in supplied order with equally spaced category labels. Supply `label`, `data` entries with `label` and finite `value`, and optionally `valueLabel`, `formatValue` and `tone`. The scale includes zero, supports negative values and keeps single-point and flat series visible. It aligns to the Card text column when placed directly in `CardContent`. Empty data shows a message. Use a descriptive label and explain the unit in `valueLabel`; the native **View data** disclosure exposes every exact value without relying on color, hover or a pointer. This is a category trend, so dates with unequal intervals need another visualization. The dashboard example demonstrates switching periods.
+
 ## Icons
 
 Solar (`@solar-icons/react`) is the only icon library. Import each icon on its own from a style subpath, never from the package root:

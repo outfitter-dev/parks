@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@outfitter/parks/components/card";
+import { Chart } from "@outfitter/parks/components/chart";
 import {
   Progress,
   ProgressLabel,
@@ -108,6 +109,12 @@ const stats: Record<Range, { label: string; value: string; note: string }[]> = {
     { label: "Occupancy", value: "69%", note: "Peak in July" },
     { label: "Cancellations", value: "133", note: "3.6% of bookings" },
   ],
+};
+
+const trend = {
+  "7d": { unit: "Day", values: [32, 41, 38, 45, 54, 57, 45] },
+  "30d": { unit: "Week", values: [270, 308, 335, 371] },
+  "90d": { unit: "Month", values: [1102, 1284, 1320] },
 };
 
 const occupancy: Record<Range, number[]> = {
@@ -222,6 +229,23 @@ export function DashboardExample() {
               <Stat key={stat.label} {...stat} />
             ))}
           </dl>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Booking trend</CardTitle>
+              <CardDescription>{ranges[range]}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Chart
+                label="Bookings over time"
+                valueLabel="Bookings"
+                data={trend[range].values.map((value, index) => ({
+                  label: `${trend[range].unit} ${index + 1}`,
+                  value,
+                }))}
+              />
+            </CardContent>
+          </Card>
 
           <div className="grid gap-6 @4xl:grid-cols-[1fr_2fr]">
             <Card>
