@@ -1,5 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -653,5 +661,68 @@ describe("repeated class groups", () => {
         `No source files found in ${empty}. Pass paths containing .ts, .tsx, .js or .jsx files.`,
       ],
     });
+  });
+  it("reports missing explicit targets and still checks valid roots", () => {
+    const repo = path.join(import.meta.dirname, "..");
+    const cli = path.join(repo, "packages/parks/src/rules/cli.ts");
+    const missing = path.join(repo, "test/missing-check-target");
+    const valid = path.join(repo, "apps/showcase/demos/examples");
+    for (const targets of [[missing], [missing, valid]]) {
+      const text = spawnSync(process.execPath, [cli, "check", ...targets], {
+        encoding: "utf8",
+      });
+      expect(text.status).toBe(1);
+      expect(text.stderr).toContain(`Target does not exist: ${missing}`);
+      expect(text.stderr).toContain("Check the path");
+      expect(text.stderr).not.toContain("statSync");
+      const json = spawnSync(
+        process.execPath,
+        [cli, "check", ...targets, "--json"],
+        { encoding: "utf8" }
+      );
+      expect(json.status).toBe(1);
+      expect(json.stderr).toBe("");
+      const report: { files: number; errors: string[] } = JSON.parse(
+        json.stdout
+      );
+      expect(report.errors).toContain(
+        `Target does not exist: ${missing}. Check the path or pass an existing source file or directory.`
+      );
+      if (targets.length === 1) {
+        expect(report.files).toBe(0);
+      } else {
+        expect(report.files).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("preserves valid files, combined empty directories and omitted default roots", () => {
+    const cli = path.join(
+      import.meta.dirname,
+      "../packages/parks/src/rules/cli.ts"
+    );
+    const work = mkdtempSync(path.join(tmpdir(), "parks-targets-"));
+    try {
+      mkdirSync(path.join(work, "src"));
+      mkdirSync(path.join(work, "empty"));
+      writeFileSync(
+        path.join(work, "src/good.tsx"),
+        '<div className="text-foreground" />'
+      );
+      for (const targets of [[], ["src/good.tsx"], ["empty", "src"]]) {
+        const result = spawnSync(
+          process.execPath,
+          [cli, "check", "--json", ...targets],
+          { cwd: work, encoding: "utf8" }
+        );
+        expect(result.status).toBe(0);
+        expect(JSON.parse(result.stdout)).toMatchObject({
+          files: 1,
+          errors: [],
+          problems: [],
+        });
+      }
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
   });
 });

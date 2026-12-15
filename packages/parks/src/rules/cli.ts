@@ -103,6 +103,29 @@ function parseCheckArgs(args: readonly string[]): {
   };
 }
 
+function resolveCheckTargets(targets: readonly string[]) {
+  const roots = targets.length > 0 ? targets : ["src", "app", "components"];
+  const errors: string[] = [];
+  const sources = new Set<string>();
+  for (const target of roots) {
+    if (!existsSync(target)) {
+      if (targets.length > 0) {
+        errors.push(
+          `Target does not exist: ${target}. Check the path or pass an existing source file or directory.`
+        );
+      }
+      continue;
+    }
+    for (const file of files(target)) {
+      sources.add(file);
+    }
+  }
+  if (sources.size === 0 && errors.length === 0) {
+    errors.push(emptyScanMessage(targets));
+  }
+  return { targetFiles: [...sources].toSorted(), errors };
+}
+
 function check(args: readonly string[]) {
   let parsed: ReturnType<typeof parseCheckArgs>;
   try {
@@ -112,11 +135,7 @@ function check(args: readonly string[]) {
     return 2;
   }
 
-  const roots =
-    parsed.targets.length > 0
-      ? parsed.targets
-      : ["src", "app", "components"].filter((dir) => existsSync(dir));
-  const targetFiles = [...new Set(roots.flatMap(files))].toSorted();
+  const { targetFiles, errors } = resolveCheckTargets(parsed.targets);
   const sources = targetFiles.map((file) => ({
     file,
     content: readFileSync(file, "utf8"),
@@ -136,7 +155,6 @@ function check(args: readonly string[]) {
   }
 
   const advisories = findRepeatedClassGroups(sources, parsed.options);
-  const emptyMessage = emptyScanMessage(parsed.targets);
 
   if (parsed.json) {
     console.log(
@@ -145,17 +163,19 @@ function check(args: readonly string[]) {
           files: targetFiles.length,
           problems,
           advisories,
-          errors: targetFiles.length === 0 ? [emptyMessage] : [],
+          errors,
         },
         null,
         2
       )
     );
-    return targetFiles.length === 0 || problems.length > 0 ? 1 : 0;
+    return errors.length > 0 || problems.length > 0 ? 1 : 0;
   }
 
+  for (const error of errors) {
+    console.error(`parks check: ${error}`);
+  }
   if (targetFiles.length === 0) {
-    console.error(`parks check: ${emptyMessage}`);
     console.log("parks check: 0 files checked");
     return 1;
   }
@@ -180,7 +200,7 @@ function check(args: readonly string[]) {
       ? ""
       : ` (${advisories.length} advisory repeated class group${advisories.length === 1 ? "" : "s"})`;
   console.log(`parks check: ${fileSummary}, ${problemSummary}${advisoryNote}`);
-  return problems.length === 0 ? 0 : 1;
+  return errors.length === 0 && problems.length === 0 ? 0 : 1;
 }
 
 async function contrast(args: string[]) {
