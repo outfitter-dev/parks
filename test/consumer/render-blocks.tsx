@@ -8,6 +8,7 @@ import {
   SidebarRail,
 } from "./components/parks/app-shell/app-sidebar";
 import type { AppNavigation } from "./components/parks/app-shell/app-sidebar";
+import { TopBarFrame } from "./components/parks/app-shell/top-bar";
 import { CodeBlock } from "./components/parks/code-block/code-block";
 import { QuestionnaireQueue } from "./components/parks/questionnaire-queue/questionnaire-queue";
 import { QuestionnaireForm } from "./components/parks/questionnaire/questionnaire";
@@ -40,6 +41,10 @@ const linked: AppNavigation = {
       solid: Icon,
       href: "/admin",
     },
+  ],
+  section: <p>Saved trails</p>,
+  footerItems: [
+    { id: "help", label: "Help", icon: Icon, solid: Icon, href: "/help" },
   ],
   account: "Muir",
   accountHref: "/account",
@@ -105,6 +110,20 @@ const renders: [string, string, string[], string[]?][] = [
     ["Install", "Copy"],
   ],
   [
+    "app-shell top bar",
+    renderToStaticMarkup(
+      <TopBarFrame
+        navigation={linked}
+        place="home"
+        search={<input aria-label="Search places" />}
+        actions={<button type="button">Account</button>}
+      >
+        <h1>Home</h1>
+      </TopBarFrame>
+    ),
+    ["Sequoia", "Main", "Search places", "Account", 'aria-current="page"'],
+  ],
+  [
     "app-shell",
     renderToStaticMarkup(
       <AppFrame
@@ -128,6 +147,7 @@ const renders: [string, string, string[], string[]?][] = [
       'data-app-link="" href="/home"',
       'data-app-link="" href="/admin"',
       'data-app-link="" href="/account"',
+      'data-app-link="" href="/help"',
       "min-h-svh",
     ],
     ["Search", 'href="#"', "min-h-160"],
@@ -146,6 +166,7 @@ const renders: [string, string, string[], string[]?][] = [
       'data-app-link="" href="/home"',
       'data-app-link="" href="/admin"',
       'data-app-link="" href="/account"',
+      'data-app-link="" href="/help"',
     ],
     ["Search", 'href="#"'],
   ],
@@ -164,6 +185,7 @@ const renders: [string, string, string[], string[]?][] = [
       'data-app-link="" href="/home"',
       'data-app-link="" href="/admin"',
       'data-app-link="" href="/account"',
+      'data-app-link="" href="/help"',
     ],
     ["Search", 'href="#"'],
   ],

@@ -29,6 +29,7 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@outfitter/parks/components/field";
+import { Footnote } from "@outfitter/parks/components/footnote";
 import { Input } from "@outfitter/parks/components/input";
 import {
   RadioGroup,
@@ -47,7 +48,7 @@ import { LockKeyholeIcon } from "@solar-icons/react/linear/lock-keyhole";
 import { PaletteIcon } from "@solar-icons/react/linear/palette";
 import { UserIcon } from "@solar-icons/react/linear/user";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { AppFrame } from "../app-frame";
 import type { AppNavigation } from "../app-sidebar";
@@ -111,6 +112,7 @@ const themes = [
 ];
 
 function Profile() {
+  const visibilityNoteId = useId();
   return (
     <Card>
       <CardHeader>
@@ -129,7 +131,11 @@ function Profile() {
           </Field>
           <Field>
             <FieldLabel htmlFor="settings-name">Display name</FieldLabel>
-            <Input id="settings-name" defaultValue="Rachel Carson" />
+            <Input
+              id="settings-name"
+              aria-describedby={visibilityNoteId}
+              defaultValue="Rachel Carson"
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor="settings-handle">Username</FieldLabel>
@@ -147,6 +153,11 @@ function Profile() {
           </Field>
           <TimeZoneSettings />
         </FieldGroup>
+      </CardContent>
+      <CardContent>
+        <Footnote id={visibilityNoteId}>
+          Your profile name appears on public trip reports.
+        </Footnote>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>

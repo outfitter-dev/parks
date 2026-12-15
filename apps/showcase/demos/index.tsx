@@ -38,7 +38,9 @@ import { HeadersDemo } from "./headers";
 import { IconsDemo } from "./icons";
 import { ThemeInspector } from "./inspector";
 import { OverlaysDemo } from "./overlays";
+import { ParticipantMessagesDemo } from "./participant-messages";
 import { AnswerQuestionPattern } from "./patterns/answer-question";
+import { ApproveRequestPattern } from "./patterns/approve-request";
 import { EditSettingsPattern } from "./patterns/edit-settings";
 import { FilterListPattern } from "./patterns/filter-list";
 import { ManageCollectionPattern } from "./patterns/manage-collection";
@@ -56,6 +58,7 @@ import { TrailsSurface } from "./surfaces/trails";
 export const demos: Record<string, ComponentType> = {
   "start/install": InstallDemo,
   "start/registry": RegistryDemo,
+  "patterns/approve-request": ApproveRequestPattern,
   "patterns/edit-settings": EditSettingsPattern,
   "patterns/answer-question": AnswerQuestionPattern,
   "patterns/filter-list": FilterListPattern,
@@ -90,7 +93,12 @@ export const demos: Record<string, ComponentType> = {
   "components/table": TableDemo,
   "components/data-table": DataTableDemo,
   "components/questionnaire": QuestionnaireDemo,
-  "components/trace": TraceDemo,
+  "components/trace": () => (
+    <>
+      <ParticipantMessagesDemo />
+      <TraceDemo />
+    </>
+  ),
   "components/attachment": AttachmentDemo,
   "components/resizable": ResizableDemo,
   "components/prose": ProseDemo,

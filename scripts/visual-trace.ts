@@ -222,6 +222,19 @@ export function explain(
       });
     }
   }
+  for (const utility of changes.utilities) {
+    const direct = parks.catalog.filter((entry) =>
+      entry.utilities.includes(utility)
+    );
+    for (const entry of componentsInheriting(parks.catalog, direct)) {
+      if (present.has(entry.name) && !present.has(entry.through)) {
+        causes.push({
+          kind: "inferred",
+          text: `${entry.name} inherits changed ${utility} through ${entry.through}`,
+        });
+      }
+    }
+  }
   for (const token of changes.tokens) {
     const reached = componentsAffectedBy(parks.catalog, parks.graph, token)
       .map((entry) => entry.name)

@@ -180,6 +180,10 @@ The React exports keep their Parks names; SDK parts use SDK slot names (for exam
 - **Prose.** Our own wrapper for rendered Markdown, after shadcn's Typography page (which ships no component). `size="sm"` tightens it for cards and bubbles. Long-form text only.
 - **Utilities.** `styles/shadcn-utilities.css` holds the small shadcn utility classes these components expect; `globals.css` imports it.
 
+### Charts
+
+`Chart` from `@outfitter/parks/components/chart` draws one numeric series in supplied order with equally spaced category labels. Supply `label`, `data` entries with `label` and finite `value`, and optionally `valueLabel`, `formatValue` and `tone`. The scale includes zero, supports negative values and keeps single-point and flat series visible. It aligns to the Card text column when placed directly in `CardContent`. Empty data shows a message. Use a descriptive label and explain the unit in `valueLabel`; the native **View data** disclosure exposes every exact value without relying on color, hover or a pointer. This is a category trend, so dates with unequal intervals need another visualization. The dashboard example demonstrates switching periods.
+
 ## Icons
 
 Solar (`@solar-icons/react`) is the only icon library. Import each icon on its own from a style subpath, never from the package root:
@@ -228,3 +232,7 @@ Use `applyHostTheme` from `@outfitter/parks/lib/host-theme` on a single embedded
 The optional blue treatment uses published [UI palette](https://github.com/openai/apps-sdk-ui/blob/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/styles/variables-primitive.css#L207-L228), [focus and info roles](https://github.com/openai/apps-sdk-ui/blob/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/styles/variables-semantic.css) and [MCP fallback values](https://github.com/openai/mcp-extensions/blob/37f3e8b599ace3bca6bfcf6f7ee3d0df4154e794/typescript/styles.css#L18-L53). These are reference colors. Host personalization can change multiple roles independently. The light primary uses blue 500 for 5.39:1 contrast against white. The dark primary uses a pale blue with dark ink. Verify focus, text and selected states against the actual host surface in each mode.
 
 Unknown properties, resource references, unresolved variable references and missing pairs leave their local roles alone. Host variables can still specify poor color combinations. Keep the original data local to the view and test the rendered result. The [interactive example](https://parks.outfitter.dev/patterns/answer-question) applies a light desktop sample to just the questionnaire.
+
+## Fine print
+
+Use `Footnote` for a short note about a section or action, such as taxes under a total or profile visibility. It renders a muted, small paragraph. Place it directly inside `CardContent` to follow the card title’s text column. Keep spacing between sections in the composition. Use `FieldDescription` for help tied to a field, and associate a relevant note with its control using an `id` and `aria-describedby`. Required instructions and actionable errors need the appropriate field or feedback treatment.

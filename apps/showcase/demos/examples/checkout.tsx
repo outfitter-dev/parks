@@ -25,6 +25,7 @@ import {
   FieldSet,
   FieldTitle,
 } from "@outfitter/parks/components/field";
+import { Footnote } from "@outfitter/parks/components/footnote";
 import { Input } from "@outfitter/parks/components/input";
 import {
   InputGroup,
@@ -60,7 +61,7 @@ import { LockKeyholeIcon } from "@solar-icons/react/linear/lock-keyhole";
 import { MapIcon } from "@solar-icons/react/linear/map";
 import { MinusIcon } from "@solar-icons/react/linear/minus";
 import { TagPriceIcon } from "@solar-icons/react/linear/tag-price";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ComponentType } from "react";
 
 import { Viewport } from "../kit";
@@ -262,6 +263,7 @@ function Details({
 }
 
 function Summary({ shipping }: { shipping: number }) {
+  const totalNoteId = useId();
   const [quantities, setQuantities] = useState<Record<string, number>>({
     pack: 1,
     lamp: 2,
@@ -347,8 +349,13 @@ function Summary({ shipping }: { shipping: number }) {
           <ItemTitle>{money.format(total)}</ItemTitle>
         </Item>
       </ItemGroup>
+      <CardContent>
+        <Footnote id={totalNoteId}>
+          Shipping and taxes are included in the total.
+        </Footnote>
+      </CardContent>
       <CardFooter>
-        <Button size="lg">
+        <Button size="lg" aria-describedby={totalNoteId}>
           <LockKeyholeIcon data-icon="inline-start" />
           Pay {money.format(total)}
         </Button>

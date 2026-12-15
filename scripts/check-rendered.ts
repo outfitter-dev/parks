@@ -109,10 +109,15 @@ const pageConcurrencyEnv: Record<string, string> = process.env
 
 // Ordered longest-first so bounded workers finish with minimal tail latency.
 const checks: CheckSpec[] = [
+  {
+    name: "registry extensions",
+    args: ["scripts/check-registry-extensions.ts", showcase.url],
+  },
   { name: "overlays", args: ["scripts/check-menu-overlays.ts", showcase.url] },
   { name: "brand-hover", args: ["scripts/check-brand-hover.ts", showcase.url] },
   { name: "data-table", args: ["scripts/check-data-table.ts", showcase.url] },
   { name: "inspector", args: ["scripts/check-inspector.ts", showcase.url] },
+  { name: "approval", args: ["scripts/check-approval.ts", showcase.url] },
   { name: "collection", args: ["scripts/check-collection.ts", showcase.url] },
   {
     name: "contrast",
@@ -122,6 +127,7 @@ const checks: CheckSpec[] = [
     name: "conversation",
     args: ["scripts/check-conversation.ts", showcase.url],
   },
+  { name: "top-bar", args: ["scripts/check-top-bar.ts", showcase.url] },
   { name: "navigation", args: ["scripts/check-navigation.ts", showcase.url] },
   {
     name: "questionnaire",

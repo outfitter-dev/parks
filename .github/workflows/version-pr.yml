@@ -121,4 +121,4 @@ jobs:
           # runs CI on its proposed merge before squash-merging under the main ruleset.
           gh api graphql -f id="$node_id" -f sha="$SHA" \
             -f query='mutation($id: ID!, $sha: GitObjectID!) { enqueuePullRequest(input: {pullRequestId: $id, expectedHeadOid: $sha}) { mergeQueueEntry { id } } }' >/dev/null
-          echo "Queued #$number at $SHA. After queue CI and merge, Release stages it on npm for 2FA approval." >> "$GITHUB_STEP_SUMMARY"
+          echo "Queued #$number at $SHA. After the merge, the Release workflow checks the version and creates a GitHub release. Publishing to npm requires separate authorization through Forge." >> "$GITHUB_STEP_SUMMARY"

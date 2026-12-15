@@ -79,7 +79,7 @@ By default the host supplies focus, info and inverse colors where available. Pas
 
 ## Check your UI against the Parks rules
 
-The package ships a `parks` command. Add it to your checks:
+The package ships a `parks` command. Follow the [application adoption guide](https://github.com/outfitter-dev/parks/blob/main/docs/adopting-checks.md) to establish coverage, reduce an existing warning baseline and run contrast checks in CI. Add it to your checks:
 
 ```sh
 bunx parks check            # scans ./src, ./app and ./components
@@ -181,3 +181,11 @@ Load the Parks plugin in an app that uses the component package. This example us
 These checks read JSX and statically recognizable class names. Use the rendered accessibility tree to verify buttons whose labels come from other components or runtime data.
 
 The rules were inspired by [Outtrue](https://github.com/jakubkrehel/outtrue). Run `oxlint` for these JSX checks and `parks check` for Parks' theme rules.
+
+## Conversations with participants
+
+`Message from="participant" author="John Muir"` displays the author's name beside optional `avatar`, `metadata` and `actions` slots. Use `metadata` for a native `time` and any labels, and `actions` for named reaction buttons with `aria-pressed`. The avatar is decorative because the visible author already identifies the speaker. Keep interactive controls outside the avatar. Existing `you` bubbles and rich `agent` messages retain their layout.
+
+`MessageComposer` takes a required accessible `label`, controlled `value`, `onValueChange` and a form `onSubmit`. Prevent the form's default submission when handling it in JavaScript. Command/Control + Enter submits, Enter inserts a line, and composition input never submits through the shortcut. Empty drafts and `pending` or `disabled` composers cannot submit. `pending` preserves the draft as read-only and disables Send. Focus moves to the draft before the callback runs so disabling Send keeps a stable focus target.
+
+Supply mention or attachment controls in `actions`. The caller owns suggestion matching, keyboard behavior, insertion, rendering mention markup and persistence. Treat mention names as text. Preserve the draft on failure, show one named error or status using the action-feedback convention, and clear only after successful persistence. The composer never starts a request or announces completion itself. The [participants example](https://parks.outfitter.dev/components/trace) demonstrates caller-owned reactions, mention insertion and submission.

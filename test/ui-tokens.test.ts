@@ -148,6 +148,41 @@ describe("nested utility rules", () => {
 });
 
 describe("component map", () => {
+  it("reads only the imported helper values, including their local and shared dependencies", () => {
+    const [entry] = readCatalog(
+      [
+        {
+          path: "src/components/menu.tsx",
+          text: `
+        import type { Size } from "#lib/size";
+        import { row as item, type Row } from '#lib/row';
+        export const menu = item;
+      `,
+        },
+      ],
+      fixture,
+      [
+        {
+          path: "src/lib/row.ts",
+          text: `
+          import { base as shared } from "#lib/base";
+          const local = "hover:text-surface";
+          export const row = [shared, local].join(" ");
+          export const other = "focus:pick";
+        `,
+        },
+        { path: "src/lib/base.ts", text: 'export const base = "bg-tone";' },
+        { path: "src/lib/size.ts", text: 'export const Size = "pick";' },
+      ]
+    );
+    expect(entry?.classes.map((use) => use.className).toSorted()).toEqual([
+      "bg-tone",
+      "hover:text-surface",
+    ]);
+    expect(entry?.helpers).toEqual(["row"]);
+    expect(entry?.roles).toEqual(["--color-surface", "--color-tone"]);
+  });
+
   it("splits variants without breaking brackets", () => {
     expect(splitVariants("data-[a=b:c]:hover:bg-tone")).toEqual({
       states: ["data-[a=b:c]", "hover"],
