@@ -103,6 +103,29 @@ function parseCheckArgs(args: readonly string[]): {
   };
 }
 
+function resolveCheckTargets(targets: readonly string[]) {
+  const roots = targets.length > 0 ? targets : ["src", "app", "components"];
+  const errors: string[] = [];
+  const sources = new Set<string>();
+  for (const target of roots) {
+    if (!existsSync(target)) {
+      if (targets.length > 0) {
+        errors.push(
+          `Target does not exist: ${target}. Check the path or pass an existing source file or directory.`
+        );
+      }
+      continue;
+    }
+    for (const file of files(target)) {
+      sources.add(file);
+    }
+  }
+  if (sources.size === 0 && errors.length === 0) {
+    errors.push(emptyScanMessage(targets));
+  }
+  return { targetFiles: [...sources].toSorted(), errors };
+}
+
 function check(args: readonly string[]) {
   let parsed: ReturnType<typeof parseCheckArgs>;
   try {
@@ -112,23 +135,7 @@ function check(args: readonly string[]) {
     return 2;
   }
 
-  const roots =
-    parsed.targets.length > 0
-      ? parsed.targets
-      : ["src", "app", "components"].filter((dir) => existsSync(dir));
-  const missing = roots.filter((target) => !existsSync(target));
-  const errors = missing.map(
-    (target) =>
-      `Target does not exist: ${target}. Check the path or pass an existing source file or directory.`
-  );
-  const targetFiles = [
-    ...new Set(
-      roots.filter((target) => !missing.includes(target)).flatMap(files)
-    ),
-  ].toSorted();
-  if (targetFiles.length === 0 && errors.length === 0) {
-    errors.push(emptyScanMessage(parsed.targets));
-  }
+  const { targetFiles, errors } = resolveCheckTargets(parsed.targets);
   const sources = targetFiles.map((file) => ({
     file,
     content: readFileSync(file, "utf8"),
