@@ -17,8 +17,8 @@ export default function RegistryExtensionFixture() {
   const [synchronous, setSynchronous] = useState(false);
   const [received, setReceived] = useState("");
   return (
-    <div className="grid gap-4 p-4">
-      <div className="flex gap-2">
+    <div className="grid min-w-0 gap-4 p-4">
+      <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => settle.current?.resolve()}>Save answer</Button>
         <Button onClick={() => settle.current?.reject()}>Fail answer</Button>
         <Button
@@ -35,7 +35,7 @@ export default function RegistryExtensionFixture() {
           Use synchronous save
         </Button>
         <span>Attempts {calls}</span>
-        <span>Received {received}</span>
+        <span className="min-w-0 break-words">Received {received}</span>
       </div>
       <div className="h-160">
         <AppFrame

@@ -107,11 +107,15 @@ try {
     .first()
     .getByRole("link", { name: "Help", exact: true })
     .waitFor();
-  await page.screenshot({
-    path: "/private/tmp/park121-desktop.png",
-    fullPage: true,
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 320, height: 568 });
+  // Resizing animates the docked sidebar away before the phone layout settles.
+  await page.waitForFunction(
+    () => document.documentElement.scrollWidth === 320
+  );
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    320
+  );
   const show = page
     .locator("[data-shell]")
     .locator('button[aria-label="Show sidebar"]:not([inert] *)');
@@ -122,10 +126,6 @@ try {
     .first()
     .waitFor();
   await page.keyboard.press("Escape");
-  await page.screenshot({
-    path: "/private/tmp/park121-mobile.png",
-    fullPage: true,
-  });
   console.log(
     "Registry extensions: rejected answers retain drafts, retries commit, footer links and section render at phone width"
   );
