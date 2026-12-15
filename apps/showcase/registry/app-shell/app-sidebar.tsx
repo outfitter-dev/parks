@@ -25,7 +25,7 @@ import { PanelLeftCloseIcon } from "@solar-icons/react/linear/panel-left-close";
 import { PanelLeftOpenIcon } from "@solar-icons/react/linear/panel-left-open";
 import { SettingsIcon } from "@solar-icons/react/linear/settings";
 import { useEffect, useRef, useState } from "react";
-import type { ComponentProps, ComponentType } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 
 type NavIcon = ComponentType<{ className?: string }>;
 
@@ -42,6 +42,10 @@ export type AppNavigation = {
     /** Where the place lives. Omit it only in a mock-up. */
     href?: string;
   }[];
+  /** App-owned content below the primary navigation, available in the full panel. */
+  section?: ReactNode;
+  /** Secondary destinations, above the account and available in the collapsed rail. */
+  footerItems?: AppNavigation["items"];
   account?: string;
   /** Links the account control to a page instead of opening a menu. */
   accountHref?: string;
@@ -95,6 +99,8 @@ export function SidebarPanel({
     name,
     mark,
     items,
+    section,
+    footerItems = [],
     account,
     accountHref,
     search = true,
@@ -168,6 +174,36 @@ export function SidebarPanel({
           }
         )}
       </nav>
+      {section}
+      {footerItems.length > 0 ? (
+        <nav aria-label={`${name} secondary`} className="mt-auto">
+          {footerItems.map(
+            ({ id, label, icon: Line, solid: Solid, count, dot, href }) => {
+              const Icon = id === place ? Solid : Line;
+              return (
+                <NavItem
+                  key={id}
+                  render={<Anchor href={href ?? "#"} />}
+                  current={id === place}
+                >
+                  <Icon />
+                  <span className="truncate">{label}</span>
+                  {count ? (
+                    <Badge
+                      count={count}
+                      shape="rect"
+                      variant="plain"
+                      className="ms-auto"
+                    />
+                  ) : dot ? (
+                    <NavDot />
+                  ) : null}
+                </NavItem>
+              );
+            }
+          )}
+        </nav>
+      ) : null}
       {account ? (
         <NavItem
           render={
@@ -177,7 +213,7 @@ export function SidebarPanel({
               <button type="button" />
             )
           }
-          className="mt-auto"
+          className={footerItems.length ? undefined : "mt-auto"}
         >
           <SettingsIcon />
           <span className="truncate">{account}</span>
@@ -226,6 +262,7 @@ export function SidebarRail({
     name,
     mark,
     items,
+    footerItems = [],
     account,
     accountHref,
     search = true,
@@ -407,6 +444,51 @@ export function SidebarRail({
           }
         )}
       </nav>
+      {footerItems.length ? (
+        <nav
+          aria-label={`${name} secondary`}
+          className="mt-auto flex flex-col items-center gap-1"
+        >
+          {footerItems.map(
+            ({ id, label, icon: Line, solid: Solid, count, dot, href }) => {
+              const current = id === place;
+              const Icon = current ? Solid : Line;
+              return (
+                <Tooltip key={id}>
+                  <TooltipTrigger
+                    render={
+                      <Anchor
+                        href={href ?? "#"}
+                        aria-label={label}
+                        aria-current={current ? "page" : undefined}
+                        className={cn(
+                          item,
+                          current && "bg-fill text-foreground"
+                        )}
+                      />
+                    }
+                  >
+                    <Icon className="size-5 shrink-0" />
+                    {count || dot ? (
+                      <StatusDot
+                        size="xs"
+                        variant="overlay"
+                        className="absolute end-1.5 top-1.5"
+                      />
+                    ) : null}
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                    {label}
+                    {count ? (
+                      <span className="text-inverse-muted">{count}</span>
+                    ) : null}
+                  </TooltipContent>
+                </Tooltip>
+              );
+            }
+          )}
+        </nav>
+      ) : null}
       {account ? (
         <Tooltip>
           <TooltipTrigger
@@ -415,7 +497,7 @@ export function SidebarRail({
                 <Anchor
                   href={accountHref}
                   aria-label="Account"
-                  className={cn(item, "mt-auto")}
+                  className={cn(item, !footerItems.length && "mt-auto")}
                 />
               ) : (
                 <Button
@@ -423,7 +505,7 @@ export function SidebarRail({
                   size="icon-lg"
                   shape="rect"
                   aria-label="Account"
-                  className="mt-auto"
+                  className={footerItems.length ? undefined : "mt-auto"}
                 />
               )
             }

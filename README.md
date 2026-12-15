@@ -31,6 +31,10 @@ Read [Building UI with Parks](docs/authoring.md) for composing screens from shar
 
 The showcase serves a shadcn registry at `parks.outfitter.dev/r`. Add `"@outfitter": "https://parks.outfitter.dev/r/{name}.json"` to an app's `components.json` registries, then `bunx shadcn add @outfitter/questionnaire-queue`. Blocks depend on `@outfitter/parks` instead of copying its components or tokens. Their sources live in `apps/showcase/registry`, are listed in `registry.json`, and are built by `bun run registry:build`.
 
+`AppNavigation.section` inserts app-owned content below the main sidebar links. `footerItems` uses the same item shape as `items` and appears above the account in the panel and as named icons in the rail. Both are optional. Custom links receive the same `link` renderer as the primary navigation. The section is available in the expanded panel and rail popover.
+
+`QuestionnaireQueue.onAnswer(id, answer)` may return a promise. Resolve only after saving. While it is pending, that question's answer controls are disabled and its progress stays uncommitted. Reject to retain the submitted draft and show a retry action. Errors use a generic message so server details stay private. In controlled mode, the caller updates `answers` after persistence succeeds. Synchronous callbacks remain supported. Retry sends the same answer to the callback, so an application should make its save operation idempotent when a failed request could already have reached the server.
+
 ## Layout
 
 - `packages/parks`: the package. Theme in `src/styles` and `src/themes`, components in `src/components`, helpers in `src/lib`, the rules in `src/rules`.
