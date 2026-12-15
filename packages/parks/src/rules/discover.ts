@@ -117,10 +117,11 @@ function loadParks(root: string = packageRoot()): Parks {
         text: read(`${dir}/${file}`),
       }));
   const files = readFiles("src/components", ".tsx");
-  const catalog = readCatalog(files, graph, [
-    ...readFiles("src/lib", ".ts"),
-    ...readFiles("src/internal", ".ts"),
-  ]);
+  // Visual comparisons can load a checkout from before src/internal existed.
+  const helpers = ["src/lib", "src/internal"].flatMap((dir) =>
+    existsSync(path.join(root, dir)) ? readFiles(dir, ".ts") : []
+  );
+  const catalog = readCatalog(files, graph, helpers);
   const summaries = new Map(
     files.map((file) => [file.path, summaryOf(file.text)])
   );

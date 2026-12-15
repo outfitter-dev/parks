@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -13,6 +15,28 @@ import {
 
 const root = path.join(import.meta.dirname, "../packages/parks");
 const parks = loadParks(root);
+
+it("can compare older package sources that lack internal helpers", () => {
+  const older = mkdtempSync(path.join(tmpdir(), "parks-catalog-"));
+  try {
+    for (const [file, content] of Object.entries({
+      "src/styles/globals.css": "@theme inline { --color-brand: red; }",
+      "src/themes/outfitter.css": "",
+      "src/components/badge.tsx":
+        'import { label } from "#lib/text"; export const badge = label;',
+      "src/lib/text.ts": 'export const label = "text-brand";',
+    })) {
+      const target = path.join(older, file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, content);
+    }
+    expect(inspect(loadParks(older), "badge")?.roles).toContain(
+      "--color-brand"
+    );
+  } finally {
+    rmSync(older, { recursive: true, force: true });
+  }
+});
 
 describe("parks inspect", () => {
   it("describes Button from its source", () => {
