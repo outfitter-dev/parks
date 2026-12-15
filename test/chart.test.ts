@@ -39,6 +39,18 @@ describe("Chart", () => {
     }
   );
 
+  it.each([
+    { values: [12], summary: "Guests 12" },
+    { values: [-12], summary: "Guests -12" },
+    { values: [4, 4, 4], summary: "Guests 4" },
+    { values: [-4, -4], summary: "Guests -4" },
+    { values: [2, 6], summary: "Guests range 2–6" },
+    { values: [-6, -2], summary: "Guests range -6–-2" },
+    { values: [-4, 6], summary: "Guests range -4–6" },
+  ])("summarizes observed values for $values", ({ values, summary }) => {
+    expect(render(values)).toContain(`>${summary}</p>`);
+  });
+
   it("rejects invalid values instead of omitting them from the chart", () => {
     for (const value of [Number.NaN, Infinity, -Infinity]) {
       expect(() => render([value])).toThrow("finite numbers");

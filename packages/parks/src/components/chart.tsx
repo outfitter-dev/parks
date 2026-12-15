@@ -38,16 +38,18 @@ function Chart({
   if (data.some((point) => !Number.isFinite(point.value))) {
     throw new RangeError("Chart values must be finite numbers");
   }
-  let minimum = 0;
-  let maximum = 0;
+  let minimum = data[0]?.value ?? 0;
+  let maximum = minimum;
   for (const point of data) {
     minimum = Math.min(minimum, point.value);
     maximum = Math.max(maximum, point.value);
   }
   // Normalize before subtraction so opposite large finite values stay finite.
-  const scale = Math.max(Math.abs(minimum), Math.abs(maximum)) || 1;
-  const low = minimum / scale;
-  const span = maximum / scale - low || 1;
+  const plotMinimum = Math.min(0, minimum);
+  const plotMaximum = Math.max(0, maximum);
+  const scale = Math.max(Math.abs(plotMinimum), Math.abs(plotMaximum)) || 1;
+  const low = plotMinimum / scale;
+  const span = plotMaximum / scale - low || 1;
   const y = (value: number) => 164 - ((value / scale - low) / span) * 148;
   const points = data.map((point, index) => ({
     ...point,
@@ -59,7 +61,7 @@ function Chart({
       data-slot="chart"
       data-tone={tone}
       aria-labelledby={id}
-      className={cnState("px-text grid min-w-0 gap-3", className)}
+      className={cnState("px-text grid min-w-0 gap-3 wrap-anywhere", className)}
       {...props}
     >
       <figcaption id={id} className="text-sm font-medium">
@@ -70,7 +72,10 @@ function Chart({
       ) : (
         <>
           <p className="text-muted-foreground text-xs tabular-nums">
-            {valueLabel} range {formatValue(minimum)}–{formatValue(maximum)}
+            {valueLabel}{" "}
+            {minimum === maximum
+              ? formatValue(minimum)
+              : `range ${formatValue(minimum)}–${formatValue(maximum)}`}
           </p>
           <svg
             viewBox="0 0 600 180"
@@ -102,13 +107,13 @@ function Chart({
               />
             ))}
           </svg>
-          <div className="text-muted-foreground flex justify-between gap-3 text-xs">
-            <span>{data[0]?.label}</span>
+          <div className="text-muted-foreground grid min-w-0 grid-cols-2 gap-3 text-xs">
+            <span className="min-w-0">{data[0]?.label}</span>
             {data.length > 1 && (
-              <span className="text-end">{data.at(-1)?.label}</span>
+              <span className="min-w-0 text-end">{data.at(-1)?.label}</span>
             )}
           </div>
-          <details className="text-sm">
+          <details className="min-w-0 text-sm">
             <summary className="text-muted-foreground cursor-pointer">
               View data
             </summary>
