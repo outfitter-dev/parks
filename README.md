@@ -54,6 +54,8 @@ bun run check:consumer   # install the packed package and load its public entry 
 
 Production deploys check every block in the built registry with `shadcn add` in a clean app against public npm. If any install fails, the deploy stops and the current showcase and registry stay live. To check without deploying, run `bun run build`, then `bun run check:registry-npm`. The packed consumer check is separate and does not prove an npm release is available.
 
+After building, `bun run check:navigation` checks the showcase interactions. A failure in the responsive shell scenario saves `rendered-artifacts/navigation/shell.zip`, including DOM snapshots, screenshots and network activity. Passing runs discard the trace. CI retains a failing trace as a `navigation-failure-<attempt>` artifact for seven days. Download it and open it with `bunx playwright-core show-trace <path-to-shell.zip>` to inspect the Phone and sidebar interactions. Run these checks only against public fixture data, since traces include the rendered page and its requests.
+
 See `AGENTS.md` for the rules of the repo.
 
 ## License
