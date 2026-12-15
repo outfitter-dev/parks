@@ -4,6 +4,7 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
+import { showcaseDiscovery } from "./check-showcase-discovery";
 import { resolveShowcaseUrl } from "./showcase-server";
 import { traceNavigation } from "./trace-navigation";
 import { waitHydrated } from "./wait-hydrated";
@@ -673,6 +674,7 @@ try {
     await frameTargets(page, url);
     await breadcrumbOverflow(page, url);
     await traceNavigation(page, () => shell(page, url));
+    await showcaseDiscovery(page, url);
     await themeWorkbench(page, url);
     const mobile = await browser.newPage({
       hasTouch: true,
