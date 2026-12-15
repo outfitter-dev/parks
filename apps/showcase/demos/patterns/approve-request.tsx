@@ -30,11 +30,15 @@ export function ApproveRequestPattern() {
   const allow = useRef<HTMLButtonElement>(null);
   const deny = useRef<HTMLButtonElement>(null);
   const pending = state === "pending";
+  const progress =
+    decision === "allowed" ? "Allowing access…" : "Denying access…";
   const complete = state === "allowed" || state === "denied";
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function decide(next: Decision) {
-    if (timer.current !== undefined || complete) return;
+    if (timer.current !== undefined || complete) {
+      return;
+    }
     setDecision(next);
     setState("pending");
     setFailNext(false);
@@ -103,11 +107,7 @@ export function ApproveRequestPattern() {
                 </Button>
               </div>
               <p role="status">
-                {pending
-                  ? decision === "allowed"
-                    ? "Allowing access…"
-                    : "Denying access…"
-                  : null}
+                {pending ? progress : null}
                 {state === "allowed"
                   ? "Access allowed. John Muir can read your trail plans."
                   : null}
