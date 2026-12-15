@@ -109,13 +109,19 @@ function loadParks(root: string = packageRoot()): Parks {
     },
   ];
   const graph = parseTokenGraph(sources);
-  const files = readdirSync(path.join(root, "src/components"))
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => ({
-      path: `src/components/${file}`,
-      text: read(`src/components/${file}`),
-    }));
-  const catalog = readCatalog(files, graph);
+  const readFiles = (dir: string, extension: string) =>
+    readdirSync(path.join(root, dir))
+      .filter((file) => file.endsWith(extension))
+      .map((file) => ({
+        path: `${dir}/${file}`,
+        text: read(`${dir}/${file}`),
+      }));
+  const files = readFiles("src/components", ".tsx");
+  // Visual comparisons can load a checkout from before src/internal existed.
+  const helpers = ["src/lib", "src/internal"].flatMap((dir) =>
+    existsSync(path.join(root, dir)) ? readFiles(dir, ".ts") : []
+  );
+  const catalog = readCatalog(files, graph, helpers);
   const summaries = new Map(
     files.map((file) => [file.path, summaryOf(file.text)])
   );

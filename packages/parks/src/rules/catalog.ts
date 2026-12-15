@@ -7,16 +7,17 @@
  * (#rules/tokens) this answers "where does Button's solid fill come from?"
  * and "which components move if this role changes?".
  *
- * The map is read statically, so it sees the classes written in a file, not
- * classes a caller passes in.
+ * The map reads component literals and the shared class constants they
+ * import. Classes passed in by a caller are outside its scope.
  *
  * Experimental: the shape may change between minor releases.
  *
  * @example
- * const catalog = readCatalog(files, graph);
+ * const catalog = readCatalog(files, graph, helpers);
  * catalog.find((entry) => entry.name === "button")?.roles;
  */
 
+import { catalogHelpers } from "#rules/catalog-helpers";
 import { dependentsOf } from "#rules/tokens";
 import type { TokenGraph } from "#rules/tokens";
 
@@ -108,13 +109,16 @@ function classUse(className: string, graph: TokenGraph): ClassUse | undefined {
 
 const stringLiteral = /"([^"\n]*)"|`([^`]*)`|'([^'\n]*)'/gu;
 
-function classesIn(text: string, graph: TokenGraph): ClassUse[] {
+function classesIn(
+  text: string,
+  graph: TokenGraph,
+  helpers: string[]
+): ClassUse[] {
   const uses = new Map<string, ClassUse>();
-  for (const match of text.matchAll(stringLiteral)) {
-    const body = (match[1] ?? match[2] ?? match[3] ?? "").replaceAll(
-      /\$\{[^}]*\}/gu,
-      " "
-    );
+  const literals = [...text.matchAll(stringLiteral)].map((match) =>
+    (match[1] ?? match[2] ?? match[3] ?? "").replaceAll(/\$\{[^}]*\}/gu, " ")
+  );
+  for (const body of [...literals, ...helpers]) {
     for (const word of body.split(/\s+/u)) {
       if (word === "" || uses.has(word)) {
         continue;
@@ -245,11 +249,21 @@ function nameOf(file: string): string {
 /** Read every component file into a catalog entry. */
 function readCatalog(
   files: readonly CatalogFile[],
-  graph: TokenGraph
+  graph: TokenGraph,
+  helpers: readonly CatalogFile[] = []
 ): CatalogEntry[] {
+  const resolve = catalogHelpers(
+    new Map(
+      helpers.map((file) => {
+        const prefix = file.path.includes("internal/") ? "#internal/" : "#lib/";
+        return [`${prefix}${nameOf(file.path)}`, file.text];
+      })
+    )
+  );
   return files
     .map((file) => {
-      const classes = classesIn(file.text, graph);
+      const shared = resolve(file.text);
+      const classes = classesIn(file.text, graph, shared.strings);
       const utilities = [
         ...new Set(
           classes.flatMap((use) => (use.utility ? [use.utility] : []))
@@ -271,9 +285,7 @@ function readCatalog(
         path: file.path,
         exports: exportsOf(file.text),
         components: componentImports(file.text),
-        helpers: [
-          ...new Set(importsFrom(file.text, /from\s+"#lib\/([\w-]+)"/gu)),
-        ],
+        helpers: shared.names,
         primitives: [
           ...new Set(
             importsFrom(file.text, /from\s+"@ui-sdk\/react\/([\w-]+)"/gu)
