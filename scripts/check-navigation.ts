@@ -8,6 +8,7 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
+import { traceNavigation } from "./trace-navigation";
 import { waitHydrated } from "./wait-hydrated";
 
 // Run after bun run build, or pass the URL of an integrated preview.
@@ -706,7 +707,7 @@ try {
     await layout(page, url);
     await frameTargets(page, url);
     await breadcrumbOverflow(page, url);
-    await shell(page, url);
+    await traceNavigation(page, () => shell(page, url));
     await themeWorkbench(page, url);
     const mobile = await browser.newPage({
       hasTouch: true,
