@@ -28,8 +28,20 @@ function Message({
   ...props
 }: MessageProps) {
   const speaker =
-    author ??
-    (from === "you" ? "You" : from === "participant" ? "Participant" : "Agent");
+    author ?? { you: "You", participant: "Participant", agent: "Agent" }[from];
+  let content: React.ReactNode = null;
+  if (from === "you") {
+    content = (
+      <div
+        data-slot="message-bubble"
+        className="bg-muted text-foreground max-w-[80%] rounded-xl px-3.5 py-2"
+      >
+        {children}
+      </div>
+    );
+  } else if (from === "agent") {
+    content = children;
+  }
   return (
     <div
       data-slot="message"
@@ -59,16 +71,7 @@ function Message({
       ) : (
         <span className="sr-only">{speaker} said:</span>
       )}
-      {from === "participant" ? null : from === "you" ? (
-        <div
-          data-slot="message-bubble"
-          className="bg-muted text-foreground max-w-[80%] rounded-xl px-3.5 py-2"
-        >
-          {children}
-        </div>
-      ) : (
-        children
-      )}
+      {content}
     </div>
   );
 }

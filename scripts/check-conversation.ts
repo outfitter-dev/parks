@@ -133,7 +133,9 @@ async function checkLongParticipantMessages(page: Page, baseUrl: URL) {
   };
   await checkWidth(320);
   await checkWidth(1280);
-  if (originalViewport) await page.setViewportSize(originalViewport);
+  if (originalViewport) {
+    await page.setViewportSize(originalViewport);
+  }
 }
 
 async function checkCodeRef(page: Page, baseUrl: URL) {
