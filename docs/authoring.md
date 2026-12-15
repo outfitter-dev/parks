@@ -39,6 +39,74 @@ Every border, badge, animation and line of copy should orient the person using t
 
 `parks check` enforces the mechanical part of these rules automatically (`ui-emoji`, `decorative-gradient`, `tactical-eyebrow` and `steady-live-badge`).
 
+## Action feedback
+
+Keep feedback beside the action and give each request one state owner. The app owns validation, the pending request, committed data, error messages and retry. Parks supplies the controls and presentation. An action is successful when the app confirms the result; a click or a closed dialog alone does not establish success.
+
+| Situation | Presentation | Announcement |
+| --- | --- | --- |
+| A short task whose controls remain visible, such as saving a name | Quiet inline text beside the actions | Keep an empty `role="status"` mounted, then update it with pending and completion text. |
+| A recoverable failure with a short explanation | Keep the draft and show a local message beside Retry | Use the same polite status when recovery is clear and can wait, as in Edit settings. |
+| A failure that needs attention, explanation or a recovery action | `Alert` with `AlertTitle`, `AlertDescription` and, when needed, `AlertAction` | Choose `role="alert"` for a failure that must be announced immediately. Use a polite status for information that can wait. |
+| A result after the user leaves the task, or an action without a persistent local surface | A toast through the app's mounted `Toaster` | Let the toast system own its announcement and focus behavior. |
+
+Tone and urgency are independent. `Alert tone="destructive"` supplies appearance. It does not announce anything without a live-region role. A failed background refresh may warrant a polite status, while an error blocking the current action can warrant an immediate alert. Keep recovery instructions visible where the user can act on them. A transient toast should never be the only record of an unresolved failure.
+
+Choose one announcement owner for each transition. Avoid announcing the same result through an inline status, an Alert and a toast together. Use text such as “Saving…”, “Name saved.” or “Could not approve. Try again.” that names the action and its consequence. A nearby `Spinner` is decorative when this text already names the work. Leave its `label` unset.
+
+For a local action, render its status before starting the request. This example shows the feedback surface. The caller supplies the request state and keeps it outside any container made `aria-busy` so announcements can occur while the request runs.
+
+```tsx
+import { Spinner } from "@outfitter/parks/components/spinner";
+
+function SaveStatus({ state }: { state: "idle" | "pending" | "saved" }) {
+  return (
+    <p role="status" className="flex items-center gap-2 text-sm">
+      {state === "pending" && <Spinner />}
+      {state === "pending" ? "Saving…" : state === "saved" ? "Name saved." : ""}
+    </p>
+  );
+}
+```
+
+For an actionable failure, keep the error and Retry near the original controls. Use the error message as the only announcement for that transition and clear stale error text when the next attempt begins.
+
+```tsx
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@outfitter/parks/components/alert";
+import { Button } from "@outfitter/parks/components/button";
+
+function SaveError({ retry }: { retry: () => void }) {
+  return (
+    <Alert tone="destructive" role="alert">
+      <AlertTitle>Could not save</AlertTitle>
+      <AlertDescription>Your draft is still here. Try again.</AlertDescription>
+      <AlertAction>
+        <Button type="button" onClick={retry}>
+          Retry
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
+}
+```
+
+Mount this Alert when a request fails. Keep it visible until retry, an edit that clears the error, or an explicit dismissal. The app's retry handler must reject duplicate submissions while pending, including activation through Enter, pointer input and programmatic calls. If an old request can finish after cancellation or a newer request, prevent its response from overwriting the current state. Preserve inputs on failure and only replace committed values after success.
+
+For a toast, mount one `Toaster` for the app or a deliberately scoped queue, then call `toast.success("Name saved.")` from `@outfitter/parks/components/toast` after confirmed success. See the [toast example](../apps/showcase/demos/overlays.tsx). Avoid creating another toast for the same result when its inline status already announces it.
+
+### Keyboard and focus
+
+Keep the current task usable throughout the request. If disabling a focused Save or Retry button would lose focus, move focus synchronously to a stable draft control before disabling, as [Edit settings](../apps/showcase/demos/patterns/edit-settings.tsx) does. A button can instead remain focusable with `aria-disabled`, provided the app guards every activation path while pending. `aria-disabled` alone does not prevent submission. Keep the action's accessible name clear while showing pending feedback nearby.
+
+Request completion should leave focus where the user moved it. If completion removes the currently focused control, move focus to a stable result heading, the next relevant item, or the containing task's trigger. Check that focus is still inside the disappearing area before moving it. An Alert is announced without focusing it. For field validation, associate the error with the field through the Field family and focus the first invalid field when submission requires correction. See [the form controls](../packages/parks/src/components/field.tsx).
+
+Verify keyboard submission, duplicate activation during pending, a failed request followed by retry, and success. Move focus elsewhere before the response arrives and check that completion leaves it there. Inspect the accessibility tree for the action name, status or alert role, and error association. Check announcements with a screen reader, including that one transition produces one announcement. A static render or accessibility-tree check establishes semantics but cannot prove spoken announcement timing.
+
 ## Settings Select
 
 The showcase's [settings example](../apps/showcase/demos/examples/settings.tsx) composes a labelled time-zone field from the [Select family](../packages/parks/src/components/select.tsx). Open **Examples → Settings** in the showcase.
