@@ -40,19 +40,37 @@ async function checkParticipants(page: Page, baseUrl: URL) {
   await draft.waitFor();
   await page.getByRole("button", { name: "Mention John Muir" }).click();
   assert.equal(await draft.inputValue(), "@John Muir ");
+  assert.ok(await draft.evaluate((el) => el === document.activeElement));
+  assert.deepEqual(
+    await draft.evaluate((el) =>
+      el instanceof HTMLTextAreaElement
+        ? [el.selectionStart, el.selectionEnd]
+        : null
+    ),
+    [11, 11]
+  );
+  await page.keyboard.press("Control+Enter");
+  assert.equal(await page.locator("[data-from=participant]").count(), 2);
   await draft.fill("Meet at Yosemite");
   await draft.press("Enter");
-  assert.equal(await draft.inputValue(), "Meet at Yosemite\n");
+  await page.keyboard.type("Bring a map.");
+  assert.equal(await draft.inputValue(), "Meet at Yosemite\nBring a map.");
   await draft.dispatchEvent("keydown", {
     key: "Enter",
     ctrlKey: true,
     isComposing: true,
   });
-  assert.equal(await page.locator("[data-from=participant]").count(), 1);
+  assert.equal(await page.locator("[data-from=participant]").count(), 2);
   await draft.press("Control+Enter");
   await page.getByText("Reply sent.", { exact: true }).waitFor();
+  const reply = page.locator('[data-slot="message-content"]').last();
+  assert.equal(await reply.textContent(), "Meet at Yosemite\nBring a map.");
+  assert.equal(
+    await reply.evaluate((el) => getComputedStyle(el).whiteSpace),
+    "pre-wrap"
+  );
   assert.equal(await draft.inputValue(), "");
-  assert.equal(await page.locator("[data-from=participant]").count(), 2);
+  assert.equal(await page.locator("[data-from=participant]").count(), 3);
   await page.getByRole("button", { name: "Helpful", exact: true }).click();
   assert.equal(
     await page
@@ -63,7 +81,7 @@ async function checkParticipants(page: Page, baseUrl: URL) {
   await draft.fill("A second reply");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   assert.ok(await draft.evaluate((el) => el === document.activeElement));
-  assert.equal(await page.locator("[data-from=participant]").count(), 3);
+  assert.equal(await page.locator("[data-from=participant]").count(), 4);
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth

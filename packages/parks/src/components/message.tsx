@@ -49,7 +49,9 @@ function Message({
               <span className="font-medium">{speaker}</span>
               <span className="text-muted-foreground text-xs">{metadata}</span>
             </div>
-            <div data-slot="message-content">{children}</div>
+            <div data-slot="message-content" className="whitespace-pre-wrap">
+              {children}
+            </div>
             {actions && <div className="flex flex-wrap gap-1">{actions}</div>}
           </div>
         </div>

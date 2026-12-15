@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback } from "@outfitter/parks/components/avatar";
 import { Button } from "@outfitter/parks/components/button";
 import { Message } from "@outfitter/parks/components/message";
 import { MessageComposer } from "@outfitter/parks/components/message-composer";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { Specimen } from "./kit";
 
@@ -12,6 +12,15 @@ export function ParticipantMessagesDemo() {
   const [value, setValue] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
   const [liked, setLiked] = useState(false);
+  const mentionDraft = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const draft = mentionDraft.current;
+    if (draft) {
+      draft.focus();
+      draft.setSelectionRange(draft.value.length, draft.value.length);
+      mentionDraft.current = null;
+    }
+  }, [value]);
   return (
     <Specimen
       title="A conversation with participants"
@@ -58,12 +67,16 @@ export function ParticipantMessagesDemo() {
             <Button
               size="xs"
               variant="ghost"
-              onClick={() =>
+              onClick={(event) => {
+                mentionDraft.current =
+                  event.currentTarget
+                    .closest("form")
+                    ?.querySelector("textarea") ?? null;
                 setValue(
                   (text) =>
                     `${text}${text && !text.endsWith(" ") ? " " : ""}@John Muir `
-                )
-              }
+                );
+              }}
             >
               Mention John Muir
             </Button>
