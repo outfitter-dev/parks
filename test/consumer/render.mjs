@@ -26,6 +26,7 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@outfitter/parks/components/field";
+import { Footnote } from "@outfitter/parks/components/footnote";
 import { Message } from "@outfitter/parks/components/message";
 import {
   RadioGroup,
@@ -75,6 +76,7 @@ const html = renderToStaticMarkup(
       CardContent,
       null,
       h(Badge, null, "Recommended"),
+      h(Footnote, { id: "approval-note" }, "Approval is recorded."),
       h(Button, null, "Approve"),
       h(Button, { render: h("a", { href: "/routes" }) }, "Routes"),
       h(
@@ -154,6 +156,12 @@ const html = renderToStaticMarkup(
 );
 
 const expectations = [
+  [
+    "footnote paragraph and caller id",
+    /<p[^>]*data-slot="footnote"[^>]*id="approval-note"[^>]*>Approval is recorded\.<\/p>/u.test(
+      html
+    ),
+  ],
   ['data-slot="card"', html.includes('data-slot="card"')],
   ['data-slot="button"', html.includes('data-slot="button"')],
   ["Approve", html.includes("Approve")],
