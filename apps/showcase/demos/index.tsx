@@ -39,6 +39,7 @@ import { IconsDemo } from "./icons";
 import { ThemeInspector } from "./inspector";
 import { OverlaysDemo } from "./overlays";
 import { AnswerQuestionPattern } from "./patterns/answer-question";
+import { ApproveRequestPattern } from "./patterns/approve-request";
 import { EditSettingsPattern } from "./patterns/edit-settings";
 import { FilterListPattern } from "./patterns/filter-list";
 import { ManageCollectionPattern } from "./patterns/manage-collection";
@@ -56,6 +57,7 @@ import { TrailsSurface } from "./surfaces/trails";
 export const demos: Record<string, ComponentType> = {
   "start/install": InstallDemo,
   "start/registry": RegistryDemo,
+  "patterns/approve-request": ApproveRequestPattern,
   "patterns/edit-settings": EditSettingsPattern,
   "patterns/answer-question": AnswerQuestionPattern,
   "patterns/filter-list": FilterListPattern,
