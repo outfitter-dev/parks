@@ -1,5 +1,20 @@
 # @outfitter/parks
 
+## 0.17.0
+
+### Minor Changes
+
+- 8974a1b: Add Chart for a single numeric trend with theme tone roles, a zero baseline and an accessible disclosure of exact values. Categories are equally spaced in the supplied order. Empty series show an explicit message.
+- dd9da6d: Add participant messages with avatar, metadata and action slots, plus a controlled MessageComposer built from InputGroup with Command/Control + Enter submission. Long links, names and metadata wrap within each row and replies preserve line breaks. Callers own mentions, sending, errors and draft persistence.
+- db12d58: Add Footnote for short section and action notes, with small muted typography and CardContent text-column alignment.
+
+### Patch Changes
+
+- 346d356: Report missing explicit parks check targets with actionable text or JSON diagnostics while continuing to check valid targets.
+- dd6724f: Document how to compose inline status, actionable errors and toast feedback, including request ownership, announcements, retry and focus behavior.
+- 1563335: Include shared class recipes in `parks inspect` and `parks why` so components such as Tabs and Toggle Group report their focus styles.
+- 73c3a98: Link the application check-adoption guide from the package README, covering explicit source targets, warning baselines and compiled theme checks in CI.
+
 ## 0.16.0
 
 ### Minor Changes
