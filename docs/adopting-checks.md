@@ -44,7 +44,7 @@ Create `oxlint.parks.json`, or merge this configuration into the app’s existin
 }
 ```
 
-Run `bun run ui:theme`, then `bun run ui:jsx`, and retain both reports with the baseline commit. Run the checks separately for this initial inventory so a failure in one does not prevent the other report. `parks check src --json` includes the number of files scanned, errors, problems and advisory repeated class groups. A missing or empty source root fails, so confirm the reported file count matches the intended coverage. `oxlint --config oxlint.parks.json src --format json` provides diagnostics for an automated inventory.
+Run `bun run ui:theme`, then `bun run ui:jsx`, and retain both reports with the baseline commit. Run the checks separately for this initial inventory so a failure in one does not prevent the other report. `parks check src --json` includes the number of files scanned, errors, problems and advisory repeated class groups. A scan with no source files fails. An empty directory alongside a root that contains source files does not fail on its own, so confirm the reported file count matches the intended coverage even when combining roots. `oxlint --config oxlint.parks.json src --format json` provides diagnostics for an automated inventory.
 
 Fix new work immediately. For a large existing Oxlint backlog, replace the example’s zero warning limit with the measured warning count, then lower it as fixes land. The limit applies to every warning in that invocation. Keep it in source control and review changes to it. A count alone allows one removed warning to hide one new warning elsewhere, so inspect the diagnostic diff against the baseline when changing files. Do not raise the budget to accommodate new findings.
 
