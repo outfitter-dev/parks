@@ -1,36 +1,10 @@
 import { strict as assert } from "node:assert";
-import { once } from "node:events";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import path from "node:path";
 import process from "node:process";
 
 import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
-const exportDir = path.join(import.meta.dirname, "../apps/showcase/out");
-const mime: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-};
-const server = createServer(async (request, response) => {
-  const route = new URL(request.url ?? "/", "http://localhost").pathname;
-  const file = path.join(
-    exportDir,
-    path.extname(route) ? route : `${route}.html`
-  );
-  try {
-    const body = await readFile(file);
-    response.setHeader(
-      "Content-Type",
-      mime[path.extname(file)] ?? "application/octet-stream"
-    );
-    response.end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
+import { resolveShowcaseUrl } from "./showcase-server";
 
 async function walkthrough(
   page: Page,
@@ -232,14 +206,8 @@ async function queueAnswers(page: Page, url: string) {
   await second.waitFor();
 }
 
-let url = process.argv.at(2);
-if (!url) {
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const address = server.address();
-  assert.ok(address && typeof address !== "string");
-  url = `http://127.0.0.1:${address.port}`;
-}
+const showcase = await resolveShowcaseUrl(process.argv.at(2));
+const { url } = showcase;
 try {
   const browser = await chromium.launch();
   try {
@@ -264,5 +232,5 @@ try {
     await browser.close();
   }
 } finally {
-  server.close();
+  await showcase.close();
 }
