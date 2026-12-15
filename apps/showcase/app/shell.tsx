@@ -2,6 +2,7 @@
 
 import { Button } from "@outfitter/parks/components/button";
 import { GroupLabel } from "@outfitter/parks/components/group-label";
+import { Input } from "@outfitter/parks/components/input";
 import { NavItem } from "@outfitter/parks/components/nav-item";
 import { HamburgerMenuIcon } from "@solar-icons/react/linear/hamburger-menu";
 import { Widget2Icon } from "@solar-icons/react/linear/widget-2";
@@ -17,11 +18,19 @@ export function Shell({ children }: { children: ReactNode }) {
   // On narrow screens the nav folds behind a menu button, so a page's
   // content shows on the first screen. Any navigation closes it, Back
   // included.
+  const [query, setQuery] = useState("");
+  const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
+  const matches = entries.filter((entry) => {
+    const text =
+      `${entry.title} ${entry.summary} ${entry.section}`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
   const [open, setOpen] = useState(false);
   const [shownPath, setShownPath] = useState(pathname);
   if (shownPath !== pathname) {
     setShownPath(pathname);
     setOpen(false);
+    setQuery("");
   }
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[--spacing(60)_minmax(0,1fr)]">
@@ -38,6 +47,7 @@ export function Shell({ children }: { children: ReactNode }) {
             variant="ghost"
             size="icon-sm"
             className="md:hidden"
+            id="showcase-menu"
             aria-label="Menu"
             aria-expanded={open}
             aria-controls="showcase-nav"
@@ -49,33 +59,79 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav
           id="showcase-nav"
           aria-label="Workbench"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              if (query) {
+                setQuery("");
+              } else if (open) {
+                setOpen(false);
+                document
+                  .querySelector<HTMLButtonElement>("#showcase-menu")
+                  ?.focus();
+              }
+            }
+          }}
           className={`${open ? "flex" : "hidden"} flex-wrap gap-6 px-2 pb-4 md:flex md:flex-col md:flex-nowrap md:gap-4`}
         >
-          {sections.map((section) => (
-            <div key={section.id} className="min-w-max">
-              <GroupLabel className="px-2 pb-1">{section.title}</GroupLabel>
-              <ul>
-                {entries
-                  .filter((entry) => entry.section === section.id)
-                  .map((entry) => {
-                    const href = `/${entry.section}/${entry.slug}`;
-                    const active = pathname === href;
-                    return (
-                      <li key={href}>
-                        <NavItem
-                          render={<Link href={href} />}
-                          current={active}
-                          size="sm"
-                          className="text-sm"
-                        >
-                          {entry.title}
-                        </NavItem>
-                      </li>
-                    );
-                  })}
-              </ul>
-            </div>
-          ))}
+          <div className="w-full">
+            <label htmlFor="showcase-filter" className="sr-only">
+              Find a page
+            </label>
+            <Input
+              id="showcase-filter"
+              type="search"
+              placeholder="Find a page…"
+              value={query}
+              onValueChange={setQuery}
+              aria-describedby="showcase-results"
+            />
+            <p
+              id="showcase-results"
+              role="status"
+              className="text-muted-foreground px-2 pt-2 text-sm"
+            >
+              {words.length
+                ? `${matches.length} ${matches.length === 1 ? "page" : "pages"} found`
+                : "Search names and descriptions"}
+            </p>
+          </div>
+          {sections
+            .filter((section) =>
+              matches.some((entry) => entry.section === section.id)
+            )
+            .map((section) => (
+              <div key={section.id} className="min-w-max">
+                <GroupLabel className="px-2 pb-1">{section.title}</GroupLabel>
+                <ul>
+                  {matches
+                    .filter((entry) => entry.section === section.id)
+                    .map((entry) => {
+                      const href = `/${entry.section}/${entry.slug}`;
+                      const active = pathname === href;
+                      return (
+                        <li key={href}>
+                          <NavItem
+                            render={
+                              <Link
+                                href={href}
+                                onClick={() => {
+                                  setOpen(false);
+                                  setQuery("");
+                                }}
+                              />
+                            }
+                            current={active}
+                            size="sm"
+                            className="text-sm"
+                          >
+                            {entry.title}
+                          </NavItem>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </div>
+            ))}
         </nav>
       </aside>
       <main className="min-w-0 px-4 pt-6 pb-20 md:px-8 md:py-6">
