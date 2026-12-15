@@ -79,7 +79,7 @@ By default the host supplies focus, info and inverse colors where available. Pas
 
 ## Check your UI against the Parks rules
 
-The package ships a `parks` command. Add it to your checks:
+The package ships a `parks` command. Follow the [application adoption guide](https://github.com/outfitter-dev/parks/blob/main/docs/adopting-checks.md) to establish coverage, reduce an existing warning baseline and run contrast checks in CI. Add it to your checks:
 
 ```sh
 bunx parks check            # scans ./src, ./app and ./components
