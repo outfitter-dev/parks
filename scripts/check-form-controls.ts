@@ -8,6 +8,7 @@ import process from "node:process";
 import { chromium } from "playwright-core";
 import type { Locator, Page } from "playwright-core";
 
+import { checkFootnotes } from "./check-footnotes";
 import { checkHostTheme } from "./check-host-theme";
 import { waitHydrated } from "./wait-hydrated";
 
@@ -466,6 +467,7 @@ try {
     await notes(page);
     await otp(page);
     await formExamples(page);
+    await checkFootnotes(page, url);
     await commandPalette(page, url);
     await editSettings(page, url);
     await answerQuestion(page, url);
