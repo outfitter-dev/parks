@@ -45,6 +45,24 @@ import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+function withoutKey<T>(
+  record: Record<string, T>,
+  key: string
+): Record<string, T> {
+  return Object.fromEntries(
+    Object.entries(record).filter(([name]) => name !== key)
+  );
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value !== null &&
+    (typeof value === "object" || typeof value === "function") &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+}
+
 type QuestionnaireQuestion = {
   id: string;
   /** The question. */
@@ -223,8 +241,9 @@ function QueueDetail({
   const detailRef = useRef<HTMLDivElement>(null);
   const submit = (next: string[]) => {
     onAnswer(next, () => {
-      if (detailRef.current?.contains(document.activeElement))
+      if (detailRef.current?.contains(document.activeElement)) {
         detailRef.current.focus();
+      }
     });
   };
   return (
@@ -335,23 +354,18 @@ export function QuestionnaireQueue({
     }
   };
   const answer = (id: string, next: string[], onPending: () => void) => {
-    if (saving.current.has(id)) return;
+    if (saving.current.has(id)) {
+      return;
+    }
     saving.current.add(id);
     setDrafts((current) => ({ ...current, [id]: next }));
     const clearStatus = () =>
-      setSubmissions((current) => {
-        const copy = { ...current };
-        delete copy[id];
-        return copy;
-      });
+      setSubmissions((current) => withoutKey(current, id));
     const succeed = () => {
-      if (controlledAnswers === undefined)
+      if (controlledAnswers === undefined) {
         setAnswers((current) => ({ ...current, [id]: next }));
-      setDrafts((current) => {
-        const copy = { ...current };
-        delete copy[id];
-        return copy;
-      });
+      }
+      setDrafts((current) => withoutKey(current, id));
       saving.current.delete(id);
       clearStatus();
     };
@@ -361,22 +375,20 @@ export function QuestionnaireQueue({
     };
     try {
       const result = onAnswer?.(id, next);
-      if (
-        result &&
-        (typeof result === "object" || typeof result === "function") &&
-        "then" in result &&
-        typeof result.then === "function"
-      ) {
+      if (isThenable(result)) {
         onPending();
         setSubmissions((current) => ({ ...current, [id]: "pending" }));
         void Promise.resolve(result).then(succeed).catch(fail);
-      } else succeed();
+      } else {
+        succeed();
+      }
     } catch {
       fail();
     }
   };
-  const shown =
-    view === "answered" ? asks.filter((item) => isAnswered(item.id)) : asks;
+  const shown = asks.filter(
+    (item) => view !== "answered" || isAnswered(item.id)
+  );
 
   return (
     // The query container wraps the grid: an element can't query its own width.
@@ -480,10 +492,7 @@ export function QuestionnaireQueue({
                 layout={layout}
                 shortcuts={shortcuts}
                 answer={drafts[ask.id] ?? answers[ask.id] ?? []}
-                committed={
-                  drafts[ask.id] === undefined &&
-                  (answers[ask.id] ?? []).length > 0
-                }
+                committed={drafts[ask.id] === undefined && isAnswered(ask.id)}
                 pending={submissions[ask.id] === "pending"}
                 error={submissions[ask.id] === "error"}
                 onDraft={(next) =>

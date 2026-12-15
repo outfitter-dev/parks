@@ -75,8 +75,9 @@ export default function RegistryExtensionFixture() {
             onAnswer={(id, next) => {
               setReceived(next.join(", "));
               setCalls((value) => value + 1);
-              if (synchronous)
+              if (synchronous) {
                 return setAnswers((current) => ({ ...current, [id]: next }));
+              }
               // The fixture exposes settlement controls for pending and failure checks.
               // eslint-disable-next-line promise/avoid-new
               return new Promise<void>((resolve, reject) => {
