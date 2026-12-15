@@ -2,9 +2,13 @@ import { strict as assert } from "node:assert";
 
 import type { Page } from "playwright-core";
 
+import { waitHydrated } from "./wait-hydrated";
+
 /** Check the public-visibility disclosure in the rendered settings example. */
 export async function checkFootnotes(page: Page, url: string) {
   await page.goto(`${url}/examples/settings`, { waitUntil: "load" });
+  // The SDK removes unused description IDs after hydration.
+  await waitHydrated(page);
   const name = page.getByRole("textbox", { name: "Display name", exact: true });
   const describedBy = await name.getAttribute("aria-describedby");
   const ids = describedBy?.split(/\s+/u) ?? [];
@@ -34,6 +38,7 @@ export async function checkFootnotes(page: Page, url: string) {
       "computed accessible description includes visibility disclosure"
     );
     await page.goto(`${url}/examples/checkout`, { waitUntil: "load" });
+    await waitHydrated(page);
     const pay = page.getByRole("button", { name: /^Pay /u });
     const noteId = await pay.getAttribute("aria-describedby");
     assert.ok(noteId);
