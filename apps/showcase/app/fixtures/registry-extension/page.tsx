@@ -13,12 +13,29 @@ export default function RegistryExtensionFixture() {
     null
   );
   const [calls, setCalls] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [synchronous, setSynchronous] = useState(false);
+  const [received, setReceived] = useState("");
   return (
     <div className="grid gap-4 p-4">
       <div className="flex gap-2">
         <Button onClick={() => settle.current?.resolve()}>Save answer</Button>
         <Button onClick={() => settle.current?.reject()}>Fail answer</Button>
+        <Button
+          onClick={() =>
+            setAnswers((current) => ({
+              ...current,
+              reply: ["External answer"],
+            }))
+          }
+        >
+          Load answer
+        </Button>
+        <Button onClick={() => setSynchronous(true)}>
+          Use synchronous save
+        </Button>
         <span>Attempts {calls}</span>
+        <span>Received {received}</span>
       </div>
       <div className="h-160">
         <AppFrame
@@ -39,6 +56,7 @@ export default function RegistryExtensionFixture() {
           title="Questions"
         >
           <QuestionnaireQueue
+            answers={answers}
             asks={[
               {
                 id: "trail",
@@ -54,13 +72,19 @@ export default function RegistryExtensionFixture() {
                 age: "2m",
               },
             ]}
-            onAnswer={() => {
+            onAnswer={(id, next) => {
+              setReceived(next.join(", "));
               setCalls((value) => value + 1);
+              if (synchronous)
+                return setAnswers((current) => ({ ...current, [id]: next }));
               // The fixture exposes settlement controls for pending and failure checks.
               // eslint-disable-next-line promise/avoid-new
               return new Promise<void>((resolve, reject) => {
                 settle.current = {
-                  resolve,
+                  resolve: () => {
+                    setAnswers((current) => ({ ...current, [id]: next }));
+                    resolve();
+                  },
                   reject: () => reject(new Error("fixture")),
                 };
               });

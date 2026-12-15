@@ -74,7 +74,7 @@ type QuestionnaireQueueProps = {
   /** Current committed answers, if the caller owns them. */
   answers?: Readonly<Record<string, readonly string[]>>;
   /** Resolve after saving. Rejection retains the draft and offers retry. */
-  onAnswer?: (id: string, answer: string[]) => void | Promise<void>;
+  onAnswer?: (id: string, answer: string[]) => unknown;
   className?: string;
 };
 
@@ -170,18 +170,19 @@ function WrittenReply({
   answer,
   onAnswer,
   sent,
+  onDraft,
 }: {
   sent: boolean;
+  onDraft: (answer: string[]) => void;
   answer: readonly string[];
   onAnswer: (answer: string[]) => void;
 }) {
-  const [draft, setDraft] = useState<string>();
-  const text = draft ?? answer[0] ?? "";
+  const text = answer[0] ?? "";
   return (
     <div className="mt-5 grid gap-2">
       <Field>
         <FieldLabel>Your reply</FieldLabel>
-        <Textarea value={text} onValueChange={setDraft} />
+        <Textarea value={text} onValueChange={(value) => onDraft([value])} />
       </Field>
       <div className="flex items-center justify-end gap-3">
         {sent ? <span className="text-muted-foreground">Sent</span> : null}
@@ -207,24 +208,24 @@ function QueueDetail({
   pending,
   committed,
   error,
-  onRetry,
+  onDraft,
 }: {
   ask: QuestionnaireQuestion;
   answer: readonly string[];
   committed: boolean;
   pending: boolean;
   error: boolean;
-  onRetry: () => void;
+  onDraft: (answer: string[]) => void;
   layout: QuestionnaireQueueProps["layout"];
   shortcuts: QuestionnaireQueueProps["shortcuts"];
-  onAnswer: (answer: string[]) => void;
+  onAnswer: (answer: string[], onPending: () => void) => void;
 }) {
   const detailRef = useRef<HTMLDivElement>(null);
   const submit = (next: string[]) => {
-    // Keep keyboard focus in the question while its controls become disabled.
-    if (detailRef.current?.contains(document.activeElement))
-      detailRef.current.focus();
-    onAnswer(next);
+    onAnswer(next, () => {
+      if (detailRef.current?.contains(document.activeElement))
+        detailRef.current.focus();
+    });
   };
   return (
     <div
@@ -267,6 +268,7 @@ function QueueDetail({
               key={ask.id}
               answer={answer}
               onAnswer={submit}
+              onDraft={onDraft}
               sent={committed && !pending && !error}
             />
           </>
@@ -279,9 +281,12 @@ function QueueDetail({
         <div className="mt-2 grid gap-2">
           <p role="alert">Your answer could not be saved. Try again.</p>
           <Button
+            disabled={!ask.options?.length && !(answer[0] ?? "").trim()}
             onClick={() => {
               detailRef.current?.focus();
-              onRetry();
+              submit(
+                ask.options?.length ? [...answer] : [(answer[0] ?? "").trim()]
+              );
             }}
           >
             Retry answer
@@ -309,8 +314,9 @@ export function QuestionnaireQueue({
   const [localAnswers, setAnswers] = useState<Record<string, string[]>>({});
   const answers = controlledAnswers ?? localAnswers;
   const [drafts, setDrafts] = useState<Record<string, string[]>>({});
-  const [pending, setPending] = useState<Record<string, boolean>>({});
-  const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const [submissions, setSubmissions] = useState<
+    Record<string, "pending" | "error">
+  >({});
   const saving = useRef(new Set<string>());
   const index = Math.max(
     0,
@@ -328,27 +334,45 @@ export function QuestionnaireQueue({
       setScreen("ask");
     }
   };
-  const answer = async (id: string, next: string[]) => {
+  const answer = (id: string, next: string[], onPending: () => void) => {
     if (saving.current.has(id)) return;
     saving.current.add(id);
     setDrafts((current) => ({ ...current, [id]: next }));
-    setPending((current) => ({ ...current, [id]: true }));
-    setErrors((current) => ({ ...current, [id]: false }));
-    try {
-      await onAnswer?.(id, next);
-      if (controlledAnswers === undefined) {
+    const clearStatus = () =>
+      setSubmissions((current) => {
+        const copy = { ...current };
+        delete copy[id];
+        return copy;
+      });
+    const succeed = () => {
+      if (controlledAnswers === undefined)
         setAnswers((current) => ({ ...current, [id]: next }));
-      }
       setDrafts((current) => {
         const copy = { ...current };
         delete copy[id];
         return copy;
       });
-    } catch {
-      setErrors((current) => ({ ...current, [id]: true }));
-    } finally {
       saving.current.delete(id);
-      setPending((current) => ({ ...current, [id]: false }));
+      clearStatus();
+    };
+    const fail = () => {
+      saving.current.delete(id);
+      setSubmissions((current) => ({ ...current, [id]: "error" }));
+    };
+    try {
+      const result = onAnswer?.(id, next);
+      if (
+        result &&
+        (typeof result === "object" || typeof result === "function") &&
+        "then" in result &&
+        typeof result.then === "function"
+      ) {
+        onPending();
+        setSubmissions((current) => ({ ...current, [id]: "pending" }));
+        void Promise.resolve(result).then(succeed).catch(fail);
+      } else succeed();
+    } catch {
+      fail();
     }
   };
   const shown =
@@ -453,18 +477,19 @@ export function QuestionnaireQueue({
               <QueueDetail
                 key={ask.id}
                 ask={ask}
-                answer={drafts[ask.id] ?? answers[ask.id] ?? []}
-                committed={(answers[ask.id] ?? []).length > 0}
-                pending={pending[ask.id] ?? false}
-                error={errors[ask.id] ?? false}
-                onRetry={() => {
-                  void answer(ask.id, drafts[ask.id] ?? []);
-                }}
                 layout={layout}
                 shortcuts={shortcuts}
-                onAnswer={(next) => {
-                  void answer(ask.id, next);
-                }}
+                answer={drafts[ask.id] ?? answers[ask.id] ?? []}
+                committed={
+                  drafts[ask.id] === undefined &&
+                  (answers[ask.id] ?? []).length > 0
+                }
+                pending={submissions[ask.id] === "pending"}
+                error={submissions[ask.id] === "error"}
+                onDraft={(next) =>
+                  setDrafts((current) => ({ ...current, [ask.id]: next }))
+                }
+                onAnswer={(next, onPending) => answer(ask.id, next, onPending)}
               />
             </div>
             <div className="bg-background sticky bottom-0 flex items-center gap-2 border-t p-2 @3xl:hidden">

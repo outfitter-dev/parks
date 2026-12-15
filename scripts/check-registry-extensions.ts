@@ -58,7 +58,14 @@ try {
     await page.getByRole("textbox", { name: "Your reply" }).inputValue(),
     "Water and layers"
   );
+  await page
+    .getByRole("textbox", { name: "Your reply" })
+    .fill("Water and a map");
   await page.getByRole("button", { name: "Retry answer", exact: true }).click();
+  assert.equal(
+    await page.getByText("Received Water and a map", { exact: true }).count(),
+    1
+  );
   await page.getByRole("button", { name: "Save answer", exact: true }).click();
   await page
     .getByText("Saving answer…", { exact: true })
@@ -67,6 +74,34 @@ try {
     .getByRole("alert")
     .filter({ hasText: "Your answer could not be saved" })
     .waitFor({ state: "hidden" });
+  await page
+    .getByRole("textbox", { name: "Your reply" })
+    .fill("An unsaved edit");
+  assert.equal(await page.getByText("Sent", { exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Send reply", exact: true }).click();
+  await page.getByRole("button", { name: "Save answer", exact: true }).click();
+  await page
+    .getByText("Saving answer…", { exact: true })
+    .waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Load answer", exact: true }).click();
+  assert.equal(
+    await page.getByRole("textbox", { name: "Your reply" }).inputValue(),
+    "External answer"
+  );
+  await page
+    .getByRole("button", { name: "Use synchronous save", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Muir: Which trail?", exact: true })
+    .click();
+  const summit = page.getByRole("radio", { name: "Summit" });
+  await summit.focus();
+  await page.keyboard.press("Space");
+  assert.equal(
+    await summit.evaluate((element) => document.activeElement === element),
+    true
+  );
+  assert.equal(await summit.isChecked(), true);
   await page
     .getByRole("navigation", { name: "Sequoia secondary", exact: true })
     .first()
