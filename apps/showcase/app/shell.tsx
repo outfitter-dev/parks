@@ -9,12 +9,13 @@ import { Widget2Icon } from "@solar-icons/react/linear/widget-2";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { entries, sections } from "#lib/nav";
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const menuRef = useRef<HTMLButtonElement>(null);
   // On narrow screens the nav folds behind a menu button, so a page's
   // content shows on the first screen. Any navigation closes it, Back
   // included.
@@ -34,7 +35,20 @@ export function Shell({ children }: { children: ReactNode }) {
   }
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[--spacing(60)_minmax(0,1fr)]">
-      <aside className="bg-fill-subtle border-b md:sticky md:top-0 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0">
+      <aside
+        className="bg-fill-subtle border-b md:sticky md:top-0 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented) return;
+          if (event.target !== menuRef.current && query) {
+            setQuery("");
+            event.preventDefault();
+          } else if (open && menuRef.current?.getClientRects().length) {
+            setOpen(false);
+            menuRef.current.focus();
+            event.preventDefault();
+          }
+        }}
+      >
         <div className="flex items-center justify-between pe-2">
           <Link
             href="/"
@@ -47,7 +61,7 @@ export function Shell({ children }: { children: ReactNode }) {
             variant="ghost"
             size="icon-sm"
             className="md:hidden"
-            id="showcase-menu"
+            ref={menuRef}
             aria-label="Menu"
             aria-expanded={open}
             aria-controls="showcase-nav"
@@ -59,18 +73,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav
           id="showcase-nav"
           aria-label="Workbench"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              if (query) {
-                setQuery("");
-              } else if (open) {
-                setOpen(false);
-                document
-                  .querySelector<HTMLButtonElement>("#showcase-menu")
-                  ?.focus();
-              }
-            }
-          }}
           className={`${open ? "flex" : "hidden"} flex-wrap gap-6 px-2 pb-4 md:flex md:flex-col md:flex-nowrap md:gap-4`}
         >
           <div className="w-full">
@@ -114,7 +116,7 @@ export function Shell({ children }: { children: ReactNode }) {
                             render={
                               <Link
                                 href={href}
-                                onClick={() => {
+                                onNavigate={() => {
                                   setOpen(false);
                                   setQuery("");
                                 }}
