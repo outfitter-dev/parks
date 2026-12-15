@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
 import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
 
 async function checkMessage(page: Page, baseUrl: URL) {
   await page.goto(new URL("/examples/chat", baseUrl).href);
@@ -32,6 +33,109 @@ async function checkMessage(page: Page, baseUrl: URL) {
   console.log(
     "Message: speaker text, end-aligned user bubble, unboxed rich agent output"
   );
+}
+
+async function checkParticipants(page: Page, baseUrl: URL) {
+  await page.goto(new URL("/components/trace", baseUrl).href);
+  await waitHydrated(page);
+  const draft = page.getByRole("textbox", { name: "Reply to participants" });
+  await draft.waitFor();
+  await page.getByRole("button", { name: "Mention John Muir" }).click();
+  assert.equal(await draft.inputValue(), "@John Muir ");
+  assert.ok(await draft.evaluate((el) => el === document.activeElement));
+  assert.deepEqual(
+    await draft.evaluate((el) =>
+      el instanceof HTMLTextAreaElement
+        ? [el.selectionStart, el.selectionEnd]
+        : null
+    ),
+    [11, 11]
+  );
+  await page.keyboard.press("Control+Enter");
+  assert.equal(await page.locator("[data-from=participant]").count(), 2);
+  await draft.fill("Meet at Yosemite");
+  await draft.press("Enter");
+  await page.keyboard.type("Bring a map.");
+  assert.equal(await draft.inputValue(), "Meet at Yosemite\nBring a map.");
+  await draft.dispatchEvent("keydown", {
+    key: "Enter",
+    ctrlKey: true,
+    isComposing: true,
+  });
+  assert.equal(await page.locator("[data-from=participant]").count(), 2);
+  await draft.press("Control+Enter");
+  await page.getByText("Reply sent.", { exact: true }).waitFor();
+  const reply = page.locator('[data-slot="message-content"]').last();
+  assert.equal(await reply.textContent(), "Meet at Yosemite\nBring a map.");
+  assert.equal(
+    await reply.evaluate((el) => getComputedStyle(el).whiteSpace),
+    "pre-wrap"
+  );
+  assert.equal(await draft.inputValue(), "");
+  assert.equal(await page.locator("[data-from=participant]").count(), 3);
+  await page.getByRole("button", { name: "Helpful", exact: true }).click();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Helpful · 1" })
+      .getAttribute("aria-pressed"),
+    "true"
+  );
+  await draft.fill("A second reply");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  assert.ok(await draft.evaluate((el) => el === document.activeElement));
+  assert.equal(await page.locator("[data-from=participant]").count(), 4);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  );
+}
+
+async function checkLongParticipantMessages(page: Page, baseUrl: URL) {
+  const originalViewport = page.viewportSize();
+  const token = `https://example.org/${"yosemite".repeat(30)}`;
+  const checkWidth = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(new URL("/components/trace", baseUrl).href);
+    await waitHydrated(page);
+    const draft = page.getByRole("textbox", { name: "Reply to participants" });
+    await draft.fill(`${token}\nSecond line`);
+    await draft.press("Control+Enter");
+    const content = page.locator('[data-slot="message-content"]').last();
+    assert.equal(await content.textContent(), `${token}\nSecond line`);
+    assert.equal(
+      await content.evaluate((el) => getComputedStyle(el).whiteSpace),
+      "pre-wrap"
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      ),
+      `long participant content fits at ${width}px`
+    );
+    const row = page.locator('[data-from="participant"]').first();
+    await row.getByText("John Muir", { exact: true }).evaluate((el, text) => {
+      el.textContent = text;
+    }, token);
+    await row.locator("time").evaluate((el, text) => {
+      el.textContent = text;
+    }, token);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      ),
+      `long author and metadata fit at ${width}px`
+    );
+    assert.ok(
+      await row.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      "participant row contains its text"
+    );
+  };
+  await checkWidth(320);
+  await checkWidth(1280);
+  if (originalViewport) {
+    await page.setViewportSize(originalViewport);
+  }
 }
 
 async function checkCodeRef(page: Page, baseUrl: URL) {
@@ -290,6 +394,8 @@ try {
     viewport: { width: 1440, height: 900 },
   });
   await checkMessage(page, baseUrl);
+  await checkParticipants(page, baseUrl);
+  await checkLongParticipantMessages(page, baseUrl);
   await checkCodeRef(page, baseUrl);
   await checkTrace(page, baseUrl);
   await checkAttachmentRetry(page, baseUrl);
