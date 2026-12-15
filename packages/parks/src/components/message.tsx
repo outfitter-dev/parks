@@ -37,6 +37,7 @@ function Message({
       className={cnState(
         "flex min-w-0 flex-col gap-2",
         from === "you" && "items-end",
+        from === "participant" && "wrap-anywhere",
         className
       )}
       {...props}

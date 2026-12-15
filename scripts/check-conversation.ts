@@ -89,6 +89,50 @@ async function checkParticipants(page: Page, baseUrl: URL) {
   );
 }
 
+async function checkLongParticipantMessages(page: Page, baseUrl: URL) {
+  const originalViewport = page.viewportSize();
+  const token = `https://example.org/${"yosemite".repeat(30)}`;
+  const checkWidth = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(new URL("/components/trace", baseUrl).href);
+    const draft = page.getByRole("textbox", { name: "Reply to participants" });
+    await draft.fill(`${token}\nSecond line`);
+    await draft.press("Control+Enter");
+    const content = page.locator('[data-slot="message-content"]').last();
+    assert.equal(await content.textContent(), `${token}\nSecond line`);
+    assert.equal(
+      await content.evaluate((el) => getComputedStyle(el).whiteSpace),
+      "pre-wrap"
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      ),
+      `long participant content fits at ${width}px`
+    );
+    const row = page.locator('[data-from="participant"]').first();
+    await row.locator("span.font-medium").evaluate((el, text) => {
+      el.textContent = text;
+    }, token);
+    await row.locator("time").evaluate((el, text) => {
+      el.textContent = text;
+    }, token);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      ),
+      `long author and metadata fit at ${width}px`
+    );
+    assert.ok(
+      await row.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      "participant row contains its text"
+    );
+  };
+  await checkWidth(320);
+  await checkWidth(1280);
+  if (originalViewport) await page.setViewportSize(originalViewport);
+}
+
 async function checkCodeRef(page: Page, baseUrl: URL) {
   await page.goto(new URL("/components/feedback", baseUrl).href);
   const refs = page.locator('[data-slot="code-ref"]');
@@ -346,6 +390,7 @@ try {
   });
   await checkMessage(page, baseUrl);
   await checkParticipants(page, baseUrl);
+  await checkLongParticipantMessages(page, baseUrl);
   await checkCodeRef(page, baseUrl);
   await checkTrace(page, baseUrl);
   await checkAttachmentRetry(page, baseUrl);
