@@ -39,6 +39,7 @@
     "check:overflow": "bun scripts/check-overflow.ts",
     "check:assemblies": "bun scripts/check-assemblies.ts --strict",
     "check:coexistence": "bun scripts/check-overlay-coexistence.ts",
+    "check:top-bar": "bun scripts/check-top-bar.ts",
     "check:forms": "bun scripts/check-form-controls.ts",
     "check:navigation": "bun scripts/check-navigation.ts",
     "check:overlays": "bun scripts/check-menu-overlays.ts",
