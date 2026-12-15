@@ -34,6 +34,43 @@ async function checkMessage(page: Page, baseUrl: URL) {
   );
 }
 
+async function checkParticipants(page: Page, baseUrl: URL) {
+  await page.goto(new URL("/components/trace", baseUrl).href);
+  const draft = page.getByRole("textbox", { name: "Reply to participants" });
+  await draft.waitFor();
+  await page.getByRole("button", { name: "Mention John Muir" }).click();
+  assert.equal(await draft.inputValue(), "@John Muir ");
+  await draft.fill("Meet at Yosemite");
+  await draft.press("Enter");
+  assert.equal(await draft.inputValue(), "Meet at Yosemite\n");
+  await draft.dispatchEvent("keydown", {
+    key: "Enter",
+    ctrlKey: true,
+    isComposing: true,
+  });
+  assert.equal(await page.locator("[data-from=participant]").count(), 1);
+  await draft.press("Control+Enter");
+  await page.getByText("Reply sent.", { exact: true }).waitFor();
+  assert.equal(await draft.inputValue(), "");
+  assert.equal(await page.locator("[data-from=participant]").count(), 2);
+  await page.getByRole("button", { name: "Helpful", exact: true }).click();
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Helpful · 1" })
+      .getAttribute("aria-pressed"),
+    "true"
+  );
+  await draft.fill("A second reply");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  assert.ok(await draft.evaluate((el) => el === document.activeElement));
+  assert.equal(await page.locator("[data-from=participant]").count(), 3);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  );
+}
+
 async function checkCodeRef(page: Page, baseUrl: URL) {
   await page.goto(new URL("/components/feedback", baseUrl).href);
   const refs = page.locator('[data-slot="code-ref"]');
@@ -290,6 +327,7 @@ try {
     viewport: { width: 1440, height: 900 },
   });
   await checkMessage(page, baseUrl);
+  await checkParticipants(page, baseUrl);
   await checkCodeRef(page, baseUrl);
   await checkTrace(page, baseUrl);
   await checkAttachmentRetry(page, baseUrl);

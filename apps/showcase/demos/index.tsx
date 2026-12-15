@@ -38,6 +38,7 @@ import { HeadersDemo } from "./headers";
 import { IconsDemo } from "./icons";
 import { ThemeInspector } from "./inspector";
 import { OverlaysDemo } from "./overlays";
+import { ParticipantMessagesDemo } from "./participant-messages";
 import { AnswerQuestionPattern } from "./patterns/answer-question";
 import { EditSettingsPattern } from "./patterns/edit-settings";
 import { FilterListPattern } from "./patterns/filter-list";
@@ -90,7 +91,12 @@ export const demos: Record<string, ComponentType> = {
   "components/table": TableDemo,
   "components/data-table": DataTableDemo,
   "components/questionnaire": QuestionnaireDemo,
-  "components/trace": TraceDemo,
+  "components/trace": () => (
+    <>
+      <ParticipantMessagesDemo />
+      <TraceDemo />
+    </>
+  ),
   "components/attachment": AttachmentDemo,
   "components/resizable": ResizableDemo,
   "components/prose": ProseDemo,

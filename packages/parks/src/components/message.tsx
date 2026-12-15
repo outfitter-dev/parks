@@ -10,18 +10,26 @@ import type * as React from "react";
 import { cnState } from "#lib/utils";
 
 type MessageProps = React.ComponentProps<"div"> & {
-  from: "you" | "agent";
+  from: "you" | "agent" | "participant";
+  avatar?: React.ReactNode;
+  metadata?: React.ReactNode;
+  actions?: React.ReactNode;
   author?: string;
 };
 
 function Message({
   from,
   author,
+  avatar,
+  metadata,
+  actions,
   className,
   children,
   ...props
 }: MessageProps) {
-  const speaker = author ?? (from === "you" ? "You" : "Agent");
+  const speaker =
+    author ??
+    (from === "you" ? "You" : from === "participant" ? "Participant" : "Agent");
   return (
     <div
       data-slot="message"
@@ -33,8 +41,22 @@ function Message({
       )}
       {...props}
     >
-      <span className="sr-only">{speaker} said:</span>
-      {from === "you" ? (
+      {from === "participant" ? (
+        <div className="flex min-w-0 items-start gap-2">
+          {avatar && <div aria-hidden="true">{avatar}</div>}
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+              <span className="font-medium">{speaker}</span>
+              <span className="text-muted-foreground text-xs">{metadata}</span>
+            </div>
+            <div data-slot="message-content">{children}</div>
+            {actions && <div className="flex flex-wrap gap-1">{actions}</div>}
+          </div>
+        </div>
+      ) : (
+        <span className="sr-only">{speaker} said:</span>
+      )}
+      {from === "participant" ? null : from === "you" ? (
         <div
           data-slot="message-bubble"
           className="bg-muted text-foreground max-w-[80%] rounded-xl px-3.5 py-2"
