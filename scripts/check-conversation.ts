@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import type { Page } from "playwright-core";
 
 import { resolveShowcaseUrl } from "./showcase-server";
+import { waitHydrated } from "./wait-hydrated";
 
 async function checkMessage(page: Page, baseUrl: URL) {
   await page.goto(new URL("/examples/chat", baseUrl).href);
@@ -36,6 +37,7 @@ async function checkMessage(page: Page, baseUrl: URL) {
 
 async function checkParticipants(page: Page, baseUrl: URL) {
   await page.goto(new URL("/components/trace", baseUrl).href);
+  await waitHydrated(page);
   const draft = page.getByRole("textbox", { name: "Reply to participants" });
   await draft.waitFor();
   await page.getByRole("button", { name: "Mention John Muir" }).click();
@@ -95,6 +97,7 @@ async function checkLongParticipantMessages(page: Page, baseUrl: URL) {
   const checkWidth = async (width: number) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(new URL("/components/trace", baseUrl).href);
+    await waitHydrated(page);
     const draft = page.getByRole("textbox", { name: "Reply to participants" });
     await draft.fill(`${token}\nSecond line`);
     await draft.press("Control+Enter");
@@ -111,7 +114,7 @@ async function checkLongParticipantMessages(page: Page, baseUrl: URL) {
       `long participant content fits at ${width}px`
     );
     const row = page.locator('[data-from="participant"]').first();
-    await row.locator("span.font-medium").evaluate((el, text) => {
+    await row.getByText("John Muir", { exact: true }).evaluate((el, text) => {
       el.textContent = text;
     }, token);
     await row.locator("time").evaluate((el, text) => {
