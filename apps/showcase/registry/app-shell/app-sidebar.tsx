@@ -128,6 +128,37 @@ export function SidebarPanel({
       <PanelLeftCloseIcon />
     </Button>
   );
+  const renderItem = ({
+    id,
+    label,
+    icon: Line,
+    solid: Solid,
+    count,
+    dot,
+    href,
+  }: AppNavigation["items"][number]) => {
+    const Icon = id === place ? Solid : Line;
+    return (
+      <NavItem
+        key={id}
+        render={<Anchor href={href ?? "#"} />}
+        current={id === place}
+      >
+        <Icon />
+        <span className="truncate">{label}</span>
+        {count ? (
+          <Badge
+            count={count}
+            shape="rect"
+            variant="plain"
+            className="ms-auto"
+          />
+        ) : dot ? (
+          <NavDot />
+        ) : null}
+      </NavItem>
+    );
+  };
   return (
     <>
       <div className="flex h-6 items-center gap-2 px-2 font-semibold">
@@ -147,61 +178,11 @@ export function SidebarPanel({
       ) : (
         <div className="mt-3" />
       )}
-      <nav aria-label={name}>
-        {items.map(
-          ({ id, label, icon: Line, solid: Solid, count, dot, href }) => {
-            const Icon = id === place ? Solid : Line;
-            return (
-              <NavItem
-                key={id}
-                render={<Anchor href={href ?? "#"} />}
-                current={id === place}
-              >
-                <Icon />
-                <span className="truncate">{label}</span>
-                {count ? (
-                  <Badge
-                    count={count}
-                    shape="rect"
-                    variant="plain"
-                    className="ms-auto"
-                  />
-                ) : dot ? (
-                  <NavDot />
-                ) : null}
-              </NavItem>
-            );
-          }
-        )}
-      </nav>
+      <nav aria-label={name}>{items.map(renderItem)}</nav>
       {section}
       {footerItems.length > 0 ? (
         <nav aria-label={`${name} secondary`} className="mt-auto">
-          {footerItems.map(
-            ({ id, label, icon: Line, solid: Solid, count, dot, href }) => {
-              const Icon = id === place ? Solid : Line;
-              return (
-                <NavItem
-                  key={id}
-                  render={<Anchor href={href ?? "#"} />}
-                  current={id === place}
-                >
-                  <Icon />
-                  <span className="truncate">{label}</span>
-                  {count ? (
-                    <Badge
-                      count={count}
-                      shape="rect"
-                      variant="plain"
-                      className="ms-auto"
-                    />
-                  ) : dot ? (
-                    <NavDot />
-                  ) : null}
-                </NavItem>
-              );
-            }
-          )}
+          {footerItems.map(renderItem)}
         </nav>
       ) : null}
       {account ? (
@@ -300,6 +281,45 @@ export function SidebarRail({
   const margin = Math.max(gutter, POPOVER_MARGIN);
   const item =
     "relative grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-fill-subtle hover:text-foreground";
+  const renderItem = ({
+    id,
+    label,
+    icon: Line,
+    solid: Solid,
+    count,
+    dot,
+    href,
+  }: AppNavigation["items"][number]) => {
+    const current = id === place;
+    const Icon = current ? Solid : Line;
+    return (
+      <Tooltip key={id}>
+        <TooltipTrigger
+          render={
+            <Anchor
+              href={href ?? "#"}
+              aria-label={label}
+              aria-current={current ? "page" : undefined}
+              className={cn(item, current && "bg-fill text-foreground")}
+            />
+          }
+        >
+          <Icon className="size-5 shrink-0" />
+          {count || dot ? (
+            <StatusDot
+              size="xs"
+              variant="overlay"
+              className="absolute end-1.5 top-1.5"
+            />
+          ) : null}
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          {label}
+          {count ? <span className="text-inverse-muted">{count}</span> : null}
+        </TooltipContent>
+      </Tooltip>
+    );
+  };
   return (
     <>
       <Popover
@@ -408,85 +428,14 @@ export function SidebarRail({
         </Tooltip>
       ) : null}
       <nav aria-label={name} className="mt-2 flex flex-col items-center gap-1">
-        {items.map(
-          ({ id, label, icon: Line, solid: Solid, count, dot, href }) => {
-            const current = id === place;
-            const Icon = current ? Solid : Line;
-            return (
-              <Tooltip key={id}>
-                <TooltipTrigger
-                  render={
-                    <Anchor
-                      href={href ?? "#"}
-                      aria-label={label}
-                      aria-current={current ? "page" : undefined}
-                      className={cn(item, current && "bg-fill text-foreground")}
-                    />
-                  }
-                >
-                  <Icon className="size-5 shrink-0" />
-                  {count || dot ? (
-                    <StatusDot
-                      size="xs"
-                      variant="overlay"
-                      className="absolute end-1.5 top-1.5"
-                    />
-                  ) : null}
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  {label}
-                  {count ? (
-                    <span className="text-inverse-muted">{count}</span>
-                  ) : null}
-                </TooltipContent>
-              </Tooltip>
-            );
-          }
-        )}
+        {items.map(renderItem)}
       </nav>
       {footerItems.length ? (
         <nav
           aria-label={`${name} secondary`}
           className="mt-auto flex flex-col items-center gap-1"
         >
-          {footerItems.map(
-            ({ id, label, icon: Line, solid: Solid, count, dot, href }) => {
-              const current = id === place;
-              const Icon = current ? Solid : Line;
-              return (
-                <Tooltip key={id}>
-                  <TooltipTrigger
-                    render={
-                      <Anchor
-                        href={href ?? "#"}
-                        aria-label={label}
-                        aria-current={current ? "page" : undefined}
-                        className={cn(
-                          item,
-                          current && "bg-fill text-foreground"
-                        )}
-                      />
-                    }
-                  >
-                    <Icon className="size-5 shrink-0" />
-                    {count || dot ? (
-                      <StatusDot
-                        size="xs"
-                        variant="overlay"
-                        className="absolute end-1.5 top-1.5"
-                      />
-                    ) : null}
-                  </TooltipTrigger>
-                  <TooltipContent side="right">
-                    {label}
-                    {count ? (
-                      <span className="text-inverse-muted">{count}</span>
-                    ) : null}
-                  </TooltipContent>
-                </Tooltip>
-              );
-            }
-          )}
+          {footerItems.map(renderItem)}
         </nav>
       ) : null}
       {account ? (
