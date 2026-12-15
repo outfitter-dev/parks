@@ -11,10 +11,11 @@ permissions: {}
 jobs:
   version:
     if: github.event_name == 'push'
-    # Only the newest push needs a version PR.
+    # Share the lock with version-pr.yml so the bot cannot queue a branch mid-refresh.
+    # Keep pending pushes even when a queue job arrives between them.
     concurrency:
-      group: release-version
-      cancel-in-progress: true
+      group: parks-version-pr
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The Outfitter app's token does the writing.
@@ -45,8 +46,46 @@ jobs:
           private-key: ${{ secrets.OUTFITTER_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+      - name: Wait for the version branch to be writable
+        id: refresh
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          pr=$(gh api "repos/$repo/pulls?state=open&base=main&head=${repo%%/*}:changeset-release/main" |
+            jq -er --arg repo "$repo" '
+              if . == [] then "none"
+              elif length == 1 and .[0].head.repo.full_name == $repo and .[0].user.login == "outfitter-dev[bot]"
+              then .[0].node_id
+              else error("Unexpected version PR or owner") end')
+
+          # CI can dequeue a stale bump without a push. Keep this refresh alive
+          # until the branch unlocks or a newer push takes over, bounded by the job timeout.
+          while true; do
+            state=unlocked
+            if [ "$pr" != none ]; then
+              state=$(gh api graphql -f id="$pr" \
+                -f query='query($id: ID!) { node(id: $id) { ... on PullRequest { number state mergeQueueEntry { id } } } }' |
+                jq -er '.data.node |
+                  if .state == "MERGED" then "merged"
+                  elif .state != "OPEN" or (has("mergeQueueEntry") | not) then error("Unexpected version PR state")
+                  elif .mergeQueueEntry then .number
+                  else "unlocked" end')
+            fi
+            main=$(gh api "repos/$repo/git/ref/heads/main" | jq -er '.object.sha')
+            if [ "$state" = merged ] || [ "$main" != "$GITHUB_SHA" ]; then
+              echo "A newer push to main owns the version refresh."
+              exit 0
+            fi
+            if [ "$state" = unlocked ]; then break; fi
+            echo "Waiting for version PR #$state to leave the merge queue."
+            sleep 15
+          done
+          echo "allowed=true" >> "$GITHUB_OUTPUT"
       # Opens or updates the version pull request; never publishes.
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        if: steps.refresh.outputs.allowed == 'true'
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           version-script: bun run version

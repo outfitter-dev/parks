@@ -11,12 +11,11 @@ jobs:
     # Only a green CI run on the Changesets branch in this repository.
     if: >-
       github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_branch == 'changeset-release/main' && github.event.workflow_run.head_repository.full_name == github.repository
-    # Job-level, so only runs that pass the filter above share the group. Every CI run
-    # triggers this workflow, and a workflow-level group would let an unrelated run
-    # displace a pending version merge.
+    # Serialize the checked enqueue with release.yml's refresh of the same branch.
+    # Keep this job-level so unrelated CI completions never join the group.
     concurrency:
-      group: version-pr-merge
-      cancel-in-progress: false
+      group: parks-version-pr
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The Outfitter app's token does the writing.
