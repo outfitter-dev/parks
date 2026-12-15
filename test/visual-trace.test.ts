@@ -41,6 +41,26 @@ describe("visual change trace", () => {
       kind: "inferred",
       text: "button applies changed focus-ring",
     });
+    expect(causes).toContainEqual({
+      kind: "inferred",
+      text: "tabs applies changed focus-ring",
+    });
+  });
+
+  it("explains a utility inherited via another component's styles", () => {
+    const { causes } = explain(
+      parks,
+      { tokens: [], utilities: ["focus-ring"], components: [] },
+      ["pagination-link"],
+      {},
+      {}
+    );
+    expect(causes).toEqual([
+      {
+        kind: "inferred",
+        text: "pagination inherits changed focus-ring through button",
+      },
+    ]);
   });
 
   it("reports instances that came and went when a slot renders several times", () => {

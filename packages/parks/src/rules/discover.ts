@@ -109,13 +109,18 @@ function loadParks(root: string = packageRoot()): Parks {
     },
   ];
   const graph = parseTokenGraph(sources);
-  const files = readdirSync(path.join(root, "src/components"))
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => ({
-      path: `src/components/${file}`,
-      text: read(`src/components/${file}`),
-    }));
-  const catalog = readCatalog(files, graph);
+  const readFiles = (dir: string, extension: string) =>
+    readdirSync(path.join(root, dir))
+      .filter((file) => file.endsWith(extension))
+      .map((file) => ({
+        path: `${dir}/${file}`,
+        text: read(`${dir}/${file}`),
+      }));
+  const files = readFiles("src/components", ".tsx");
+  const catalog = readCatalog(files, graph, [
+    ...readFiles("src/lib", ".ts"),
+    ...readFiles("src/internal", ".ts"),
+  ]);
   const summaries = new Map(
     files.map((file) => [file.path, summaryOf(file.text)])
   );

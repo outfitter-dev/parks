@@ -34,6 +34,18 @@ describe("parks inspect", () => {
 });
 
 describe("parks why", () => {
+  it("attributes shared segment styles without changing component inheritance", () => {
+    const result = why(parks, "focus-ring", {});
+    expect(result?.components).toEqual(
+      expect.arrayContaining(["tabs", "toggle-group", "checkbox", "switch"])
+    );
+    expect(result?.inherited).toContainEqual({
+      name: "toggle",
+      through: "button",
+    });
+    expect(inspect(parks, "Tabs")?.utilities).toContain("control-sm");
+  });
+
   it("traces a class to the theme seeds", () => {
     const result = why(parks, "bg-button-solid", { tone: "brand" });
     expect(result?.token).toBe("--color-button-solid");
