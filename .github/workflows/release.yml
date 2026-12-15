@@ -11,10 +11,11 @@ permissions: {}
 jobs:
   version:
     if: github.event_name == 'push'
-    # Only the newest push needs a version PR.
+    # Share the lock with version-pr.yml so the bot cannot queue a branch mid-refresh.
+    # Keep pending pushes even when a queue job arrives between them.
     concurrency:
-      group: release-version
-      cancel-in-progress: true
+      group: parks-version-pr
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The Outfitter app's token does the writing.
@@ -45,8 +46,38 @@ jobs:
           private-key: ${{ secrets.OUTFITTER_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+      - name: Check whether the version branch can be refreshed
+        id: refresh
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          main=$(gh api "repos/$repo/git/ref/heads/main" | jq -er '.object.sha')
+          if [ "$main" != "$GITHUB_SHA" ]; then
+            echo "A newer push to main owns the version refresh."
+            exit 0
+          fi
+
+          pr=$(gh api "repos/$repo/pulls?state=open&base=main&head=${repo%%/*}:changeset-release/main" |
+            jq -er --arg repo "$repo" '
+              if . == [] then "none"
+              elif length == 1 and .[0].head.repo.full_name == $repo and .[0].user.login == "outfitter-dev[bot]"
+              then .[0].node_id
+              else error("Unexpected version PR or owner") end')
+          if [ "$pr" != none ]; then
+            queued=$(gh api graphql -f id="$pr" \
+              -f query='query($id: ID!) { node(id: $id) { ... on PullRequest { number mergeQueueEntry { id } } } }' |
+              jq -er '.data.node | if .mergeQueueEntry then .number elif has("mergeQueueEntry") then 0 else error("Missing queue state") end')
+            if [ "$queued" != 0 ]; then
+              echo "Version PR #$queued is queued. Its merge will refresh any remaining changesets."
+              exit 0
+            fi
+          fi
+          echo "allowed=true" >> "$GITHUB_OUTPUT"
       # Opens or updates the version pull request; never publishes.
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        if: steps.refresh.outputs.allowed == 'true'
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           version-script: bun run version
