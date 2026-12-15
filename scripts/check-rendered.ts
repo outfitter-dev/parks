@@ -122,6 +122,7 @@ const checks: CheckSpec[] = [
     name: "conversation",
     args: ["scripts/check-conversation.ts", showcase.url],
   },
+  { name: "top-bar", args: ["scripts/check-top-bar.ts", showcase.url] },
   { name: "navigation", args: ["scripts/check-navigation.ts", showcase.url] },
   {
     name: "questionnaire",

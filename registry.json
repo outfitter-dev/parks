@@ -26,7 +26,7 @@
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "The app frame: a sidebar that docks on wide frames and opens as a modal over the page on narrow ones, a page bar and a sidebar toggle, in inset (web) or floating (Apple) style.",
+      "description": "The app frame: a sidebar that docks on wide frames and opens as a modal over the page on narrow ones, a page bar and a sidebar toggle, in inset (web) or floating (Apple) style. TopBarFrame offers responsive top navigation with app-owned search and account actions.",
       "dependencies": ["@outfitter/parks@>=0.8.0", "@solar-icons/react"],
       "files": [
         {
@@ -38,6 +38,11 @@
           "path": "apps/showcase/registry/app-shell/app-sidebar.tsx",
           "type": "registry:component",
           "target": "components/parks/app-shell/app-sidebar.tsx"
+        },
+        {
+          "path": "apps/showcase/registry/app-shell/top-bar.tsx",
+          "type": "registry:component",
+          "target": "components/parks/app-shell/top-bar.tsx"
         }
       ],
       "docs": "Import @outfitter/parks/styles.css once from your root stylesheet before using Parks blocks."

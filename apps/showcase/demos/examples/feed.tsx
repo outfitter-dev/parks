@@ -14,6 +14,13 @@ import {
   CardTitle,
 } from "@outfitter/parks/components/card";
 import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@outfitter/parks/components/dropdown-menu";
+import { Input } from "@outfitter/parks/components/input";
+import {
   Item,
   ItemActions,
   ItemContent,
@@ -46,7 +53,7 @@ import { MapPointIcon } from "@solar-icons/react/linear/map-point";
 import { RepeatIcon } from "@solar-icons/react/linear/repeat";
 import { ShareIcon } from "@solar-icons/react/linear/share";
 
-import { AppFrame } from "../app-frame";
+import { TopBarFrame } from "../../registry/app-shell/top-bar";
 import type { AppNavigation } from "../app-sidebar";
 import { Viewport } from "../kit";
 
@@ -280,7 +287,42 @@ function Sidebar() {
 export function FeedExample() {
   return (
     <Viewport>
-      <AppFrame navigation={navigation} place="home" title="Home">
+      <TopBarFrame
+        navigation={navigation}
+        place="home"
+        search={
+          <Input
+            aria-label="Search posts"
+            placeholder="Search"
+            className="w-28"
+          />
+        }
+        actions={
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Ynes Mexia account"
+                />
+              }
+            >
+              <Avatar size="sm">
+                <AvatarFallback>YM</AvatarFallback>
+              </Avatar>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem render={<a href="#profile" />}>
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<a href="#preferences" />}>
+                Preferences
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      >
         <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 @4xl:grid-cols-[1fr_--spacing(72)]">
           <div className="flex min-w-0 flex-col gap-4">
             <NewPost />
@@ -309,7 +351,7 @@ export function FeedExample() {
           </div>
           <Sidebar />
         </div>
-      </AppFrame>
+      </TopBarFrame>
     </Viewport>
   );
 }
