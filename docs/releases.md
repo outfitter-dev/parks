@@ -2,11 +2,11 @@
 
 The package changelog records every version created from merged Changesets. GitHub releases expose those repository versions, while npm is the source of truth for versions consumers can install. Check `npm view @outfitter/parks versions --json` before documenting an upgrade target.
 
-## Upgrade from 0.7 to the current release
+## Upgrade from 0.7 to 0.16.0
 
-This guide covers every change from 0.7.0 to 0.13.1 that a consuming app may need to act on. Find your installed version in the table, start at that step and read down. Each step lists the breaking API changes, what will look different, the `parks check` rules that may start reporting and what to do. [`packages/parks/CHANGELOG.md`](../packages/parks/CHANGELOG.md) has the full entry for every version.
+This guide covers every change from 0.7.0 to 0.16.0 that a consuming app may need to act on. Find your installed version in the table, start at that step and read down. Each step lists the breaking API changes, what will look different, the `parks check` rules that may start reporting and what to do. [`packages/parks/CHANGELOG.md`](../packages/parks/CHANGELOG.md) has the full entry for every version.
 
-Some versions have GitHub release records but were never published to npm: 0.8.1, 0.9.0, 0.12.1, 0.12.2 and 0.13.0. Their changes ship in the next npm version, so each step below starts and ends on a version you can install.
+Some versions have GitHub release records but were never published to npm: 0.8.1, 0.9.0, 0.12.1, 0.12.2, 0.13.0, 0.14.0 and 0.15.0. Their changes ship in the next npm version, so each step below starts and ends on a version you can install.
 
 | Installed version | Start at                                       |
 | ----------------- | ---------------------------------------------- |
@@ -17,11 +17,12 @@ Some versions have GitHub release records but were never published to npm: 0.8.1
 | 0.11.0 or 0.11.1  | [0.11.1 to 0.12.0](#0111-to-0120)              |
 | 0.12.0            | [0.12.0 to 0.12.3](#upgrade-from-0120-to-0123) |
 | 0.12.3            | [0.12.3 to 0.13.1](#0123-to-0131)              |
+| 0.13.1            | [0.13.1 to 0.16.0](#0131-to-0160)              |
 
-You can install the latest version in one step. Read every section from your starting version down before you do, and work through the migrations in order.
+The verified npm target for this guide is 0.16.0, published December 15, 2026. Check npm’s `latest` tag and read any newer changelog entries before choosing a later version. You can install 0.16.0 in one step. Read every section from your starting version down before you do, and work through the migrations in order.
 
 ```sh
-bun add @outfitter/parks@0.13.1
+bun add @outfitter/parks@0.16.0
 ```
 
 ### Before you upgrade
@@ -229,6 +230,36 @@ Lint: no new rules. `parks contrast` accepts `--exceptions file.json` for review
 
 Migration: if you set a custom brand colour, run `parks contrast` against your compiled stylesheet and review brand Button hover states in both modes.
 
+### 0.13.1 to 0.16.0
+
+0.14.0 and 0.15.0 have GitHub release records but were not published to npm. 0.16.0 includes both.
+
+Breaking API changes: none. Discovery commands and their JSON output are experimental and may change before 1.0.
+
+Visible changes: solid Button labels use the light theme foreground at 95% with Screen blending in both modes. Bright fills darken through OKLCH lightness adjustment, including neutral primary buttons in dark mode. The default and destructive aliases share this behavior; other button variants and badges retain their colors.
+
+Migration:
+
+- Review solid Button rest and hover states in light and dark mode, especially custom colors and visual snapshots. Override `--button-solid`, `--button-solid-ink` and `--button-solid-hover` on the button when a deliberate custom treatment is needed.
+- Brand buttons still honor `--brand-hover-seed`. When mapping primary to brand manually, also set `--primary-button-hover-seed: var(--brand-hover-seed)` to share an explicit hover. See [Custom themes](#custom-themes).
+- Run `parks contrast` against the compiled application stylesheet, then check the actual rendered solid buttons. The role check cannot prove the result of Screen blending and surrounding layers. Follow the [rendered contrast procedure](../packages/parks/README.md#blends-and-variable-backgrounds) for custom compositions.
+
+Lint: no new rules. The experimental discovery commands added in 0.14.0 help find primitives and understand token dependencies:
+
+```sh
+bunx parks search "empty results"
+bunx parks inspect button
+bunx parks why bg-tone --tone brand
+```
+
+They describe the installed package and do not measure contrast. Apps that do not use them need no tooling migration.
+
+Host theming is opt-in. An embedded MCP App can import `applyHostTheme` from `@outfitter/parks/lib/host-theme`, pass the latest full host style variables after connection and on host-context changes, and choose the host accent or `{ accent: "blue" }`. Call the returned restore function before applying replacement values and when the view closes. Missing style groups retain Parks defaults. Follow the [connection and cleanup example](../packages/parks/README.md#match-an-embedded-view-to-its-host), including the light/dark class handling. Verify theme changes, partial host contexts, portal placement and restoration in the actual host. Standalone apps keep their existing theme.
+
+## Maintaining this guide
+
+After a release is visible on npm, verify the version and tarball with a clean install. Update this guide’s explicit target, install command, starting-version table and migration sections from the changelog. Check which intervening versions actually reached npm before calling them installable. Review theme override advice against the new behavior and keep a dated target when newer versions have not yet been covered.
+
 ## Re-sync copied registry blocks
 
 Registry blocks are source files copied into your app by `shadcn add`. They depend on `@outfitter/parks`, but upgrading the package never changes them. The registry at `parks.outfitter.dev/r` serves the current blocks, which are checked against the public npm package before each deploy, so re-sync after upgrading to the latest version.
@@ -255,7 +286,7 @@ Fixes and renames that copies miss:
 
 A theme tunes **seeds** such as `--brand`, `--neutral-hue` and `--radius`, and the stylesheet derives every role from them in light and dark ([UI conventions](ui.md)). Override seeds where you can. Overriding a derived **role** directly, such as `--brand-hover` or `--primary`, replaces the derivation, so later Parks fixes to that role no longer reach your theme.
 
-- **Hover.** Solid brand controls derive their hover fill away from `--brand-foreground`, so a direct `--brand` override keeps a readable label at rest and on hover (0.13.1). Before 0.13.1 the fallback mixed the brand toward the background in light mode and the foreground in dark mode, which could lighten a fill under a light label. Set `--brand-hover-seed` only when you want a specific hover colour; Parks uses it unchanged, so check it keeps moving toward the readable side.
-- **Brand as primary.** Set `--primary-seed: var(--brand)`, `--primary-foreground-seed: var(--brand-foreground)` and `--primary-hover-seed: var(--brand-hover)` together.
+- **Hover.** 0.13.1 derives the brand hover fill away from its label. From 0.16.0, solid buttons use light Screen-blended ink and adjust fill lightness for contrast. An explicit `--brand-hover-seed` still controls brand hover. Check its rendered contrast with the label and surrounding layers.
+- **Brand as primary.** Set `--primary-seed: var(--brand)`, `--primary-foreground-seed: var(--brand-foreground)`, `--primary-hover-seed: var(--brand-hover)` and `--primary-button-hover-seed: var(--brand-hover-seed)` together.
 - **Contrast.** From 0.12.3, normal-size solid and tinted control labels must meet 4.5:1 at rest and on hover in every preset. Some light-mode semantic fills became darker. A custom brand that was close to the line may now fail: adjust colour and foreground seeds together.
 - **Verify.** Run `bunx parks contrast <compiled.css>` against your compiled application stylesheet after every seed or role change. For a pairing you have reviewed, such as one used only for large text, record a theme-specific floor with `--exceptions` (0.13.0) rather than editing the roles to pass.
