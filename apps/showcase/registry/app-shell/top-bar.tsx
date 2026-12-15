@@ -38,11 +38,9 @@ export function TopBarFrame({
   const [open, setOpen] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const desktopNav = useRef<HTMLElement>(null);
-  const triggerFocused = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
-  const navigationFocused = useRef(false);
   const wasWide = useRef(false);
 
   useLayoutEffect(() => {
@@ -50,16 +48,70 @@ export function TopBarFrame({
     if (!element) {
       return;
     }
+    let lastFocused: Element | null = null;
+    const rememberFocus = (event: FocusEvent) => {
+      const { target } = event;
+      lastFocused =
+        target instanceof Element &&
+        (target === trigger.current ||
+          desktopNav.current?.contains(target) ||
+          menu.current?.contains(target))
+          ? target
+          : null;
+    };
+    const forgetVisibleFocus = (event: FocusEvent) => {
+      // An explicit blur on a visible control releases focus ownership.
+      if (
+        event.target === lastFocused &&
+        lastFocused !== null &&
+        lastFocused.getClientRects().length > 0
+      ) {
+        lastFocused = null;
+      }
+    };
+    document.addEventListener("focusin", rememberFocus);
+    document.addEventListener("focusout", forgetVisibleFocus);
+    let focusFrame = 0;
     const measure = () => {
       const wide = (desktopNav.current?.getClientRects().length ?? 0) > 0;
+      // Hiding a focused element blurs it before ResizeObserver runs.
+      // Only use the last focus when the browser has fallen back to body.
+      const active = document.activeElement;
+      const previous = lastFocused;
+      let focused = active;
+      if (active === document.body) {
+        focused =
+          previous?.isConnected && previous.getClientRects().length === 0
+            ? previous
+            : null;
+      }
       if (wide && !wasWide.current) {
-        const menuWasOpen = menu.current?.contains(document.activeElement);
+        const ownsFocus =
+          focused === trigger.current ||
+          (focused !== null && menu.current?.contains(focused));
         setOpen(false);
-        if (menuWasOpen || triggerFocused.current) {
-          requestAnimationFrame(() => firstLink.current?.focus());
+        if (ownsFocus) {
+          cancelAnimationFrame(focusFrame);
+          focusFrame = requestAnimationFrame(() => {
+            const current = document.activeElement;
+            // A caller may have focused another control since this resize.
+            if (
+              (desktopNav.current?.getClientRects().length ?? 0) > 0 &&
+              (current === document.body ||
+                current === trigger.current ||
+                (current !== null && menu.current?.contains(current)))
+            ) {
+              firstLink.current?.focus();
+            }
+          });
         }
       }
-      if (!wide && wasWide.current && navigationFocused.current) {
+      if (
+        !wide &&
+        wasWide.current &&
+        focused !== null &&
+        desktopNav.current?.contains(focused)
+      ) {
         trigger.current?.focus();
       }
       wasWide.current = wide;
@@ -70,7 +122,12 @@ export function TopBarFrame({
     if (desktopNav.current) {
       observer.observe(desktopNav.current);
     }
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("focusin", rememberFocus);
+      document.removeEventListener("focusout", forgetVisibleFocus);
+    };
   }, []);
 
   return (
@@ -91,17 +148,6 @@ export function TopBarFrame({
         <nav
           ref={desktopNav}
           aria-label="Main"
-          onFocusCapture={() => {
-            navigationFocused.current = true;
-          }}
-          onBlurCapture={(event) => {
-            if (
-              event.relatedTarget instanceof Node &&
-              !event.currentTarget.contains(event.relatedTarget)
-            ) {
-              navigationFocused.current = false;
-            }
-          }}
           className="hidden min-w-0 flex-1 items-center gap-1 @4xl/topbar:flex"
         >
           {items.map((item, index) => (
@@ -122,14 +168,6 @@ export function TopBarFrame({
               render={
                 <Button
                   ref={trigger}
-                  onFocus={() => {
-                    triggerFocused.current = true;
-                  }}
-                  onBlur={(event) => {
-                    if (event.relatedTarget !== null) {
-                      triggerFocused.current = false;
-                    }
-                  }}
                   variant="ghost"
                   size="icon"
                   aria-label="Main navigation"

@@ -32,6 +32,7 @@ try {
     exact: true,
   });
   await toggle.waitFor({ state: "visible" });
+  await waitHydrated(page);
   await toggle.focus();
   await page.keyboard.press("Enter");
   await page.getByRole("menuitem", { name: "Explore", exact: true }).waitFor();
@@ -82,6 +83,7 @@ try {
   await search.focus();
   await page.setViewportSize({ width: 375, height: 900 });
   await toggle.waitFor({ state: "visible" });
+  await waitHydrated(page);
   assert.ok(
     await search.evaluate((element) => element === document.activeElement)
   );
@@ -89,8 +91,33 @@ try {
   await page.addStyleTag({ content: ":root { font-size: 8px; }" });
   await page.setViewportSize({ width: 850, height: 1000 });
   await nav.waitFor({ state: "visible" });
+  await waitHydrated(page);
   assert.ok(
     await search.evaluate((element) => element === document.activeElement)
+  );
+  await page.setViewportSize({ width: 375, height: 900 });
+  await toggle.waitFor({ state: "visible" });
+  await waitHydrated(page);
+  assert.ok(
+    await search.evaluate((element) => element === document.activeElement)
+  );
+  // Explicitly releasing focus while a control is visible must stay released.
+  await toggle.focus();
+  await toggle.evaluate((element) => element.blur());
+  await page.setViewportSize({ width: 850, height: 1000 });
+  await nav.waitFor({ state: "visible" });
+  await waitHydrated(page);
+  assert.ok(
+    await page.evaluate(() => document.activeElement === document.body)
+  );
+  const home = nav.getByRole("link", { name: "Home", exact: true });
+  await home.focus();
+  await home.evaluate((element) => element.blur());
+  await page.setViewportSize({ width: 375, height: 900 });
+  await toggle.waitFor({ state: "visible" });
+  await waitHydrated(page);
+  assert.ok(
+    await page.evaluate(() => document.activeElement === document.body)
   );
   console.log(
     "top bar keyboard, menu selection, phone search and account passed"
