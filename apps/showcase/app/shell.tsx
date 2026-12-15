@@ -38,7 +38,9 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside
         className="bg-fill-subtle border-b md:sticky md:top-0 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0"
         onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.defaultPrevented) return;
+          if (event.key !== "Escape" || event.defaultPrevented) {
+            return;
+          }
           if (event.target !== menuRef.current && query) {
             setQuery("");
             event.preventDefault();
