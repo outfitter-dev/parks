@@ -113,6 +113,7 @@ const checks: CheckSpec[] = [
   { name: "brand-hover", args: ["scripts/check-brand-hover.ts", showcase.url] },
   { name: "data-table", args: ["scripts/check-data-table.ts", showcase.url] },
   { name: "inspector", args: ["scripts/check-inspector.ts", showcase.url] },
+  { name: "approval", args: ["scripts/check-approval.ts", showcase.url] },
   { name: "collection", args: ["scripts/check-collection.ts", showcase.url] },
   {
     name: "contrast",

@@ -40,6 +40,12 @@ export const entries: Entry[] = [
   },
   {
     section: "patterns",
+    slug: "approve-request",
+    title: "Approve a request",
+    summary: "Review access, match a code and confirm or deny one request.",
+  },
+  {
+    section: "patterns",
     slug: "edit-settings",
     title: "Edit settings",
     summary:
