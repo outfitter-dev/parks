@@ -28,6 +28,7 @@ export function ApproveRequestPattern() {
   const [decision, setDecision] = useState<Decision>("allowed");
   const timer = useRef<number | undefined>(undefined);
   const allow = useRef<HTMLButtonElement>(null);
+  const deny = useRef<HTMLButtonElement>(null);
   const pending = state === "pending";
   const complete = state === "allowed" || state === "denied";
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -94,6 +95,7 @@ export function ApproveRequestPattern() {
                 </Button>
                 <Button
                   variant="secondary"
+                  ref={deny}
                   aria-disabled={pending || complete}
                   onClick={() => decide("denied")}
                 >
@@ -123,7 +125,10 @@ export function ApproveRequestPattern() {
                       size="sm"
                       variant="secondary"
                       onClick={() => {
-                        allow.current?.focus();
+                        (decision === "allowed"
+                          ? allow
+                          : deny
+                        ).current?.focus();
                         decide(decision);
                       }}
                     >

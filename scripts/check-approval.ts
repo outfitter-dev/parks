@@ -56,7 +56,18 @@ try {
         await allow.evaluate((element) => element === document.activeElement),
         true
       );
+      await main
+        .getByRole("checkbox", { name: "Fail next decision (demo only)" })
+        .click();
       await deny.press("Enter");
+      await main.getByRole("alert").waitFor();
+      await main.getByRole("button", { name: "Retry Deny" }).click();
+      assert.equal(
+        await deny.evaluate((element) => element === document.activeElement),
+        true
+      );
+      assert.match((await status.textContent()) ?? "", /Denying access/u);
+      await allow.press("Enter");
       await page.waitForFunction(() =>
         document
           .querySelector('main [role="status"]')
