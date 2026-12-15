@@ -25,6 +25,7 @@ import {
   FieldSet,
   FieldTitle,
 } from "@outfitter/parks/components/field";
+import { Footnote } from "@outfitter/parks/components/footnote";
 import { Input } from "@outfitter/parks/components/input";
 import {
   InputGroup,
@@ -347,6 +348,9 @@ function Summary({ shipping }: { shipping: number }) {
           <ItemTitle>{money.format(total)}</ItemTitle>
         </Item>
       </ItemGroup>
+      <CardContent>
+        <Footnote>Shipping and taxes are included in the total.</Footnote>
+      </CardContent>
       <CardFooter>
         <Button size="lg">
           <LockKeyholeIcon data-icon="inline-start" />

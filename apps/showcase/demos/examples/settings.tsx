@@ -29,6 +29,7 @@ import {
   FieldLabel,
   FieldTitle,
 } from "@outfitter/parks/components/field";
+import { Footnote } from "@outfitter/parks/components/footnote";
 import { Input } from "@outfitter/parks/components/input";
 import {
   RadioGroup,
@@ -147,6 +148,9 @@ function Profile() {
           </Field>
           <TimeZoneSettings />
         </FieldGroup>
+      </CardContent>
+      <CardContent>
+        <Footnote>Your profile name appears on public trip reports.</Footnote>
       </CardContent>
       <CardFooter>
         <Button variant="secondary">Cancel</Button>
