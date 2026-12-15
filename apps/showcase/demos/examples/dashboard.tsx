@@ -112,9 +112,9 @@ const stats: Record<Range, { label: string; value: string; note: string }[]> = {
 };
 
 const trend = {
-  "7d": [32, 41, 38, 45, 54, 57, 45],
-  "30d": [270, 308, 335, 371],
-  "90d": [1102, 1284, 1320],
+  "7d": { unit: "Day", values: [32, 41, 38, 45, 54, 57, 45] },
+  "30d": { unit: "Week", values: [270, 308, 335, 371] },
+  "90d": { unit: "Month", values: [1102, 1284, 1320] },
 };
 
 const occupancy: Record<Range, number[]> = {
@@ -239,8 +239,8 @@ export function DashboardExample() {
               <Chart
                 label="Bookings over time"
                 valueLabel="Bookings"
-                data={trend[range].map((value, index) => ({
-                  label: `${range === "7d" ? "Day" : range === "30d" ? "Week" : "Month"} ${index + 1}`,
+                data={trend[range].values.map((value, index) => ({
+                  label: `${trend[range].unit} ${index + 1}`,
                   value,
                 }))}
               />
