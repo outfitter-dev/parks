@@ -73,6 +73,25 @@ try {
     () =>
       document.activeElement?.getAttribute("aria-label") === "Main navigation"
   );
+  // A closed menu trigger also transfers focus when it disappears.
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.waitForFunction(
+    () => document.activeElement?.textContent === "Home"
+  );
+  const search = page.getByRole("textbox", { name: "Search posts" });
+  await search.focus();
+  await page.setViewportSize({ width: 375, height: 900 });
+  await toggle.waitFor({ state: "visible" });
+  assert.ok(
+    await search.evaluate((element) => element === document.activeElement)
+  );
+  // CSS owns the breakpoint, including root font sizing.
+  await page.addStyleTag({ content: ":root { font-size: 8px; }" });
+  await page.setViewportSize({ width: 850, height: 1000 });
+  await nav.waitFor({ state: "visible" });
+  assert.ok(
+    await search.evaluate((element) => element === document.activeElement)
+  );
   console.log(
     "top bar keyboard, menu selection, phone search and account passed"
   );

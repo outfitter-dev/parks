@@ -37,6 +37,8 @@ export function TopBarFrame({
   const { name, mark, items, link: Anchor = "a" } = navigation;
   const [open, setOpen] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+  const desktopNav = useRef<HTMLElement>(null);
+  const triggerFocused = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
@@ -49,11 +51,11 @@ export function TopBarFrame({
       return;
     }
     const measure = () => {
-      const wide = element.offsetWidth >= 896;
+      const wide = (desktopNav.current?.getClientRects().length ?? 0) > 0;
       if (wide && !wasWide.current) {
         const menuWasOpen = menu.current?.contains(document.activeElement);
         setOpen(false);
-        if (menuWasOpen) {
+        if (menuWasOpen || triggerFocused.current) {
           requestAnimationFrame(() => firstLink.current?.focus());
         }
       }
@@ -65,6 +67,9 @@ export function TopBarFrame({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    if (desktopNav.current) {
+      observer.observe(desktopNav.current);
+    }
     return () => observer.disconnect();
   }, []);
 
@@ -84,6 +89,7 @@ export function TopBarFrame({
           {name}
         </span>
         <nav
+          ref={desktopNav}
           aria-label="Main"
           onFocusCapture={() => {
             navigationFocused.current = true;
@@ -116,6 +122,14 @@ export function TopBarFrame({
               render={
                 <Button
                   ref={trigger}
+                  onFocus={() => {
+                    triggerFocused.current = true;
+                  }}
+                  onBlur={(event) => {
+                    if (event.relatedTarget !== null) {
+                      triggerFocused.current = false;
+                    }
+                  }}
                   variant="ghost"
                   size="icon"
                   aria-label="Main navigation"
